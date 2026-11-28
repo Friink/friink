@@ -16851,6 +16851,61 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   helpers. Better Auth service and bridge files were untouched; the legacy
   router and auth/session services remain for the next removal step.
 
+# 2026-11-28T21:42:32Z
+
+- Completed the requested hard runtime cutover. Removed legacy FastAPI auth,
+  refresh diagnostics, operations, and progressive-auth route registration from
+  `api/app/main.py`, while leaving the standalone Better Auth service, Better
+  Auth API bridge, and product routers mounted. The legacy FastAPI source and
+  services remain unmounted so failing legacy callers can be repaired one at a
+  time.
+- Verification: API OpenAPI exposes `/auth/better-session`, `/posts`, and
+  `/search`; it no longer exposes `/auth/login` or `/auth/refresh`. Targeted
+  compilation/import checks passed.
+
+# 2026-11-28T21:53:36Z
+
+- Restored the Better Auth login return path without reviving legacy FastAPI
+  authentication. Added `/auth/better-me`, which validates the Better Auth
+  cookie through the new current-user dependency and returns the matching
+  product profile; Web restoration now uses it when no legacy bearer token is
+  present. Existing sessions without a slot are revalidated through the same
+  path.
+- Verification: Web TypeScript check passed; API compilation and OpenAPI checks
+  passed; unauthenticated `GET /auth/better-me` returned `401` with the expected
+  machine-readable `REFRESH_TOKEN_MISSING` response. BUG-NAV-002 remains open.
+
+# 2026-11-28T21:58:12Z
+
+- Routed Web `/start` through the hosted Better Auth `/start` flow, removing
+  the remaining public entry path to the unmounted FastAPI progressive-auth
+  endpoints. `/login` and `/start` now share the Better Auth handoff contract.
+
+# 2026-11-28T21:58:55Z
+
+- Fixed BUG-NAV-002 locally. Removed the Settings and Control Panel
+  `refreshCurrentUser` route mode from `AppShellRoute`, so routine navigation no
+  longer renders the shared session-recovery notice. Cold entry, missing
+  sessions, and genuine restoration failures still use the existing recovery
+  flow.
+- Verification: Web TypeScript check passed; browser acceptance remains pending.
+
+# 2026-11-28T22:02:33Z
+
+- Routed the shared Web logout operation through Better Auth's hosted
+  `/api/auth/sign-out` endpoint when the active session has no legacy bearer
+  token or account slot. The local session is cleared only after the hosted
+  sign-out succeeds; stale legacy sessions retain their transitional path.
+
+# 2026-11-28T22:05:30Z
+
+- Reconciled documentation with the completed auth/session work. Updated
+  `docs/architecture.md`, `docs/rules.md`, `docs/units/account-access.md`,
+  `docs/units/settings.md`, and `docs/bugs.md` to identify Better Auth as the
+  active browser-session authority, document `/auth/better-me` and hosted
+  logout, mark superseded slot/legacy-auth rules appropriately, and record
+  BUG-NAV-002 as locally fixed with browser acceptance pending.
+
 # 2026-10-20T01:15:00Z
 
 - Resized the Auth shell to 64px top bar/rail geometry with 8px padding,

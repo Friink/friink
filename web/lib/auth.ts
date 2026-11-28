@@ -1,4 +1,4 @@
-import { fetchApi } from '@/lib/api-origin';
+import { fetchApi, getAuthOrigin } from '@/lib/api-origin';
 import { compressImage } from '@/lib/image-compression';
 import { PresignedMediaUploadError, uploadPresignedMedia, type PresignedMediaUpload } from '@/lib/media-upload';
 
@@ -742,6 +742,16 @@ export async function restoreAccountSession(accountSlot: string): Promise<AuthSe
 }
 
 export async function logout(accessToken: string, accountSlot?: string): Promise<void> {
+  if (!accessToken) {
+    const response = await fetch(`${getAuthOrigin()}/api/auth/sign-out`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!response.ok) throw new AuthApiError('Could not confirm logout.', response.status);
+    return;
+  }
   await requestApi<void>('/auth/logout', {
     method: 'POST',
     headers: {
@@ -829,6 +839,12 @@ export async function restoreAuthSessionForEntry(onSessionValidated?: (accountSl
     } catch {
       // Fall through to legacy restoration while the cutover is staged.
     }
+  }
+  if (currentSession && !currentSession.accessToken && !currentSession.accountSlot) {
+    const user = await getCurrentUser('', undefined, true);
+    const restoredSession: AuthSession = { accessToken: '', tokenType: 'Bearer', user };
+    saveAuthSession(restoredSession);
+    return restoredSession;
   }
   const accountSlot = await resolveRefreshSlot(activeAccountSlot(), 350);
   if (!accountSlot) {
@@ -1453,6 +1469,15 @@ export async function logoutActiveAccountWithFallback(
     }
     if (session.accountSlot !== activeAccountSlot()) return { kind: 'selection-changed' };
 
+    // Better Auth owns the browser session now. Its session is represented by
+    // the HttpOnly cookie, so there is no legacy account slot to restore after
+    // the hosted sign-out succeeds.
+    if (!session.accessToken && !session.accountSlot) {
+      if (!options.serverSessionAlreadyEnded) await logout('', undefined);
+      clearAuthSession();
+      return { kind: 'logged-out' };
+    }
+
     // Account removal already revoked this session; all other logout paths
     // must confirm server logout before changing local state.
     if (!options.serverSessionAlreadyEnded) {
@@ -1596,7 +1621,7 @@ export async function completeApprovedLogin(challengeToken: string, options: Aut
 }
 
 export async function getCurrentUser(accessToken: string, accountSlot?: string, skipAuthRefresh = false): Promise<AuthUser> {
-  const response = await requestApi<ApiUser>('/auth/me', {
+  const response = await requestApi<ApiUser>(accessToken ? '/auth/me' : '/auth/better-me', {
     method: 'GET',
     headers: {
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),

@@ -5,7 +5,7 @@ account credentials, privacy, sessions, and subscription visibility.
 
 **Status:** Active  
 **Tier:** Standard  
-**Last edited:** 2026-11-28T21:02:43Z
+**Last edited:** 2026-11-28T22:05:30Z
 **Platforms:** Web and API
 
 ## Canonical ownership
@@ -136,6 +136,7 @@ account's association with the same browser.
 
 Paid billing and entitlement management are not active. The current plan
 display is server-resolved, and subscription notifications remain planned.
-Entering a Web Settings tab currently forces a current-user refresh through the
-shared shell and can briefly show the global session-recovery loading notice;
-this is tracked in [BUG-NAV-002](../bugs.md#bug-nav-002--settings-navigation-shows-global-session-recovery-state).
+Settings and Control Panel reuse the restored authenticated user instead of
+showing the global session-recovery notice for routine navigation; genuine
+session restoration failures still use the shared recovery flow. Browser
+acceptance is tracked in [BUG-NAV-002](../bugs.md#bug-nav-002--settings-navigation-shows-global-session-recovery-state).

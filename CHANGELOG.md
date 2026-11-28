@@ -1,5 +1,49 @@
 # Changelog
 
+## 2026-11-28T22:05:30Z
+
+- [documentation] Reconciled the architecture, active rules, Account Access,
+  Settings, and bug-register documentation with the Better Auth hard cutover.
+  Documented hosted login/session/logout ownership, the `/auth/better-me`
+  bridge, unmounted legacy FastAPI routes, incomplete legacy Web callers, and
+  BUG-NAV-002's local fix and pending browser acceptance.
+
+## 2026-11-28T22:02:33Z
+
+- [better auth logout] Updated the Web app's shared logout path to call
+  Better Auth's hosted `/api/auth/sign-out` endpoint for cookie-backed
+  sessions, then clear local state and return public. Legacy FastAPI logout is
+  no longer used for current Better Auth sessions.
+
+## 2026-11-28T21:58:55Z
+
+- [settings navigation] Fixed BUG-NAV-002 by removing the Settings and Control
+  Panel route-level current-user refresh trigger that reused the global session
+  recovery notice. Routine navigation now uses the restored user state while
+  genuine session restoration failures retain the shared recovery flow.
+
+## 2026-11-28T21:58:12Z
+
+- [better auth login] Routed the Web `/start` entry through the hosted Better
+  Auth `/start` flow as well as `/login`, removing its remaining dependency on
+  the unmounted FastAPI progressive-auth endpoints.
+
+## 2026-11-28T21:53:36Z
+
+- [better auth login] Added the `/auth/better-me` API bridge endpoint and
+  switched Web session restoration without a legacy access token to use the
+  Better Auth cookie. This restores the hosted Better Auth login return path
+  without re-registering legacy FastAPI login, refresh, or session routes.
+  The Settings navigation defect BUG-NAV-002 remains open and unchanged.
+
+## 2026-11-28T21:42:32Z
+
+- [api auth cutover] Unmounted the legacy FastAPI auth, refresh diagnostics,
+  operations, and progressive-auth route groups and removed their refresh
+  middleware hooks. Better Auth routes, the Better Auth bridge, and product
+  routers remain mounted; legacy `/auth/*` callers are intentionally broken for
+  one-feature-at-a-time repair. Better Auth files were not changed.
+
 ## 2026-11-28T21:02:43Z
 
 - [bug register] Recorded BUG-NAV-002 for Web Settings and Control Panel

@@ -7,15 +7,16 @@ independent accounts remembered on one web device.
 
 **Status:** Active  
 **Tier:** Full  
-**Last edited:** 2026-11-28T21:02:43Z
+**Last edited:** 2026-11-28T22:02:33Z
 **Platforms:** Web and API; mobile requirements are deferred  
-**Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`
+**Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/better_auth.py`, `api/app/services/better_auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`
 
 **Migration status:** Better Auth is now the Web App's hosted credential and
 browser-session entry point. The API accepts a Better Auth cookie when it can
 resolve the Better Auth UUID to an existing Friink product user row. Legacy
-FastAPI bearer-token behavior remains as a compatibility path while profile
-provisioning and full feature authorization are completed.
+FastAPI bearer-token behavior remains in source for transition analysis, but its
+legacy route group is no longer mounted. Product API authorization now uses the
+Better Auth cookie bridge.
 
 **Better Auth cutover status:** The first integration slice is active: Web
 login redirects to the hosted Auth app, and the API can validate a Better Auth
@@ -25,10 +26,14 @@ the shared `@friink/account-switcher` package and Better Auth's multi-session
 endpoints; the legacy Web account-slot switcher has been removed. Product
 routers now resolve their required current user through the Better Auth bridge
 dependency instead of importing `get_current_user` or origin validation from
-the legacy auth router. The legacy router and credential/session machinery
-remain registered for the staged hard cutover; expiry, password recovery,
-account lifecycle ownership, full request-contract verification, and staging
-acceptance remain before those paths can be removed.
+the legacy auth router. The legacy FastAPI auth, refresh, diagnostics,
+operations, and progressive-auth routes are unmounted, so legacy `/auth/*`
+clients are expected to fail until repaired. The old credential/session source
+remains only as transition code; expiry, password recovery, account lifecycle
+ownership, full request-contract verification, and staging acceptance remain
+to be repaired or removed one feature at a time. Web session restoration now
+uses the API's `/auth/better-me` bridge endpoint, which validates the Better
+Auth cookie and returns the matching product profile.
 
 Direct entry to `auth.friink.com` now follows the active-session entry contract:
 the Auth app checks the Better Auth session and routes an authenticated,
@@ -83,12 +88,26 @@ Auth database currently has no users. The target contract is:
 2. The web app sends the Better Auth HttpOnly cookie with authenticated calls.
 3. The API validates the Better Auth session and derives the user ID server-side.
 4. Friink product tables reference that UUID without generating a second user ID.
-5. The legacy JWT, refresh-token, and DIY session paths are removed only after
-   staging acceptance and production smoke checks pass.
+5. The legacy JWT, refresh-token, and DIY session paths are removed from the
+   active runtime before the remaining Web account-management callers are
+   migrated; staging acceptance and production smoke checks remain required.
 
 Email signup verification and password-plus-OTP login are planned auth-service
 flows. They must issue a Better Auth session only after their final successful
 verification step.
+
+### Current hard-cutover override
+
+The legacy endpoint contracts described later in this document are retained as
+migration history, but the FastAPI auth router is no longer mounted. The active
+browser path is hosted Better Auth: Web `/login` and `/start` hand off to the
+Auth service, API `/auth/better-session` validates identity, API
+`/auth/better-me` returns the matching product profile, and Web logout calls
+the Auth service's `/api/auth/sign-out`. Product routers authorize through the
+Better Auth cookie bridge. Legacy `/auth/session`, `/auth/me`, `/auth/refresh`,
+`/auth/logout`, account-slot, session-management, password, and lifecycle
+callers in `web/lib/auth.ts` remain incomplete transition callers and must not
+be treated as active contracts.
 
 The configured auth email boundary uses Resend. `AUTH_EMAIL_DOMAIN` supplies
 the verified domain only; application code selects aliases, using
@@ -374,13 +393,11 @@ Legacy tab-local slot values do not override the shared selection.
 The app shell consumes the staged `web/lib/session-manager.ts` session seam for
 session reads, restoration, saving, and cross-tab update handling. Its storage
 and browser-event boundaries are split into `web/lib/session-store.ts` and
-`web/lib/session-coordination.ts`. These modules still delegate credential
-operations and event emission to the legacy implementation in `web/lib/auth.ts`;
-bearer tokens are never copied through cross-tab messages. When another tab
-publishes a session update, a tab without an in-memory session rehydrates
-through its own selected-slot cookie instead of treating the update as a
-logout. The legacy auth functions remain available during staging verification
-and are removed only after the new seam is proven stable.
+`web/lib/session-coordination.ts`. Better Auth cookie sessions now use the
+hosted `/api/auth/sign-out` endpoint for explicit logout; bearer tokens are
+never copied through cross-tab messages. Legacy credential operations remain
+in `web/lib/auth.ts` only for stale transitional sessions while the remaining
+account-slot features are migrated.
 
 ##### Startup experience
 
@@ -569,13 +586,14 @@ slot has validated. The recovery flow is:
 
 This flow applies when a session ends remotely, an account is deactivated or
 scheduled for deletion, or another terminal session failure is confirmed.
-Explicit logout is user-initiated and proceeds directly to the newest valid
-remaining slot or public site; removing a slot ends that remembered session.
-The slot-aware API validates fallback candidates without a schema change.
+Explicit logout is user-initiated and proceeds through Better Auth's hosted
+sign-out endpoint for cookie-backed sessions, then returns to the public site;
+removing a slot ends that remembered session. Legacy slot fallback remains only
+for transitional sessions that still carry an access token.
 The shared app-shell logout path and the profile, post-detail, username-post,
 and username-chat drawer controls now use the same server-backed operation.
-The shared hook revokes only the selected server session, then restores the
-most-recent valid remembered account or returns public. A failed logout request
+The shared hook revokes only the selected Better Auth session, then returns
+public. A failed logout request
 preserves the current local account context and shows retryable feedback. If
 logout succeeds but fallback is ambiguous, shared session recovery excludes
 the ended slot and lets the user retry or choose another account. The change is

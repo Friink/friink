@@ -5,7 +5,7 @@ boundaries, runtime deployment shape, shared web conventions, and the main
 cross-cutting flows. Product behavior belongs in [Rules](rules.md) and the
 relevant [unit documents](units/).
 
-**Last edited:** 2026-11-28T21:02:43Z
+**Last edited:** 2026-11-28T22:04:12Z
 
 ## Repository and runtime boundaries
 
@@ -28,25 +28,31 @@ An independent Django/allauth OIDC service was explored with a separate
 development auth database and then removed. The `auth/` service is now a
 standalone Better Auth deployment with its own PostgreSQL database at
 `auth.friink.com`. It owns the Better Auth identity schema, including the
-username plugin fields and UUID user IDs, but it has not yet replaced the
-active FastAPI authentication path. Web/API integration remains a separate
-migration step.
+username plugin fields and UUID user IDs, and is now the active Web credential
+and browser-session path. Web/API integration uses the API Better Auth bridge;
+legacy FastAPI authentication source remains only as unmounted transition code.
 
 ### Planned identity cutover
 
-The staged target is for Better Auth to become the sole identity and session
-authority. It will generate UUID user IDs, while the web/API userdata database
-will store those IDs as ownership references. The cutover will first prove one
-protected API request and session restoration, then migrate feature authorization
-and remove the legacy FastAPI JWT/session path after staging acceptance.
+Better Auth is the sole identity and browser-session authority for the current
+Web/API path. It generates UUID user IDs, while the Web/API userdata database
+stores those IDs as ownership references. Feature-by-feature migration of the
+remaining Web account-management calls and staging acceptance are still
+pending.
 
 The current hard-cutover step has moved product-router identity resolution into
 `api/app/dependencies/current_user.py`. Product routers no longer import
 `get_current_user`, `get_optional_user`, or browser-origin validation from the
 legacy `api/app/routers/auth.py`; they resolve authenticated product users
-through the Better Auth introspection bridge. The legacy auth router remains
-registered for its own endpoints and remaining session/lifecycle dependencies
-until the next removal step.
+through the Better Auth introspection bridge. The Web app now restores its
+product profile through the `/auth/better-me` bridge endpoint, and explicit
+logout uses the hosted Better Auth `/api/auth/sign-out` endpoint. The legacy
+FastAPI auth,
+diagnostics, operations, and progressive-auth route groups are no longer
+registered by `api/app/main.py`. Better Auth routes and the product routers
+remain mounted; the old FastAPI source and services are retained only as
+unmounted transition code until their remaining callers are repaired or
+removed.
 
 ## Web application conventions
 
@@ -65,15 +71,14 @@ until the next removal step.
   navigation restore flash. The `AppShell` instance still remounts, and
   route-owned operations are not all made resumable/idempotent; see
   [BUG-NAV-001](bugs.md#bug-nav-001--route-changes-remount-the-app-shell-and-may-discard-in-progress-work).
-- Authenticated entry restores `/auth/me` from a slot-scoped HttpOnly access
-  cookie bound to an active server-side session (`sid`). Refresh rotation is
-  reactive to an expired/missing access cookie. Public routes render before
-  their non-blocking entry-status check. See
+- Authenticated entry restores `/auth/better-me` from the Better Auth HttpOnly
+  cookie. Better Auth owns browser session validation and logout; public routes
+  render before any non-blocking entry probe. See
   [Account Access](units/account-access.md).
 - Protected product routers resolve the current product user from the Better
   Auth browser session through the API introspection bridge. Legacy bearer-token,
-  refresh, and account-slot behavior remains only in the transitional auth
-  router and related compatibility services.
+  refresh, account-slot, and FastAPI auth-route behavior remains only in
+  unmounted transition source and is not an active browser contract.
 - Account switches use one browser-wide exclusive lock. A restore that returns
   after the selected slot changed retries against the new slot, so stale
   cross-tab responses cannot reclaim the previous account. See

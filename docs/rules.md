@@ -11,7 +11,7 @@ dates, platform scope, exact implementation files, related units, and source
 links. Detailed UX, technical contracts, and verification remain in the unit
 documents.
 
-**Last edited:** 2026-10-19T04:30:00Z
+**Last edited:** 2026-11-28T22:04:12Z
 **Rule policy:** Active rules describe behavior currently enforced by the product or an explicitly active implementation contract. Deferred, superseded, or retired decisions belong in [Rule history](#rule-history).
 
 ## How to read this file
@@ -30,9 +30,26 @@ missing evidence can be filled in.
 
 ## Web Architecture
 
-### WEB-R-001 — Account Switcher Uses Device-Scoped Slots
+### AUTH-R-050 — Better Auth Is the Active Web Session Authority
 
 - **Status:** Active
+- **Effective:** 2026-11-28T22:04:12Z
+- **Related units:** [account-access](units/account-access.md), [settings](units/settings.md)
+- **Source:** Current implementation
+- **Platform:** Web/API
+- **File(s):** `auth/app/src/lib/auth.ts`, `auth/app/src/app/api/auth/[...all]/route.ts`, `api/app/routers/better_auth.py`, `api/app/dependencies/current_user.py`, `web/app/login/login-client.tsx`, `web/app/start/start-client.tsx`, `web/lib/auth.ts`
+
+- **What:** Better Auth owns the active Web credential and browser session. Both Web `/login` and `/start` hand off to the hosted Auth service. The API validates the Better Auth cookie through `/auth/better-session` and returns the matching Friink product profile through `/auth/better-me`. Product routers use the Better Auth-backed current-user dependency. Explicit logout uses Better Auth's hosted `/api/auth/sign-out` endpoint, then clears local Web state and returns to the public site.
+- **Edge cases:** A Better Auth identity must have a matching Friink product-user row before protected product access is granted. The legacy FastAPI auth, refresh, diagnostics, operations, and progressive-auth route groups are unmounted; their source and stale Web callers remain transition material and are not active contracts. Legacy account-slot fallback is retained only for stale sessions that still carry a legacy bearer token. Settings and Control Panel navigation reuse the restored user and do not show global session recovery for routine entry.
+
+This rule supersedes the browser-session portions of `WEB-R-001` and
+`AUTH-R-008`, which remain below as historical migration contracts. The
+current-user update contract in `AUTH-R-031` is partial until its remaining
+Settings callers are migrated from the unmounted FastAPI auth routes.
+
+### WEB-R-001 — Account Switcher Uses Device-Scoped Slots
+
+- **Status:** Deprecated
 - **Effective:** 2026-09-26T13:07:02Z
 - **Related units:** [account-access](units/account-access.md)
 - **Source:** [archived RULES.md](archives/RULES.md)
@@ -405,7 +422,7 @@ missing evidence can be filled in.
 
 ### AUTH-R-008 — Authoritative Web Session And Refresh Model
 
-- **Status:** Active
+- **Status:** Deprecated
 - **Effective:** 2026-09-29T12:05:59Z
 - **Related units:** [account-access](units/account-access.md)
 - **Source:** [archived RULES.md](archives/RULES.md)
@@ -743,7 +760,7 @@ site. See [BUG-AUTH-013](bugs.md#bug-auth-013--slotless-bootstrap-refresh-is-mis
 
 ### AUTH-R-031 — Current User Updates
 
-- **Status:** Active
+- **Status:** Partial
 - **Effective:** 2026-08-29T07:15:00Z
 - **Source:** [archived RULES.md](archives/RULES.md)
 - **Platform:** All
@@ -845,7 +862,7 @@ site. See [BUG-AUTH-013](bugs.md#bug-auth-013--slotless-bootstrap-refresh-is-mis
 
 ### AUTH-R-040 — Session Restoration Has Explicit Recovery UX
 
-- **Status:** Active
+- **Status:** Partial
 - **Effective:** 2026-09-29T23:48:44Z
 - **Related units:** [account-access](units/account-access.md), [error-handling](units/error-handling.md), [feed](units/feed.md), [profiles](units/profiles.md), [posts](units/posts.md), [chat](units/chat.md)
 - **Source:** Current implementation

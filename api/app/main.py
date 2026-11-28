@@ -1,6 +1,4 @@
-import hashlib
 import logging
-import time
 from uuid import uuid4
 
 import psycopg
@@ -8,10 +6,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
-from starlette.concurrency import run_in_threadpool
 
 from app.config import get_settings
-from app.routers.auth import router as auth_router
 from app.routers.better_auth import router as better_auth_router
 from app.routers.better_auth_profile import router as better_auth_profile_router
 from app.routers.connections import router as connections_router
@@ -20,19 +16,13 @@ from app.routers.notifications import router as notifications_router
 from app.routers.posts import router as posts_router
 from app.routers.users import router as users_router
 from app.routers.account_lifecycle import router as account_lifecycle_router
-from app.routers.auth_diagnostics import router as auth_diagnostics_router
-from app.routers.auth_operations import router as auth_operations_router
 from app.routers.staff import router as staff_router
 from app.routers.subscriptions import router as subscriptions_router
-from app.routers.progressive_auth import router as progressive_auth_router
 from app.routers.professional_registration import router as professional_registration_router
 from app.routers.search import router as search_router
-from app.services.auth_debug import log_refresh_request_result
-from app.services.auth_refresh_diagnostics import record_refresh_attempt
 
 settings = get_settings()
 logger = logging.getLogger("friink.auth")
-logger.info("JWT secret fingerprint: %s", hashlib.sha256(settings.jwt_secret_key.encode("utf-8")).hexdigest()[:8])
 
 app = FastAPI(
     title="Friink API",
@@ -62,7 +52,6 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["X-Friink-Request-Id"],
 )
-app.include_router(auth_router)
 app.include_router(better_auth_router)
 app.include_router(better_auth_profile_router)
 app.include_router(connections_router)
@@ -71,11 +60,8 @@ app.include_router(notifications_router)
 app.include_router(posts_router)
 app.include_router(users_router)
 app.include_router(account_lifecycle_router)
-app.include_router(auth_diagnostics_router)
-app.include_router(auth_operations_router)
 app.include_router(staff_router)
 app.include_router(subscriptions_router)
-app.include_router(progressive_auth_router)
 app.include_router(professional_registration_router)
 app.include_router(search_router)
 
@@ -107,24 +93,12 @@ async def attach_request_id_to_unhandled_error(request: Request, _exc: Exception
 async def add_request_correlation(request: Request, call_next):
     request_id = uuid4().hex
     request.state.request_id = request_id
-    if request.url.path == "/auth/refresh":
-        request.state.refresh_started_at = time.perf_counter()
     try:
         response = await call_next(request)
-    except Exception as exc:
-        if request.url.path == "/auth/refresh":
-            await run_in_threadpool(record_refresh_attempt, request=request, status_code=500, exception_type=type(exc).__name__)
-            log_refresh_request_result(
-                request=request,
-                status_code=500,
-                exception_type=type(exc).__name__,
-            )
+    except Exception:
         raise
 
     response.headers["X-Friink-Request-Id"] = request_id
-    if request.url.path == "/auth/refresh":
-        await run_in_threadpool(record_refresh_attempt, request=request, status_code=response.status_code)
-        log_refresh_request_result(request=request, status_code=response.status_code)
     return response
 
 

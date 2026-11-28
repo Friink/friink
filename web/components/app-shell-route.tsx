@@ -6,7 +6,7 @@ import { AppShell } from '@/components/app-shell';
 import { SessionRecoveryScreen } from '@/components/session-recovery-screen';
 import { useAppAccountLogout } from '@/components/use-app-account-logout';
 import type { AppearanceMode } from '@/components/account-screens';
-import { AuthApiError, claimSessionTermination, clearAuthSession, clearSessionTermination, discoverAccounts, getCurrentUser, getRememberedAccountSummaries, getSessionTerminationNotice, isSessionTerminationOwner, listPosts, loadCachedAuthUser, renewSessionTerminationLease, restoreAccountSession, runSessionTerminationAction, type AccountSummary, type ApiFeedPage, type AuthUser, type SessionTerminationCause } from '@/lib/auth';
+import { claimSessionTermination, clearAuthSession, clearSessionTermination, discoverAccounts, getRememberedAccountSummaries, getSessionTerminationNotice, isSessionTerminationOwner, listPosts, loadCachedAuthUser, renewSessionTerminationLease, restoreAccountSession, runSessionTerminationAction, type AccountSummary, type ApiFeedPage, type AuthUser, type SessionTerminationCause } from '@/lib/auth';
 import { clearSessionForRecovery, getSession, isTerminalSessionFailure, restoreSession, saveSession, subscribeToSessionChanges } from '@/lib/session-manager';
 import { isNetworkRestoreFailure, rememberPublicSessionFailure, restoreWithSessionRetries } from '@/lib/session-recovery';
 import { completeSessionTerminationRecovery } from '@/components/session-termination-recovery';
@@ -15,7 +15,6 @@ import type { Screen } from '@/lib/data';
 type AppShellRouteProps = {
   initialScreen?: Screen;
   initialSearchQuery?: string;
-  refreshCurrentUser?: boolean;
   connectionsUsername?: string;
   initialConnectionsFilter?: 'all' | 'followers' | 'following' | 'requests';
   initialHomeFilter?: 'all' | 'following';
@@ -24,13 +23,12 @@ type AppShellRouteProps = {
   initialSavedSection?: 'posts' | 'profiles';
 };
 
-export function AppShellRoute({ initialScreen, initialSearchQuery, refreshCurrentUser = false, connectionsUsername, initialConnectionsFilter = 'all', initialHomeFilter = 'all', initialMessagesTab = 'all', initialSettingsTab = 'general', initialSavedSection = 'posts' }: AppShellRouteProps) {
+export function AppShellRoute({ initialScreen, initialSearchQuery, connectionsUsername, initialConnectionsFilter = 'all', initialHomeFilter = 'all', initialMessagesTab = 'all', initialSettingsTab = 'general', initialSavedSection = 'posts' }: AppShellRouteProps) {
   const router = useRouter();
   // Keep the server and first client render identical. Browser-only cached
   // metadata is hydrated in the effect below after React has mounted.
   const [user, setUser] = useState<AuthUser | null>(() => getSession()?.user ?? null);
   const [sessionReady, setSessionReady] = useState(() => Boolean(getSession()));
-  const [currentUserReady, setCurrentUserReady] = useState(() => !refreshCurrentUser);
   const [authCheckComplete, setAuthCheckComplete] = useState(() => Boolean(getSession()));
   const [sessionError, setSessionError] = useState<'network' | 'offline' | 'expired' | 'security' | null>(null);
   const [termination, setTermination] = useState<{ id: string; cause: SessionTerminationCause; owner: boolean } | null>(null);
@@ -109,7 +107,6 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, refreshCurren
     if (change.type !== 'updated') return;
     setUser(change.session.user);
     setSessionReady(true);
-    setCurrentUserReady(true);
     setSessionError(null);
     setAuthCheckComplete(true);
   }), []);
@@ -336,7 +333,6 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, refreshCurren
           if (controller.signal.aborted) return;
           setUser(restoredSession.user);
           setSessionReady(true);
-          setCurrentUserReady(true);
           setSessionError(null);
           setAuthCheckComplete(true);
         })
@@ -362,34 +358,7 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, refreshCurren
       return;
     }
 
-    if (!refreshCurrentUser) {
-      return;
-    }
-
-    restoreWithSessionRetries(() => getCurrentUser(session.accessToken), undefined, (nextAttempt) => setRestoreAttempt(nextAttempt))
-      .then((currentUser) => {
-        if (initialScreen === 'control-panel' && !currentUser.isStaff) {
-          router.replace('/home');
-          return;
-        }
-        saveSession({ ...session, user: currentUser });
-        setUser(currentUser);
-        setCurrentUserReady(true);
-      })
-      .catch((error) => {
-        // requestApi owns refresh. A terminal refresh clears in-memory auth
-        // while preserving safe recovery context; other 401s stay separate.
-        if (error instanceof AuthApiError && isTerminalSessionFailure(error)) {
-          goToPublicSite(error);
-        } else if (error instanceof AuthApiError && error.status === 401) {
-          // Session recovery is presented by this route; do not escape to a
-          // separate login page solely because a protected request failed.
-          setSessionError('offline');
-        } else {
-          setSessionError(isNetworkRestoreFailure(error) ? 'network' : 'offline');
-        }
-      });
-  }, [refreshCurrentUser, router, startEntryHomeFeed]);
+  }, [router, startEntryHomeFeed]);
 
   async function handleRestoreRememberedAccount(account: AccountSummary) {
     if (restoringAccountSlot || sessionRecoveryInFlight.current) return;
@@ -427,7 +396,6 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, refreshCurren
       networkRestoreTerminationId.current = null;
         setUser(restoredSession.user);
         setSessionReady(true);
-        setCurrentUserReady(true);
       setSessionError(null);
       setAuthCheckComplete(true);
       router.replace('/home');
@@ -446,38 +414,7 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, refreshCurren
     }
   }
 
-  async function retryCurrentUser() {
-    if (networkRestoreInFlight.current) return;
-    networkRestoreInFlight.current = true;
-    setNetworkRefreshing(true);
-    try {
-      const currentUser = await restoreWithSessionRetries(async () => {
-        const session = getSession();
-        return session ? getCurrentUser(session.accessToken) : (await restoreSession()).user;
-      }, undefined, (nextAttempt) => setRestoreAttempt(nextAttempt));
-      if (initialScreen === 'control-panel' && !currentUser.isStaff) {
-        router.replace('/home');
-        return;
-      }
-      const latestSession = getSession();
-      if (latestSession) saveSession({ ...latestSession, user: currentUser });
-      setUser(currentUser);
-      setSessionReady(true);
-      setCurrentUserReady(true);
-      setSessionError(null);
-    } catch (error) {
-      if (isTerminalSessionFailure(error)) {
-        goToPublicSite(error);
-      } else {
-        setSessionError(isNetworkRestoreFailure(error) ? 'network' : 'offline');
-      }
-    } finally {
-      networkRestoreInFlight.current = false;
-      setNetworkRefreshing(false);
-    }
-  }
-
-  if (user && (!sessionReady || !currentUserReady)) {
+  if (user && !sessionReady) {
     const entryMessage = sessionError === null
       ? `Checking your session. We’ll retry up to 8 times, 10 seconds apart. Attempt ${restoreAttempt} of 8.`
       : sessionError === 'network'
@@ -485,7 +422,7 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, refreshCurren
       : sessionError === 'offline'
         ? 'We couldn’t confirm your session. Your private content is still hidden.'
         : null;
-    return <AppShell key={`${user.id}-restoring`} user={user} onLogout={handleLogout} logoutError={logoutError} initialScreen={initialScreen} initialSearchQuery={initialSearchQuery} onUserChange={setUser} connectionsUsername={connectionsUsername} initialConnectionsFilter={initialConnectionsFilter} initialHomeFilter={initialHomeFilter} initialMessagesTab={initialMessagesTab} initialSettingsTab={initialSettingsTab} initialSavedSection={initialSavedSection} initialHomeFeed={entryHomeFeed} initialHomeFeedFilter={initialHomeFilter} initialHomeFeedPending={entryHomeFeedPending} entryPending entryMessage={entryMessage} entryRetrying={networkRefreshing} onRetryEntry={sessionError ? () => refreshCurrentUser ? void retryCurrentUser() : retryNetworkRecoveryRef.current() : undefined} onTakeMeBackEntry={cancelSessionRecovery} />;
+    return <AppShell key={`${user.id}-restoring`} user={user} onLogout={handleLogout} logoutError={logoutError} initialScreen={initialScreen} initialSearchQuery={initialSearchQuery} onUserChange={setUser} connectionsUsername={connectionsUsername} initialConnectionsFilter={initialConnectionsFilter} initialHomeFilter={initialHomeFilter} initialMessagesTab={initialMessagesTab} initialSettingsTab={initialSettingsTab} initialSavedSection={initialSavedSection} initialHomeFeed={entryHomeFeed} initialHomeFeedFilter={initialHomeFilter} initialHomeFeedPending={entryHomeFeedPending} entryPending entryMessage={entryMessage} entryRetrying={networkRefreshing} onRetryEntry={sessionError ? () => retryNetworkRecoveryRef.current() : undefined} onTakeMeBackEntry={cancelSessionRecovery} />;
   }
 
   if (!user) {

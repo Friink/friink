@@ -1,7 +1,7 @@
 # Friink bug register
 
 **Status:** Active triage plan
-**Last edited:** 2026-11-28T21:02:43Z
+**Last edited:** 2026-11-28T22:04:12Z
 
 ## Instructions for agents
 
@@ -56,7 +56,7 @@ acceptance is separate from a local implementation or code review.
 | [BUG-NAV-001](#bug-nav-001--route-changes-remount-the-app-shell-and-may-discard-in-progress-work) | Historical report; provider mitigates many route-state losses and restoration flash. No specific remaining lost operation has been confirmed. | Later, reproduce a specific in-app route transition and named user operation; inspect state and completion feedback. Keep tab closure separate. | If no user-visible loss or flash reproduces, close as superseded with tested build/routes. Otherwise narrow to the operation that fails. |
 | [BUG-OPS-001](#bug-ops-001--closing-a-tab-can-leave-an-in-flight-operations-outcome-unknown) | Newly recorded from user clarification: closing the initiating tab may end the request or leave its server outcome unknown to the user; no cross-tab result recovery has been verified. | Later, reproduce a mutation with tab closure before send, during processing, and after server commit but before response. Identify operation-specific idempotency and result-recovery behavior. | On reopening another tab, the user can determine whether the operation committed and retry safely without duplicating it; document which operation classes are covered. |
 | [BUG-LOAD-001](#bug-load-001--multiple-tabs-can-intermittently-fail-home-and-profile-loads) | Newly reported; code confirms overlapping reads and missing general retries, but no request evidence ties them to the multi-tab failure. | Reproduce with several tabs; capture failed Home/profile request URLs, statuses, response bodies, timings, and deployed SHAs. | Reproduction identifies affected endpoints and failure response; transient failures have a clear recovery path and multi-tab load succeeds on current staging build. |
-| [BUG-NAV-002](#bug-nav-002--settings-navigation-shows-global-session-recovery-state) | Diagnosed locally; routine Settings navigation intentionally forces a current-user refresh and reuses the global shell recovery presentation. | Decide whether Settings and Control Panel need fresh user data on entry; then verify a route-level loading state does not present session recovery when the existing session is valid. | Settings and Control Panel open without the global session-check notice during normal navigation, while real session failures retain the existing recovery behavior. |
+| [BUG-NAV-002](#bug-nav-002--settings-navigation-shows-global-session-recovery-state) | Fixed locally; browser acceptance pending. Settings and Control Panel no longer force a separate current-user refresh through the shared recovery presentation. | Verify Settings and Control Panel navigation with a valid session, then test a cold entry and real session failure. | Normal navigation does not show the global session-check notice, while genuine session restoration failures retain the existing recovery behavior. |
 | [BUG-CHAT-002](#bug-chat-002--new-chat-people-search-reports-unavailable-on-staging) | Stale report: screenshot confirms the error at report time, but current endpoint/build has not been rechecked. | Reproduce `/chats/new` on current staging and capture the people-search status/body and API runtime error for both a match and no-match query. | Search returns eligible matches, empty results, and retryable errors as specified without loosening privacy/eligibility. If no longer reproducible, close with build/query/result evidence. |
 
 ### Execution order
@@ -1818,8 +1818,8 @@ unconfirmed.
 
 ## BUG-NAV-002 — Settings navigation shows global session-recovery state
 
-- **Status:** Diagnosed
-- **Reported/updated:** 2026-11-28T21:02:43Z
+- **Status:** Fixed locally; browser acceptance pending
+- **Reported/updated:** 2026-11-28T21:58:55Z
 - **Affected area:** Web Settings and Control Panel entry, shared AppShellRoute loading state
 - **Environment:** Web; normal authenticated navigation; browser/device not recorded
 - **Severity:** medium
@@ -1873,14 +1873,22 @@ Non-goals: changing Better Auth, changing session validation rules, weakening
 Control Panel authorization, or removing current-user revalidation without a
 replacement data contract.
 
+### Fix
+
+Removed the route-level `refreshCurrentUser` mode from Settings and Control
+Panel. Those routes now use the already-restored Better Auth-backed user in the
+shared shell; server-side authorization remains authoritative for their API
+requests. The shared recovery presentation is still used for cold entry,
+missing sessions, and genuine restoration failures.
+
 ### Tests and verification
 
 - **Required:** Navigate between Home and each Settings tab with a valid
   session; verify no global session-check notice appears during normal refresh.
   Repeat for `/cp`, a cold app entry, an expired session, and a network/API
   failure. Confirm genuine recovery still shows retry and public-site actions.
-- **Completed:** Code-path review only; no implementation or browser
-  verification performed.
+- **Completed:** Removed the shared-shell refresh trigger and passed the Web
+  TypeScript check. Browser acceptance remains pending.
 
 ### Noteworthy
 
