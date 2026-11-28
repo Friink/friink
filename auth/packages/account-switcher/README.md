@@ -53,6 +53,10 @@ The current monorepo applications use a file dependency:
 
 The consuming app must include `@friink/account-switcher` in its framework transpilation configuration when required by the framework. Next.js consumers use `transpilePackages`.
 
+The account menu is positioned against the viewport and tracks its trigger
+during scrolling and resizing. Consumers may place the component inside a
+scrolling drawer without clipping the open menu.
+
 ## Ownership boundary
 
 Changes to session semantics, Auth endpoints, account activation, logout behavior, or security rules must be made in Auth first. This package should remain a presentation and browser-integration layer over those authoritative APIs.

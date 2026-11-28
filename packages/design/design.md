@@ -461,7 +461,8 @@ The composer attachment menu uses `Add media` (`fa-image`) and `Add link` (`fa-l
 - **Layout contract**: The host chooses placement and available width. The
   component must not require a fixed host width or height. Identity text
   truncates before the arrow and other fixed controls, with no horizontal
-  overflow or clipping.
+  overflow or clipping. The open menu is viewport-fixed and uses measured
+  trigger coordinates so scroll-container ancestors cannot clip it.
 - **Behavior contract**: Variants are presentation-only. All variants retain
   the same Auth-authoritative loading, account listing, switching, add-account,
   logout, error, and account-change behavior. The component does not store

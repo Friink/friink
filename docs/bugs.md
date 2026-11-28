@@ -1,7 +1,7 @@
 # Friink bug register
 
 **Status:** Active triage plan
-**Last edited:** 2026-11-28T22:04:12Z
+**Last edited:** 2026-11-28T22:36:04Z
 
 ## Instructions for agents
 
@@ -59,6 +59,7 @@ acceptance is separate from a local implementation or code review.
 | [BUG-LOAD-001](#bug-load-001--multiple-tabs-can-intermittently-fail-home-and-profile-loads) | Newly reported; code confirms overlapping reads and missing general retries, but no request evidence ties them to the multi-tab failure. | Reproduce with several tabs; capture failed Home/profile request URLs, statuses, response bodies, timings, and deployed SHAs. | Reproduction identifies affected endpoints and failure response; transient failures have a clear recovery path and multi-tab load succeeds on current staging build. |
 | [BUG-NAV-002](#bug-nav-002--settings-navigation-shows-global-session-recovery-state) | Fixed locally; browser acceptance pending. Settings and Control Panel no longer force a separate current-user refresh through the shared recovery presentation. | Verify Settings and Control Panel navigation with a valid session, then test a cold entry and real session failure. | Normal navigation does not show the global session-check notice, while genuine session restoration failures retain the existing recovery behavior. |
 | [BUG-NAV-003](#bug-nav-003--sidebar-profile-handle-is-squeezed-by-the-account-switcher) | Fixed locally; browser acceptance pending. | Verify the expanded drawer at desktop/tablet widths with short and long usernames. | The profile row shows the handle, truncating only long values before the account switcher. |
+| [BUG-NAV-004](#bug-nav-004--mobile-account-switcher-menu-is-clipped-by-the-drawer) | Fixed locally; browser acceptance pending. | Verify the account menu on narrow mobile viewports while the drawer is open, including scroll and resize. | The complete account menu remains visible within the viewport and stays anchored to the trigger. |
 | [BUG-CHAT-002](#bug-chat-002--new-chat-people-search-reports-unavailable-on-staging) | Stale report: screenshot confirms the error at report time, but current endpoint/build has not been rechecked. | Reproduce `/chats/new` on current staging and capture the people-search status/body and API runtime error for both a match and no-match query. | Search returns eligible matches, empty results, and retryable errors as specified without loosening privacy/eligibility. If no longer reproducible, close with build/query/result evidence. |
 
 ### Execution order
@@ -1854,6 +1855,40 @@ sessions retain their transitional path.
 
 This fix does not restore the removed FastAPI `/auth/logout` route or migrate
 legacy account-slot logout behavior.
+
+## BUG-NAV-004 — Mobile account-switcher menu is clipped by the drawer
+
+- **Status:** Fixed locally; browser acceptance pending
+- **Reported/updated:** 2026-11-28T22:36:53Z
+- **Affected area:** Web mobile drawer account switcher
+- **Environment:** Web; narrow viewport with the expanded mobile drawer
+- **Severity:** medium
+
+### Bug summary
+
+Opening the account selector in the mobile drawer clipped the menu at the
+drawer boundary. The account list and actions were only partially visible.
+
+### Root cause and fix
+
+The mobile drawer is a vertical scroll container. Its `overflow-y: auto`
+creates a clipping context for horizontal overflow, while the shared
+account-switcher menu was absolutely positioned inside the drawer's Shadow DOM.
+The menu now uses a viewport-fixed surface with runtime anchor coordinates,
+repositions on viewport resize and scroll, and constrains its height for
+viewport-safe scrolling.
+
+### Verification
+
+- **Completed:** Shared account-switcher syntax check and diff validation
+  passed.
+- **Pending:** Browser verification on narrow mobile widths, including drawer
+  scrolling and viewport resizing.
+
+### Non-goals
+
+This does not change account discovery, account switching, Better Auth session
+ownership, or logout behavior.
 
 ## BUG-NAV-003 — Sidebar profile handle is squeezed by the account switcher
 

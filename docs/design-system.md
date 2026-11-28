@@ -433,6 +433,10 @@ its brand mark aligns with the rail icon cells, has no hover background, and
 active rail links do not retain a permanent fill. Account Status is a Settings
 destination rather than a primary rail item.
 
+The account menu is positioned against the viewport rather than the drawer's
+scrolling box. It stays anchored to the trigger, remains within the viewport,
+and may scroll internally when its contents exceed the available height.
+
 Icon-and-text primary and secondary buttons use a consistent 8px inline gap;
 icon-only `.icon-button` controls remain compact and are excluded. Button-like
 links use the same shared primitives and never display browser-default

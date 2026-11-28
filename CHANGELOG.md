@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-28T22:36:53Z
+
+- [navigation] Fixed the mobile account-switcher menu clipping at the drawer
+  boundary. The shared menu is now viewport-anchored, repositions on scroll and
+  resize, and scrolls internally when needed. Added BUG-NAV-004 and updated the
+  navigation/design contracts.
+
 ## 2026-11-28T22:29:19Z
 
 - [documentation] Updated the active design system, rules, and Posts unit

@@ -85,6 +85,10 @@ the established search, chat-unread, and notification interactions.
 - On mobile, the expanded drawer keeps the same row geometry, gaps, icon cells,
   Profile treatment, and footer placement; it appears as an overlay and fits
   within the available viewport width.
+- The mobile account-switcher menu is viewport-anchored rather than clipped by
+  the drawer's vertical scroll container. It remains attached to the trigger,
+  repositions after viewport scrolling or resizing, and scrolls internally if
+  its account list is taller than the available viewport.
 - At viewport widths of 768px and above, hovering a collapsed drawer with a
   non-touch pointer temporarily reveals its expanded layout over the page.
   Pointer exit restores the collapsed ribbon; the content, top bar, and saved

@@ -24,7 +24,7 @@ small { color: #6f766f; font-size: .7rem; }
 .switcher[data-variant="compact"] .summary strong::after { content: ''; }
 .username { display: none; color: #6f766f; font-size: .68rem; }
 .switcher[data-variant="full"] .username { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.menu { position: absolute; z-index: 20; top: calc(100% + .5rem); right: 0; left: auto; width: min(24rem, calc(100vw - 1rem)); min-width: min(15rem, calc(100vw - 1rem)); box-sizing: border-box; padding: .55rem; border: 1px solid #e3e6e3; border-radius: 12px; background: #ffffff; box-shadow: 0 1rem 3rem rgb(17 17 17 / 14%); }
+.menu { position: fixed; z-index: 100; top: var(--account-switcher-menu-top, .5rem); left: var(--account-switcher-menu-left, .5rem); width: min(24rem, calc(100vw - 1rem)); min-width: min(15rem, calc(100vw - 1rem)); max-height: calc(100vh - 1rem); overflow-y: auto; box-sizing: border-box; padding: .55rem; border: 1px solid #e3e6e3; border-radius: 12px; background: #ffffff; box-shadow: 0 1rem 3rem rgb(17 17 17 / 14%); }
 .label { margin: .45rem .65rem; color: #6f766f; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .account, .action { display: flex; width: 100%; align-items: center; gap: .65rem; padding: .6rem; border: 0; border-radius: .7rem; background: transparent; color: inherit; cursor: pointer; text-align: left; }
 .account:hover, .action:hover, .account:focus-visible, .action:focus-visible { background: #eef5ef; outline: none; }
@@ -89,6 +89,7 @@ export class AccountSwitcher extends ElementBase {
   connectedCallback() {
     this.render();
     this.load(false);
+    this.onViewportChange = () => this.positionMenu();
     this.channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
     this.channel?.addEventListener("message", (event) => this.refreshFromEvent(event.data));
     this.onStorage = (event) => { if (event.key === STORAGE_KEY && event.newValue) { try { this.refreshFromEvent(JSON.parse(event.newValue)); } catch { /* Ignore malformed events. */ } } };
@@ -99,6 +100,8 @@ export class AccountSwitcher extends ElementBase {
     document.addEventListener("visibilitychange", this.onVisibility);
     window.addEventListener("focus", this.onFocus);
     window.addEventListener("pageshow", this.onPageShow);
+    window.addEventListener("resize", this.onViewportChange);
+    window.addEventListener("scroll", this.onViewportChange, true);
   }
 
   disconnectedCallback() {
@@ -107,8 +110,32 @@ export class AccountSwitcher extends ElementBase {
     document.removeEventListener("visibilitychange", this.onVisibility);
     window.removeEventListener("focus", this.onFocus);
     window.removeEventListener("pageshow", this.onPageShow);
+    window.removeEventListener("resize", this.onViewportChange);
+    window.removeEventListener("scroll", this.onViewportChange, true);
     window.clearTimeout(this.refreshTimer);
     window.clearTimeout(this.toastTimer);
+  }
+
+  positionMenu() {
+    const trigger = this.root?.querySelector(".trigger");
+    const menu = this.root?.querySelector(".menu");
+    if (!trigger || !menu || menu.hidden) return;
+
+    const margin = 8;
+    const triggerRect = trigger.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const maxLeft = Math.max(margin, window.innerWidth - menuRect.width - margin);
+    const left = Math.min(Math.max(margin, triggerRect.right - menuRect.width), maxLeft);
+    const belowTop = triggerRect.bottom + margin;
+    const aboveTop = triggerRect.top - menuRect.height - margin;
+    const belowSpace = window.innerHeight - margin - belowTop;
+    const aboveSpace = aboveTop - margin;
+    const preferredTop = belowSpace >= menuRect.height || belowSpace >= aboveSpace ? belowTop : aboveTop;
+    const maxTop = Math.max(margin, window.innerHeight - menuRect.height - margin);
+    const top = Math.min(Math.max(margin, preferredTop), maxTop);
+
+    menu.style.setProperty("--account-switcher-menu-top", `${Math.max(margin, top)}px`);
+    menu.style.setProperty("--account-switcher-menu-left", `${left}px`);
   }
 
   render() {
@@ -117,7 +144,7 @@ export class AccountSwitcher extends ElementBase {
     const variant = ["button", "picture", "compact", "full", "icon"].includes(this.getAttribute("variant")) ? this.getAttribute("variant") : "full";
     root.innerHTML = `<style>${styles}</style><div class="switcher" data-variant="${variant}"><button class="trigger" type="button" aria-expanded="false"><span class="avatar">?</span><span class="summary"><strong>Account</strong><small>Loading…</small><span class="username"></span></span><span class="chevron" aria-hidden="true"></span></button><div class="menu" hidden><p class="label">Available accounts</p><div class="accounts"></div><button class="action add" type="button">＋ Add account</button><button class="action logout" type="button">Log out account ↗</button><p class="error" hidden></p></div><div class="toast" role="status" aria-live="polite" hidden><strong>Account changed</strong><span class="toast-copy"></span><button class="toast-close" type="button" aria-label="Dismiss">×</button></div></div>`;
     this.root = root;
-    root.querySelector(".trigger").addEventListener("click", () => { const menu = root.querySelector(".menu"); menu.hidden = !menu.hidden; root.querySelector(".trigger").setAttribute("aria-expanded", String(!menu.hidden)); });
+    root.querySelector(".trigger").addEventListener("click", () => { const menu = root.querySelector(".menu"); menu.hidden = !menu.hidden; root.querySelector(".trigger").setAttribute("aria-expanded", String(!menu.hidden)); if (!menu.hidden) this.positionMenu(); });
     root.querySelector(".add").addEventListener("click", () => window.location.assign(authUrl(this.getAttribute("auth-url"), undefined, "/start")));
     root.querySelector(".logout").addEventListener("click", () => this.logout());
     root.querySelector(".toast-close").addEventListener("click", () => this.hideToast());
@@ -170,6 +197,7 @@ export class AccountSwitcher extends ElementBase {
     root.querySelector(".summary small").textContent = this.user.email;
     root.querySelector(".summary .username").textContent = this.user.username ? `@${this.user.username}` : "";
     root.querySelector(".accounts").replaceChildren(...this.accounts.map((account) => { const button = document.createElement("button"); button.className = "account"; button.type = "button"; button.innerHTML = `<span class="avatar">${account.name.slice(0, 1).toUpperCase()}</span><span><strong></strong><small></small></span><em></em>`; button.querySelector("strong").textContent = account.name; button.querySelector("small").textContent = `${account.username ? `@${account.username} · ` : ""}${account.email}`; button.querySelector("em").textContent = account.email.toLowerCase() === this.user.email.toLowerCase() ? "Current" : account.onboardingComplete ? "Switch" : "Finish setup"; button.disabled = !account.sessionToken; button.addEventListener("click", () => this.switchAccount(account)); return button; }));
+    this.positionMenu();
   }
 
   async switchAccount(account) { if (!account.sessionToken || account.email.toLowerCase() === this.user.email.toLowerCase()) return; try { await authRequest("multi-session/set-active", { method: "POST", body: JSON.stringify({ sessionToken: account.sessionToken }) }, this.apiBase()); publishSessionEvent("account-switched"); await this.load(true); } catch { this.showError("That account session is no longer available."); } }

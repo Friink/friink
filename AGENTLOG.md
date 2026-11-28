@@ -16966,3 +16966,13 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   caret. Historical archive documents were left unchanged.
 - Verification: documentation search and `git diff --check` passed.
 
+# 2026-11-28T22:36:53Z
+
+- Fixed BUG-NAV-004 locally in the shared `@friink/account-switcher`. Its open
+  menu now uses a viewport-fixed surface with measured trigger coordinates,
+  viewport-safe bounds, and scroll/resize repositioning so mobile drawer
+  scrolling cannot clip it.
+- Updated the account-switcher README, design contracts, Navigation unit, and
+  defect register. Node syntax and diff checks passed; browser acceptance is
+  pending.
+
