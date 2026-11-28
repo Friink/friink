@@ -47,7 +47,7 @@ the shared label utility visually hides labels that are represented by the
 input's accessible name, visible helper/error copy stays left-aligned, and
 password visibility controls remain vertically centered against the input box.
 
-The authenticated Auth account shell uses `28px` Home, Settings, Security, and
+The authenticated Auth account shell uses `24px` Home, Settings, Security, and
 logout glyphs inside unchanged `48px` interaction areas.
 
 ---
@@ -122,9 +122,19 @@ callers in `web/lib/auth.ts` remain incomplete transition callers and must not
 be treated as active contracts.
 
 The configured auth email boundary uses Resend. `AUTH_EMAIL_DOMAIN` supplies
-the verified domain only; application code selects aliases, using
-`noreply@<domain>` for OTP messages and `hello@<domain>` for password recovery
-and security messages. The browser never supplies the sender address.
+the verified domain only; application code selects aliases and display names.
+OTP, verification, password-reset, and security messages use
+`Friink Auth <noreply@<domain>>`; the onboarding welcome message uses
+`Friink <hello@<domain>>`. The browser never supplies the sender address.
+
+Active subjects are purpose-specific: `Your Friink sign-in code`, `Verify your
+Friink email`, `Reset your Friink password`, and `Welcome to Friink`. OTP
+messages include the configured expiry duration and a neutral ignore-if-not-
+requested instruction. Signup email verification, sign-in OTP, and email
+change verification reuse the OTP delivery mechanism; password reset and
+onboarding completion use their dedicated message bodies.
+Future Auth email types follow [`AUTH-R-051`](../rules.md#auth-r-051--transactional-auth-emails-use-the-friink-copy-contract)
+before implementation.
 
 Cross-origin Auth API calls from consuming Friink products use credentialed
 CORS only for origins listed in `AUTH_TRUSTED_ORIGINS`. The Auth route echoes
@@ -182,9 +192,11 @@ existence.
   new authentication and session succeed.
 - Unknown identifiers, wrong passwords, and existing-email signup recovery use
   neutral responses that do not reveal account existence.
-- Passwords, OTPs, refresh tokens, token hashes, signing secrets, UUIDs, IP
+- Passwords, refresh tokens, token hashes, signing secrets, UUIDs, IP
   addresses, and device secrets must not appear in UI, logs, URLs, ordinary
-  responses, or email content.
+  responses, or email content. One-time codes are the deliberate exception:
+  they are delivered only in the intended security email and are never logged
+  or exposed in ordinary API responses.
 
 ## 3. Domain model
 

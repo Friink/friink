@@ -17060,3 +17060,25 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   in the Account Access unit and Auth service README. No application code
   changed.
 
+# 2026-11-28T23:36:21Z
+
+- Reduced Auth account-shell navigation and logout glyphs from `28px` to
+  `24px`, preserving the `48px` interaction areas. Updated the Account Access,
+  Auth README, and design contract references.
+
+# 2026-11-28T23:44:30Z
+
+- Updated Auth transactional email sender names, aliases, and copy. Security
+  messages now use `Friink Auth <noreply@...>`, welcome uses
+  `Friink <hello@...>`, OTP subjects identify their purpose, and bodies include
+  configured expiry and neutral security guidance.
+- Auth typecheck and diff validation passed. Real provider delivery remains
+  pending a targeted email acceptance check.
+
+# 2026-11-28T23:46:25Z
+
+- Added active rule AUTH-R-051 for all future transactional Auth emails:
+  approved sender identities, purpose-specific subjects, security-safe body
+  structure, expiry guidance, and accessible neutral language. Linked it from
+  the Auth README and Account Access unit. Documentation-only change.
+

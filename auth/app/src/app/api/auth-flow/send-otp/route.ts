@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { config } from "@/lib/config";
 import { database } from "@/lib/database";
-import { otpEmail, sendTransactionalEmail } from "@/lib/email/connector";
+import { otpEmail, otpSubject, sendTransactionalEmail } from "@/lib/email/connector";
 import { pendingCookie } from "@/lib/pending-auth";
 
 export const runtime = "nodejs";
@@ -19,7 +19,8 @@ export async function POST(request: Request) {
   }
 
   const otp = String(randomInt(100000, 1000000));
-  await sendTransactionalEmail({ to: email, type: "otp", subject: `Your ${purpose === "login" ? "sign-in" : "email verification"} code`, html: otpEmail(otp) });
+  const emailPurpose = purpose === "login" ? "sign-in" : "email-verification";
+  await sendTransactionalEmail({ to: email, type: "otp", subject: otpSubject(emailPurpose), html: otpEmail(otp, emailPurpose) });
   const response = NextResponse.json({ success: true });
   response.headers.append("set-cookie", pendingCookie({ email, purpose, otp, expiresAt: Date.now() + config.otpExpiresInSeconds * 1000 }));
   return response;

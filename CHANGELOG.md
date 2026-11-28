@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-28T23:46:25Z
+
+- [auth rules] Added AUTH-R-051 requiring future transactional Auth emails to
+  use the approved Friink sender identities, purpose-specific subjects,
+  security-safe body structure, expiry guidance, and accessibility language.
+
+## 2026-11-28T23:44:30Z
+
+- [auth email] Updated transactional email sender names, aliases, and copy.
+  Security messages now use `Friink Auth <noreply@...>`, welcome uses
+  `Friink <hello@...>`, OTP subjects identify their purpose, and bodies include
+  the configured expiry and neutral security guidance.
+
+## 2026-11-28T23:36:21Z
+
+- [auth shell] Reduced account-shell navigation and logout glyphs from `28px`
+  to `24px`, preserving the `48px` interaction areas.
+
 ## 2026-11-28T23:32:48Z
 
 - [documentation] Added the Auth account-shell `28px` glyph and `48px` hit-area

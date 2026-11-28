@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { config } from "@/lib/config";
-import { sendTransactionalEmail } from "@/lib/email/connector";
+import { sendTransactionalEmail, welcomeEmail } from "@/lib/email/connector";
 
 export const runtime = "nodejs";
 
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     to: completedUser.email,
     type: "welcome",
     subject: "Welcome to Friink",
-    html: `<p>Welcome to Friink, ${completedUser.name}.</p><p>Your account is ready to use.</p>`,
+    html: welcomeEmail(completedUser.name),
   });
 
   return NextResponse.json({

@@ -98,7 +98,17 @@ Set `AUTH_COOKIE_DOMAIN` to the shared parent domain, such as `.example.com`, to
 
 `AUTH_TRUSTED_ORIGINS` also controls browser return redirects. Every consuming product, including the accounts app, must be listed as a full origin. Auth rejects a `returnTo` value whose origin is not in this allowlist.
 
-The V1 sender policy uses `hello@<AUTH_EMAIL_DOMAIN>` for welcome, signup verification, password recovery, and security emails. OTP messages use `noreply@<AUTH_EMAIL_DOMAIN>`. The welcome email is sent only after onboarding is complete.
+The sender policy uses `Friink Auth <noreply@<AUTH_EMAIL_DOMAIN>>` for OTP,
+verification, password-reset, and other security messages. The onboarding
+welcome message uses `Friink <hello@<AUTH_EMAIL_DOMAIN>>`. The welcome email is
+sent only after onboarding is complete.
+
+Active email copy uses purpose-specific subjects: `Your Friink sign-in code`,
+`Verify your Friink email`, `Reset your Friink password`, and `Welcome to
+Friink`. OTP bodies include the configured expiry duration, the one-time code,
+and a neutral instruction to ignore the message when it was not requested.
+Future Auth email types must follow `AUTH-R-051` in `docs/rules.md` before they
+are implemented.
 
 ## Vercel deployment
 
@@ -160,7 +170,7 @@ Field labels remain accessible without shifting the form layout, visible
 helper/error copy is left-aligned, and password visibility controls are centered
 within the input's vertical bounds.
 
-The authenticated account shell uses `28px` navigation and logout glyphs inside
+The authenticated account shell uses `24px` navigation and logout glyphs inside
 unchanged `48px` interaction areas.
 
 The pilot requires password verification followed by an email OTP for every existing-account login. Signup verifies email ownership before password creation and onboarding. Authenticated email changes verify the current email first, then verify the new email before updating it. The account switcher starts Add account with explicit `intent=add-account` context so the current session remains active while a different account authenticates; the generic existing-session guard remains for ordinary Auth entry. Logging out revokes only the selected account’s Better Auth multi-session device session through `/multi-session/revoke`; it does not call the global `/sign-out` endpoint, so other account identities remain available. Cross-tab account changes, logout, and session revocation refresh visible tabs immediately and refresh hidden tabs when they become active.

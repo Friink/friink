@@ -47,6 +47,37 @@ This rule supersedes the browser-session portions of `WEB-R-001` and
 current-user update contract in `AUTH-R-031` is partial until its remaining
 Settings callers are migrated from the unmounted FastAPI auth routes.
 
+### AUTH-R-051 — Transactional Auth Emails Use the Friink Copy Contract
+
+- **Status:** Active
+- **Effective:** 2026-11-28T23:46:25Z
+- **Related units:** [account-access](units/account-access.md)
+- **Source:** Current implementation and approved product copy
+- **Platform:** Auth service
+- **File(s):** `auth/app/src/lib/email/connector.ts`, `auth/app/src/lib/email/aliases.ts`, `auth/app/src/lib/auth.ts`, `auth/app/src/app/api/auth-flow/send-otp/route.ts`, `auth/app/src/app/api/auth-flow/password/route.ts`, `auth/app/src/app/api/onboarding/complete/route.ts`
+
+- **What:** Every Auth transactional email must use a recognizable Friink
+  sender, a purpose-specific subject, and plain-language body copy. Security,
+  verification, OTP, password-reset, and future security-notification emails
+  use `Friink Auth <noreply@AUTH_EMAIL_DOMAIN>`; the onboarding welcome email
+  uses `Friink <hello@AUTH_EMAIL_DOMAIN>`. Sender names and addresses are
+  selected server-side and are never accepted from browser input.
+- **Copy contract:** Sign-in OTP uses `Your Friink sign-in code`; email
+  verification uses `Verify your Friink email`; password recovery uses
+  `Reset your Friink password`; onboarding completion uses `Welcome to Friink`.
+  OTP bodies state the action, display the one-time code, state the configured
+  expiry duration, explain that an unrequested message may be ignored, and end
+  with `— Friink Auth`. Password-reset bodies identify the request, provide a
+  clear reset action, state that the link expires, and provide the same neutral
+  ignore-if-unrequested guidance. Welcome copy confirms that the account is
+  ready and ends with `— Friink`.
+- **Security and accessibility:** Never include passwords, tokens, session
+  identifiers, internal IDs, IP addresses, or secrets in email copy. One-time
+  codes are the deliberate exception and may appear only in the intended
+  security email. Email links and code instructions must remain understandable
+  without relying on color, and new email types must add a purpose-specific
+  subject/body contract before implementation.
+
 ### WEB-R-001 — Account Switcher Uses Device-Scoped Slots
 
 - **Status:** Deprecated

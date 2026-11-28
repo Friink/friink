@@ -137,7 +137,7 @@ Friink is a calm, people-first social space centered on meaningful conversations
   account rows use the `2rem` square contract. Variant sizing must update the
   flex basis as well as width and height so avatars cannot render as ovals.
 - **Auth Rail Icon Rule:** Auth account-shell navigation and logout controls use
-  `28px` glyphs inside unchanged `48px` hit areas. The hit area remains large
+  `24px` glyphs inside unchanged `48px` hit areas. The hit area remains large
   enough for keyboard and pointer access; icon shapes may have different
   optical weight within that shared size.
 - **Remembered Accounts**: The account caret lists server-provided device slots in their returned order, followed by `Add account`. The active account remains usable until a new account session and slot are fully established.

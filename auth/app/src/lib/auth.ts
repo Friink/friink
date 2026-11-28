@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { emailOTP, multiSession, username } from "better-auth/plugins";
 import { config } from "./config";
 import { database } from "./database";
-import { otpEmail, sendTransactionalEmail } from "./email/connector";
+import { otpEmail, otpSubject, passwordResetEmail, sendTransactionalEmail } from "./email/connector";
 
 export const auth = betterAuth({
   database,
@@ -55,8 +55,8 @@ export const auth = betterAuth({
       await sendTransactionalEmail({
         to: user.email,
         type: "password-reset",
-        subject: "Reset your password",
-        html: `<p>Reset your password by <a href="${url}">opening this secure link</a>.</p>`,
+        subject: "Reset your Friink password",
+        html: passwordResetEmail(url),
       });
     },
   },
@@ -86,8 +86,8 @@ export const auth = betterAuth({
               await sendTransactionalEmail({
                 to: email,
                 type: "otp",
-                subject: `Your ${type.replace("-", " ")} code`,
-                html: otpEmail(otp),
+                subject: otpSubject(type === "sign-in" ? "sign-in" : "email-verification"),
+                html: otpEmail(otp, type === "sign-in" ? "sign-in" : "email-verification"),
               });
             },
           }),
