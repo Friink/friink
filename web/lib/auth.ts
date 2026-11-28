@@ -30,6 +30,8 @@ export type AuthSession = {
   tokenType: 'Bearer';
   user: AuthUser;
   accountSlot?: string;
+  /** Identifies the session authority at the Web migration boundary. */
+  authority?: 'better-auth' | 'legacy';
 };
 
 export type AccountSummary = { accountSlot: string; username: string; displayName: string | null; profilePictureUrl: string | null; active: boolean; available: boolean; lastUsedAt: string; showProfessionalBadge: boolean };
@@ -833,7 +835,7 @@ export async function restoreAuthSessionForEntry(onSessionValidated?: (accountSl
   if (!currentSession) {
     try {
       const user = await getCurrentUser('', undefined, true);
-      const restoredSession: AuthSession = { accessToken: '', tokenType: 'Bearer', user };
+      const restoredSession: AuthSession = { accessToken: '', tokenType: 'Bearer', user, authority: 'better-auth' };
       saveAuthSession(restoredSession);
       return restoredSession;
     } catch {
@@ -842,7 +844,7 @@ export async function restoreAuthSessionForEntry(onSessionValidated?: (accountSl
   }
   if (currentSession && !currentSession.accessToken && !currentSession.accountSlot) {
     const user = await getCurrentUser('', undefined, true);
-    const restoredSession: AuthSession = { accessToken: '', tokenType: 'Bearer', user };
+    const restoredSession: AuthSession = { accessToken: '', tokenType: 'Bearer', user, authority: 'better-auth' };
     saveAuthSession(restoredSession);
     return restoredSession;
   }
@@ -1467,12 +1469,13 @@ export async function logoutActiveAccountWithFallback(
       clearAuthSession();
       return { kind: 'logged-out' };
     }
-    if (session.accountSlot !== activeAccountSlot()) return { kind: 'selection-changed' };
+    const isBetterAuthSession = session.authority === 'better-auth' || (!session.accessToken && !session.accountSlot);
+    if (!isBetterAuthSession && session.accountSlot !== activeAccountSlot()) return { kind: 'selection-changed' };
 
     // Better Auth owns the browser session now. Its session is represented by
     // the HttpOnly cookie, so there is no legacy account slot to restore after
     // the hosted sign-out succeeds.
-    if (!session.accessToken && !session.accountSlot) {
+    if (isBetterAuthSession) {
       if (!options.serverSessionAlreadyEnded) await logout('', undefined);
       clearAuthSession();
       return { kind: 'logged-out' };

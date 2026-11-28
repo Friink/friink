@@ -1,7 +1,7 @@
 # Friink bug register
 
 **Status:** Active triage plan
-**Last edited:** 2026-11-28T22:36:04Z
+**Last edited:** 2026-11-28T22:52:23Z
 
 ## Instructions for agents
 
@@ -53,6 +53,7 @@ acceptance is separate from a local implementation or code review.
 | [BUG-AUTH-012](#bug-auth-012--token-update-races-are-misclassified-as-terminal-session-failures) | Fix implemented locally; staging acceptance pending. | Deploy the web fix and exercise access-token expiry/update with one tab, multiple tabs, and slow cookie-backed revalidation. | Recoverable token-update races retry through the selected slot; only a failed revalidation/refresh shows Session ended. |
 | [BUG-AUTH-013](#bug-auth-013--slotless-bootstrap-refresh-is-misclassified-as-terminal) | Fixed locally; staging acceptance pending. | Verify bootstrap with delayed cross-tab slot publication and no cached slot; confirm no slotless `/auth/refresh` request or terminal recovery. | Every refresh has a resolved account slot; missing-slot bootstrap stays transient and retries after slot restoration. |
 | [BUG-AUTH-014](#bug-auth-014--web-logout-fails-at-the-better-auth-cross-origin-boundary) | Fixed locally; browser acceptance pending. | Verify logout from the Web app on production/staging origins and confirm the Better Auth session cookie is cleared. | The Web logout control signs out through Better Auth and returns to the public site without a CORS or retryable logout error. |
+| [BUG-AUTH-015](#bug-auth-015--app-shell-sidebar-logout-is-a-no-op-for-better-auth-sessions) | Fixed locally; browser acceptance pending. | Verify the AppShell sidebar control with a Better Auth session and confirm only the current session is revoked. | Sidebar logout reaches Better Auth, returns public, and leaves other multi-sessions available. |
 | [BUG-AUTH-005](#bug-auth-005--failed-account-switch-shows-sign-in-for-the-previous-account) | Fix implemented locally; staging acceptance pending. | Fail a target-account switch while the source remains valid; also test terminal target failure and transient failure. | Source stays active for a non-terminal target failure; any recovery action names the target, never the unrelated source. |
 | [BUG-NAV-001](#bug-nav-001--route-changes-remount-the-app-shell-and-may-discard-in-progress-work) | Historical report; provider mitigates many route-state losses and restoration flash. No specific remaining lost operation has been confirmed. | Later, reproduce a specific in-app route transition and named user operation; inspect state and completion feedback. Keep tab closure separate. | If no user-visible loss or flash reproduces, close as superseded with tested build/routes. Otherwise narrow to the operation that fails. |
 | [BUG-OPS-001](#bug-ops-001--closing-a-tab-can-leave-an-in-flight-operations-outcome-unknown) | Newly recorded from user clarification: closing the initiating tab may end the request or leave its server outcome unknown to the user; no cross-tab result recovery has been verified. | Later, reproduce a mutation with tab closure before send, during processing, and after server commit but before response. Identify operation-specific idempotency and result-recovery behavior. | On reopening another tab, the user can determine whether the operation committed and retry safely without duplicating it; document which operation classes are covered. |
@@ -1855,6 +1856,40 @@ sessions retain their transitional path.
 
 This fix does not restore the removed FastAPI `/auth/logout` route or migrate
 legacy account-slot logout behavior.
+
+## BUG-AUTH-015 — AppShell sidebar logout is a no-op for Better Auth sessions
+
+- **Status:** Fixed locally; browser acceptance pending
+- **Reported/updated:** 2026-11-28T22:52:23Z
+- **Affected area:** Web AppShell sidebar logout
+- **Environment:** Web; authenticated Better Auth session restored without a legacy account slot
+- **Severity:** high
+
+### Bug summary
+
+The account switcher could log out successfully, but the AppShell sidebar
+logout button appeared inert. The sidebar did not reach the Better Auth sign-out
+endpoint or show an error.
+
+### Root cause and fix
+
+The sidebar used the shared legacy-aware logout fallback. It compared a
+Better Auth session's omitted `accountSlot` (`undefined`) with the legacy
+selection value (`null`), classified the session as `selection-changed`, and
+returned before making a logout request. The Web session boundary now records
+the session authority, and Better Auth sessions bypass legacy slot checks and
+use only the Better Auth sign-out proxy.
+
+### Verification
+
+- **Completed:** Web TypeScript and diff checks passed.
+- **Pending:** Browser verification of the sidebar control, public redirect,
+  cookie clearing, and preservation of other Better Auth multi-sessions.
+
+### Non-goals
+
+This does not change Better Auth multi-session ownership, alternate-session
+revocation, or the transitional legacy logout path.
 
 ## BUG-NAV-004 — Mobile account-switcher menu is clipped by the drawer
 

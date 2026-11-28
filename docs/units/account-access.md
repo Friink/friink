@@ -105,7 +105,9 @@ Auth service, API `/auth/better-session` validates identity, API
 `/auth/better-me` returns the matching product profile, and Web logout calls
 the same-origin `/api/auth/sign-out` proxy, which forwards the browser cookie
 and origin context to the Auth service and relays its cookie-clearing response.
-Product routers authorize through the Better Auth cookie
+The Web session boundary marks restored sessions by authority so the AppShell
+sidebar logout never routes a Better Auth session through legacy account-slot
+fallback. Product routers authorize through the Better Auth cookie
 bridge. Legacy `/auth/session`, `/auth/me`, `/auth/refresh`,
 `/auth/logout`, account-slot, session-management, password, and lifecycle
 callers in `web/lib/auth.ts` remain incomplete transition callers and must not

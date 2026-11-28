@@ -16976,3 +16976,20 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   defect register. Node syntax and diff checks passed; browser acceptance is
   pending.
 
+# 2026-11-28T22:50:26Z
+
+- Implemented provider-aware Web logout. Better Auth bootstrap sessions now
+  carry an explicit `authority: 'better-auth'` marker, and the shared AppShell
+  logout boundary routes them directly through the Better Auth sign-out proxy.
+  Legacy account-slot comparison and fallback remain limited to transitional
+  sessions, while other Better Auth multi-sessions remain available.
+- Updated `docs/rules.md` and `docs/units/account-access.md`. Web TypeScript
+  and diff checks passed; browser acceptance remains pending.
+
+# 2026-11-28T22:52:23Z
+
+- Added BUG-AUTH-015 to `docs/bugs.md` to distinguish the AppShell sidebar
+  logout no-op from the earlier cross-origin proxy defect. Recorded the
+  `undefined` versus `null` account-slot mismatch, provider-aware local fix,
+  non-goals, and pending browser acceptance.
+

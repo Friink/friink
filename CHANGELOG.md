@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-28T22:52:23Z
+
+- [bug register] Documented BUG-AUTH-015, the AppShell sidebar logout no-op for
+  slotless Better Auth sessions, including its provider-boundary root cause and
+  local fix status.
+
+## 2026-11-28T22:50:26Z
+
+- [auth logout] Fixed the provider boundary in the shared AppShell logout
+  flow. Restored Better Auth sessions are marked explicitly and now use only
+  Better Auth sign-out; legacy account-slot fallback remains isolated to
+  transitional sessions. Other Better Auth multi-sessions remain available.
+
 ## 2026-11-28T22:36:53Z
 
 - [navigation] Fixed the mobile account-switcher menu clipping at the drawer
