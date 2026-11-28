@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { destinationAfterAuth, getTrustedReturnTo, onboardingUrl } from "@/lib/return-url";
 import PasswordToggle from "@/components/auth/password-toggle";
+import { AuthBrand, AuthField, AuthInput, AuthScreen } from "@/components/auth/auth-entry";
 
 type Flow = "sign-in" | "sign-up";
 type Step = "identifier" | "credentials" | "verify";
@@ -24,6 +25,8 @@ export default function HomePage() {
   const [sessionCheckAttempt, setSessionCheckAttempt] = useState(0);
   const [returnTo, setReturnTo] = useState<string | null>(null);
   const [existingUser, setExistingUser] = useState<{ name?: string; email?: string; username?: string | null } | null>(null);
+  const [currentUser, setCurrentUser] = useState<{ name?: string; email?: string; username?: string | null } | null>(null);
+  const [addAccountIntent, setAddAccountIntent] = useState(false);
 
   useEffect(() => {
     const requestedReturnTo = getTrustedReturnTo();
@@ -32,14 +35,23 @@ export default function HomePage() {
     const requestedFlow = path.endsWith("/signup") ? "sign-up" : path.endsWith("/login") ? "sign-in" : null;
     const params = new URLSearchParams(window.location.search);
     const intent = params.get("intent");
+    const addAccountIntent = intent === "add-account";
+    setAddAccountIntent(addAccountIntent);
     const emailFromStart = params.get("email");
-    if (requestedFlow || intent === "login" || intent === "signup") {
+    if (requestedFlow || intent === "login" || intent === "signup" || addAccountIntent) {
       setFlow(requestedFlow ?? (intent === "signup" ? "sign-up" : "sign-in"));
       if (emailFromStart) {
         setEmail(emailFromStart);
         setStep(requestedFlow === "sign-up" || intent === "signup" ? "verify" : "credentials");
       }
-      if (requestedFlow === "sign-up" || intent === "signup") setCheckingSession(false);
+      if (requestedFlow === "sign-up" || intent === "signup" || addAccountIntent) {
+        fetch("/api/auth/get-session", { credentials: "include", cache: "no-store" }).then((response) => response.json()).then((result) => {
+          const user = result?.user;
+          if (user) setCurrentUser(user);
+          if (addAccountIntent && emailFromStart && user?.email?.toLowerCase() === emailFromStart.trim().toLowerCase()) setExistingUser(user);
+          setCheckingSession(false);
+        }).catch(() => setCheckingSession(false));
+      }
       else {
         fetch("/api/auth/get-session", { credentials: "include", cache: "no-store" }).then((response) => response.json()).then((result) => {
           if (result?.user) setExistingUser(result.user);
@@ -85,6 +97,10 @@ export default function HomePage() {
         setStep("credentials");
         return;
       }
+      if (flow === "sign-in" && new URLSearchParams(window.location.search).get("intent") === "add-account" && currentUser?.email?.toLowerCase() === email.trim().toLowerCase()) {
+        setExistingUser(currentUser);
+        return;
+      }
       if (flow === "sign-in") {
         setStep("credentials");
         return;
@@ -100,6 +116,10 @@ export default function HomePage() {
   async function submitCredentials(event: FormEvent) {
     event.preventDefault();
     if (flow === "sign-up" && password !== confirmPassword) { setMessage("Passwords do not match."); return; }
+    if (flow === "sign-in" && new URLSearchParams(window.location.search).get("intent") === "add-account" && currentUser?.email?.toLowerCase() === email.trim().toLowerCase()) {
+      setExistingUser(currentUser);
+      return;
+    }
     setBusy(true); setMessage("");
     try {
       const endpoint = flow === "sign-in" ? "/api/auth-flow/password" : "/api/auth-flow/signup";
@@ -140,39 +160,41 @@ export default function HomePage() {
   }
 
   const isError = /failed|unable|not valid|error|match|find|already/i.test(message);
-  const title = step === "verify" ? "Check your email." : flow ? (flow === "sign-in" ? "Welcome back." : "Create your account.") : "Continue to your account.";
-  const intro = step === "verify" ? `Enter the code we sent to ${email}.` : flow ? `Continue with ${email}.` : "Enter your email and we’ll take you to the right place.";
-  const signupHref = returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : "/signup";
+  const title = step === "verify" ? "Check your email." : flow ? (flow === "sign-in" ? (addAccountIntent ? "Add another account." : "Welcome back.") : "Create your account.") : "Continue to your account.";
+  const intro = step === "verify" ? `Enter the code we sent to ${email}.` : flow ? `${addAccountIntent ? "Your current account will stay signed in. " : ""}Continue with ${email}.` : addAccountIntent ? "Your current account will stay signed in." : "Enter your email and we’ll take you to the right place.";
+  const signupParams = new URLSearchParams();
+  if (returnTo) signupParams.set("returnTo", returnTo);
+  if (addAccountIntent) signupParams.set("intent", "add-account");
+  const signupHref = signupParams.toString() ? `/signup?${signupParams.toString()}` : "/signup";
 
   if (checkingSession) return <div className="auth-shell"><main className="auth-main"><p className="micro">Checking your session…</p></main></div>;
   if (existingUser) return <div className="auth-shell"><main className="auth-main"><section className="auth-card" aria-live="polite"><p className="micro">Existing session</p><h1>You’re already signed in.</h1><p className="intro">{existingUser.username ? `You’re signed in as @${existingUser.username}.` : `You’re signed in as ${existingUser.email ?? existingUser.name ?? "this account"}.`}</p><div className="auth-actions"><button className="auth-button" type="button" onClick={() => window.location.assign(destinationAfterAuth(returnTo, "/me"))}>Continue to Friink ↗</button><button className="auth-button secondary" type="button" onClick={() => setExistingUser(null)}>Use another account</button><button className="text-button" type="button" disabled={busy} onClick={() => void signOutExisting()}>{busy ? "Signing out…" : "Sign out"}</button></div></section></main></div>;
   if (sessionCheckError) return <div className="auth-shell"><main className="auth-main"><section className="auth-card"><p className="micro">Session check</p><h1>Let’s try that again.</h1><p className="intro">{sessionCheckError} Your account has not been signed out.</p><div className="auth-actions"><button className="auth-button" type="button" onClick={() => { setSessionCheckError(""); setCheckingSession(true); setSessionCheckAttempt((attempt) => attempt + 1); }}>Retry ↗</button></div></section></main></div>;
 
-  return <main className="login-screen">
+  return <AuthScreen>
     <form className="login-form" onSubmit={step === "identifier" ? continueWithEmail : step === "verify" ? verifyEmail : submitCredentials} aria-live="polite">
-      <a className="auth-home-link" href="/" aria-label="Friink home"><img src="/brand/logoBrand.svg" alt="" /></a>
-      <div className="brand-lockup brand-lockup-lg" aria-label="Friink"><img className="brand-lockup-wordmark" src="/brand/logoFullBrand.svg" alt="Friink" /></div>
+      <AuthBrand />
       <div className="login-step-copy"><p>{title}</p><span>{intro}</span></div>
       {step === "identifier" ? <>
-        <label className="pill-field"><span className="sr-only">Email address</span><input id="email" type="email" autoComplete="email" placeholder="Email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+        <AuthField label="Email address"><AuthInput id="email" type="email" autoComplete="email" placeholder="Email" required value={email} onChange={(event) => setEmail(event.target.value)} /></AuthField>
         <div className="signup-actions signup-actions-single"><button className="button-primary login-submit" disabled={busy}>{busy ? "Checking…" : "Continue"}</button></div>
         <nav className="auth-entry-links" aria-label="Account access options"><a href="/forgot-password">Forgot password?</a><a href={signupHref}>Sign up</a></nav>
       </> : step === "verify" ? <>
-        <label className="pill-field"><span className="sr-only">Verification code</span><input id="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="Verification code" required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))} /></label>
+        <AuthField label="Verification code"><AuthInput id="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="Verification code" required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))} /></AuthField>
         <div className="signup-actions"><button className="button-secondary" type="button" disabled={busy} onClick={() => { setStep("identifier"); setFlow(null); setMessage(""); }}>Back</button><button className="button-primary login-submit" disabled={busy}>{busy ? "Verifying…" : "Verify code"}</button></div>
         <div className="auth-secondary-actions"><button className="text-link" type="button" disabled={busy} onClick={resendCode}>Resend code</button><button className="text-link" type="button" disabled={busy} onClick={() => { setStep("identifier"); setFlow(null); setMessage(""); }}>Use a different email</button></div>
       </> : <>
-        {flow === "sign-up" && <label className="pill-field"><span className="sr-only">Name</span><input id="name" autoComplete="name" placeholder="Name" required value={name} onChange={(event) => setName(event.target.value)} /></label>}
-        <label className="pill-field password-field"><span className="sr-only">Password</span><input id="password" type={passwordVisible ? "text" : "password"} autoComplete={flow === "sign-in" ? "current-password" : "new-password"} placeholder="Password" required value={password} onChange={(event) => setPassword(event.target.value)} /><PasswordToggle visible={passwordVisible} label={passwordVisible ? "Hide password" : "Show password"} onClick={() => setPasswordVisible((visible) => !visible)} /></label>
+        {flow === "sign-up" && <AuthField label="Name"><AuthInput id="name" autoComplete="name" placeholder="Name" required value={name} onChange={(event) => setName(event.target.value)} /></AuthField>}
+        <AuthField label="Password" className="password-field"><AuthInput id="password" type={passwordVisible ? "text" : "password"} autoComplete={flow === "sign-in" ? "current-password" : "new-password"} placeholder="Password" required value={password} onChange={(event) => setPassword(event.target.value)} /><PasswordToggle visible={passwordVisible} label={passwordVisible ? "Hide password" : "Show password"} onClick={() => setPasswordVisible((visible) => !visible)} /></AuthField>
         {flow === "sign-up" && <SignupPasswordCriteria value={password} />}
         {flow === "sign-in" && <a className="forgot-password" href="/forgot-password">Forgot password?</a>}
-        {flow === "sign-up" && <label className="pill-field password-field"><span className="sr-only">Confirm password</span><input id="confirm-password" type={confirmPasswordVisible ? "text" : "password"} autoComplete="new-password" placeholder="Confirm password" required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /><PasswordToggle visible={confirmPasswordVisible} label={confirmPasswordVisible ? "Hide confirmation password" : "Show confirmation password"} onClick={() => setConfirmPasswordVisible((visible) => !visible)} /></label>}
+        {flow === "sign-up" && <AuthField label="Confirm password" className="password-field"><AuthInput id="confirm-password" type={confirmPasswordVisible ? "text" : "password"} autoComplete="new-password" placeholder="Confirm password" required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /><PasswordToggle visible={confirmPasswordVisible} label={confirmPasswordVisible ? "Hide confirmation password" : "Show confirmation password"} onClick={() => setConfirmPasswordVisible((visible) => !visible)} /></AuthField>}
         <div className="signup-actions"><button className="button-secondary" type="button" disabled={busy} onClick={() => { setStep("identifier"); setFlow(null); setMessage(""); }}>Back</button><button className="button-primary login-submit" disabled={busy}>{busy ? "Please wait…" : flow === "sign-in" ? "Continue" : "Create account"}</button></div>
       </>}
       {flow === "sign-in" && <p className="login-switch">Don’t have an account? <a href={signupHref}>Sign up</a></p>}
       {message && <p className="login-error" role={isError ? "alert" : "status"}>{message}</p>}
     </form>
-  </main>;
+  </AuthScreen>;
 }
 
 function SignupPasswordCriteria({ value }: { value: string }) {

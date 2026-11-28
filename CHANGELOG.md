@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-28T23:15:31Z
+
+- [auth UI] Unified the active Auth entry screens around shared screen, brand,
+  field, and input primitives. Standardized centered layout, typography,
+  input tokens, focus states, feedback placement, and light/dark behavior while
+  leaving authentication logic and legacy Web auth UI unchanged.
+
+## 2026-11-28T22:59:54Z
+
+- [account add flow] Kept the hosted Add-account intent in React state during
+  hydration so the Auth entry page remains server/client consistent.
+
+## 2026-11-28T22:58:19Z
+
+- [account add flow] Implemented explicit Better Auth `add-account` intent
+  propagation from the shared account switcher through `/start` and login.
+  Add-account authentication now preserves the current session, avoids the
+  generic existing-session blocker, handles re-entering the current email, and
+  preserves the return target through signup.
+
 ## 2026-11-28T22:52:23Z
 
 - [bug register] Documented BUG-AUTH-015, the AppShell sidebar logout no-op for

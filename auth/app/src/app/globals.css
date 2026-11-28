@@ -132,16 +132,16 @@ button { cursor: pointer; }
 .brand-lockup { display: grid; justify-items: center; margin-bottom: 1rem; color: var(--color-accent); }
 .brand-lockup-wordmark { width: 13.5rem; height: auto; object-fit: contain; }
 .pill-field { position: relative; display: block; width: 100%; }
-.pill-field input { width: 100%; height: 3rem; border: 1px solid #9dc7ae; border-radius: 8px !important; padding: 0 1rem; color: var(--color-ink); background: #edf1ee; font-size: .95rem; outline: none; }
+.pill-field input { width: 100%; height: 3rem; border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-line)); border-radius: var(--radius-sm) !important; padding: 0 1rem; color: var(--color-ink); background: var(--color-background); font-size: .95rem; outline: none; transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease; }
 .pill-field input:focus { border-color: var(--color-accent); outline: 2px solid var(--color-accent-focus); outline-offset: 0; }
-.pill-field input::placeholder { color: #8a908c; opacity: 1; }
+.pill-field input::placeholder { color: var(--color-muted); opacity: 1; }
 .password-field input { padding-right: 3.2rem; }
 .password-toggle { position: absolute; top: 50%; right: 1rem; border: 0; padding: 0; color: #8a908c; background: transparent; font-size: .85rem; transform: translateY(-50%); }
 .password-toggle svg { display: block; width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .password-toggle:hover, .password-toggle:focus-visible { color: var(--color-accent); outline: none; }
 .login-step-copy { display: grid; gap: .3rem; margin-bottom: .25rem; text-align: left; }
 .login-step-copy p { margin: 0; color: var(--color-ink); font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
-.login-step-copy span { color: #8a908c; font-size: .85rem; line-height: 1.35; }
+.login-step-copy span { color: var(--color-muted); font-size: .85rem; line-height: 1.35; }
 .forgot-password, .text-link { border: 0; padding: 0; color: var(--color-accent); background: transparent; font-family: var(--font-display); font-size: .85rem; text-decoration: none; }
 .forgot-password { justify-self: start; margin-top: .05rem; }
 .text-link { justify-self: start; }
@@ -155,10 +155,11 @@ button { cursor: pointer; }
 .signup-actions { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; margin-top: .35rem; }
 .signup-actions .login-submit { justify-self: auto; margin-top: 0; }
 .login-back-button { display: inline-flex; align-items: center; justify-content: center; }
-.login-switch { position: absolute; right: clamp(1.25rem, 5vw, 3rem); bottom: 1.5rem; left: clamp(1.25rem, 5vw, 3rem); margin: 0; color: #8a908c; font-size: .85rem; }
+.login-switch { position: absolute; right: clamp(1.25rem, 5vw, 3rem); bottom: 1.5rem; left: clamp(1.25rem, 5vw, 3rem); margin: 0; color: var(--color-muted); font-size: .85rem; }
 .login-switch a { color: var(--color-accent); font-weight: 700; }
 .login-error { margin: .25rem 0 .5rem; color: var(--color-danger); font-size: .9rem; font-weight: 600; text-align: left; }
-.password-criteria { display: grid; gap: .22rem; margin: -.15rem 0 .2rem; padding: 0; color: #8a908c; font-size: .78rem; list-style: none; text-align: left; }
+.auth-message-status { color: var(--color-accent); }
+.password-criteria { display: grid; gap: .22rem; margin: -.15rem 0 .2rem; padding: 0; color: var(--color-muted); font-size: .78rem; list-style: none; text-align: left; }
 .password-criteria li.met { color: var(--color-accent); }
 .password-criteria li::first-letter { color: var(--color-accent); }
 
@@ -171,8 +172,8 @@ button { cursor: pointer; }
 
 @media (prefers-color-scheme: dark) {
   .login-screen { color: #f5f5f5; background: #161616; }
-  .pill-field input { border-color: #555; color: #f5f5f5; background: #3d3d3d; }
-  .pill-field input::placeholder, .password-toggle, .login-step-copy span, .login-switch, .password-criteria { color: #c4c4c4; }
+  .pill-field input { border-color: var(--color-line); color: var(--color-ink); background: var(--color-paper); }
+  .pill-field input::placeholder, .password-toggle, .login-step-copy span, .login-switch, .password-criteria { color: var(--color-muted); }
   .pill-field input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) brightness(2); }
 }
 

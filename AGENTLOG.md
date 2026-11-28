@@ -16993,3 +16993,28 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   `undefined` versus `null` account-slot mismatch, provider-aware local fix,
   non-goals, and pending browser acceptance.
 
+# 2026-11-28T22:58:19Z
+
+- Implemented the Better Auth Add-account flow. The shared switcher now sends
+  `intent=add-account`; `/start` preserves it and the return target; Auth login
+  bypasses the ordinary existing-session blocker only for that intent, keeps
+  the current session active, and detects re-entry of the current email.
+- Updated the active Add-account rules, Account Access unit, Auth README,
+  account-switcher README, and design contract. Verification is pending.
+
+# 2026-11-28T22:59:54Z
+
+- Kept the hosted Add-account intent in React state during hydration so the
+  Auth entry page remains server/client consistent. Auth typecheck, account
+  switcher syntax, and diff validation passed; browser acceptance remains
+  pending.
+
+# 2026-11-28T23:15:31Z
+
+- Unified the active Auth entry screens around shared `AuthScreen`, `AuthBrand`,
+  `AuthField`, and `AuthInput` primitives. Standardized centered layout,
+  typography, input tokens, focus states, feedback placement, and light/dark
+  behavior while leaving authentication logic and legacy Web auth UI unchanged.
+- Auth typecheck and diff validation passed; browser visual acceptance remains
+  pending.
+

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { AuthBrand, AuthField, AuthInput, AuthScreen } from "@/components/auth/auth-entry";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -17,12 +18,11 @@ export default function ForgotPasswordPage() {
     finally { setBusy(false); }
   }
 
-  return <main className="login-screen"><form className="login-form" onSubmit={submit}>
-    <a className="auth-home-link" href="/" aria-label="Friink home"><img src="/brand/logoBrand.svg" alt="" /></a>
-    <div className="brand-lockup brand-lockup-lg" aria-label="Friink"><img className="brand-lockup-wordmark" src="/brand/logoFullBrand.svg" alt="Friink" /></div>
+  return <AuthScreen><form className="login-form" onSubmit={submit}>
+    <AuthBrand />
     <div className="login-step-copy"><p>Reset your password</p><span>Enter your account email and we’ll send a single-use reset link.</span></div>
-    <label className="pill-field"><span className="sr-only">Email address</span><input id="email" type="email" autoComplete="email" placeholder="Email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+    <AuthField label="Email address"><AuthInput id="email" type="email" autoComplete="email" placeholder="Email" required value={email} onChange={(event) => setEmail(event.target.value)} /></AuthField>
     <div className="signup-actions"><a className="button-secondary login-back-button" href="/login">Back</a><button className="button-primary login-submit" disabled={busy}>{busy ? "Please wait…" : "Send reset link"}</button></div>
     {message && <p className="login-error" role="status">{message}</p>}
-  </form></main>;
+  </form></AuthScreen>;
 }

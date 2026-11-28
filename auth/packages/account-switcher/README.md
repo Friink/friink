@@ -35,7 +35,9 @@ The package also exports `publishSessionEvent` for consumers that need to notify
 
 - Loads the current Auth session and available account sessions.
 - Activates another account through Auth.
-- Starts the add-account login flow with a validated return target.
+- Starts the add-account login flow with explicit `intent=add-account` context
+  and a validated return target, preserving the current session while the new
+  account authenticates.
 - Revokes only the selected account session when logging out through the switcher.
 - Notifies same-origin tabs through `BroadcastChannel` with a `localStorage` fallback.
 - Revalidates the Auth session when a tab becomes visible, receives focus, or returns from the browser back/forward cache.

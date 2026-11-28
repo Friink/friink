@@ -7,7 +7,7 @@ independent accounts remembered on one web device.
 
 **Status:** Active  
 **Tier:** Full  
-**Last edited:** 2026-11-28T22:11:45Z
+**Last edited:** 2026-11-28T23:15:31Z
 **Platforms:** Web and API; mobile requirements are deferred  
 **Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/better_auth.py`, `api/app/services/better_auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`
 
@@ -891,8 +891,14 @@ and recovery redirects.
 
 #### UX and flows
 
-`Add account` opens the existing login/signup modal. The current account remains
-active until new authentication, session, and slot establishment succeed.
+`Add account` opens the hosted Better Auth Add-account flow with explicit
+`intent=add-account` context. The flow explains that the current account stays
+signed in, preserves the return target through email and signup links, and
+allows the new account to authenticate without showing the generic existing
+session blocker. If the entered email matches the current account, the flow
+offers a current-account continuation or a different email instead. The
+current account remains active until new authentication and multi-session
+establishment succeed.
 
 When `MAX_REMEMBERED_ACCOUNTS_PER_DEVICE=1`, the web app hides the account
 switcher only when one account is available on the device. If multiple accounts
@@ -1176,7 +1182,13 @@ evidence are maintained in the [bug register triage plan](../bugs.md#current-val
 - Persistence: user, auth-session, refresh-token,
   recognized-device, OTP, challenge, password-reset, and security-event models.
 - Web access client: `web/lib/auth.ts`.
-- Login UI: `web/components/login-screen.tsx`.
+- Active Auth entry UI: `auth/app/src/app/page.tsx`,
+  `auth/app/src/app/start/page.tsx`,
+  `auth/app/src/app/forgot-password/page.tsx`,
+  `auth/app/src/app/reset-password/page.tsx`, and the shared
+  `auth/app/src/components/auth/auth-entry.tsx` primitives.
+- Legacy Web auth UI remains outside the active Auth screen contract and is not
+  changed by this unit's Auth entry work.
 - Account menu and shell: `web/components/side-drawer.tsx`,
   `app-shell.tsx`, `app-shell-route.tsx`, and
   `web/components/use-app-account-logout.ts`.

@@ -1,7 +1,7 @@
 # Friink bug register
 
 **Status:** Active triage plan
-**Last edited:** 2026-11-28T22:52:23Z
+**Last edited:** 2026-11-28T22:59:54Z
 
 ## Instructions for agents
 
@@ -54,6 +54,7 @@ acceptance is separate from a local implementation or code review.
 | [BUG-AUTH-013](#bug-auth-013--slotless-bootstrap-refresh-is-misclassified-as-terminal) | Fixed locally; staging acceptance pending. | Verify bootstrap with delayed cross-tab slot publication and no cached slot; confirm no slotless `/auth/refresh` request or terminal recovery. | Every refresh has a resolved account slot; missing-slot bootstrap stays transient and retries after slot restoration. |
 | [BUG-AUTH-014](#bug-auth-014--web-logout-fails-at-the-better-auth-cross-origin-boundary) | Fixed locally; browser acceptance pending. | Verify logout from the Web app on production/staging origins and confirm the Better Auth session cookie is cleared. | The Web logout control signs out through Better Auth and returns to the public site without a CORS or retryable logout error. |
 | [BUG-AUTH-015](#bug-auth-015--app-shell-sidebar-logout-is-a-no-op-for-better-auth-sessions) | Fixed locally; browser acceptance pending. | Verify the AppShell sidebar control with a Better Auth session and confirm only the current session is revoked. | Sidebar logout reaches Better Auth, returns public, and leaves other multi-sessions available. |
+| [BUG-AUTH-016](#bug-auth-016--add-account-is-blocked-by-the-existing-session-guard) | Fixed locally; browser acceptance pending. | Verify Add account from the switcher with a different email and with the current email. | A different account can authenticate while the current session remains active; current-email re-entry offers a clear continuation or different-account path. |
 | [BUG-AUTH-005](#bug-auth-005--failed-account-switch-shows-sign-in-for-the-previous-account) | Fix implemented locally; staging acceptance pending. | Fail a target-account switch while the source remains valid; also test terminal target failure and transient failure. | Source stays active for a non-terminal target failure; any recovery action names the target, never the unrelated source. |
 | [BUG-NAV-001](#bug-nav-001--route-changes-remount-the-app-shell-and-may-discard-in-progress-work) | Historical report; provider mitigates many route-state losses and restoration flash. No specific remaining lost operation has been confirmed. | Later, reproduce a specific in-app route transition and named user operation; inspect state and completion feedback. Keep tab closure separate. | If no user-visible loss or flash reproduces, close as superseded with tested build/routes. Otherwise narrow to the operation that fails. |
 | [BUG-OPS-001](#bug-ops-001--closing-a-tab-can-leave-an-in-flight-operations-outcome-unknown) | Newly recorded from user clarification: closing the initiating tab may end the request or leave its server outcome unknown to the user; no cross-tab result recovery has been verified. | Later, reproduce a mutation with tab closure before send, during processing, and after server commit but before response. Identify operation-specific idempotency and result-recovery behavior. | On reopening another tab, the user can determine whether the operation committed and retry safely without duplicating it; document which operation classes are covered. |
@@ -1890,6 +1891,51 @@ use only the Better Auth sign-out proxy.
 
 This does not change Better Auth multi-session ownership, alternate-session
 revocation, or the transitional legacy logout path.
+
+## BUG-AUTH-016 — Add account is blocked by the existing-session guard
+
+- **Status:** Fixed locally; browser acceptance pending
+- **Reported/updated:** 2026-11-28T22:59:54Z
+- **Affected area:** Auth Add-account entry flow from the account switcher
+- **Environment:** Web and hosted Auth; an existing Better Auth session is
+  active when Add account is selected
+- **Severity:** high
+
+### Bug summary
+
+Selecting Add account sent the user through the ordinary Auth entry flow. The
+existing-session guard then showed “You’re already signed in” for the current
+account, even when the user intended to authenticate a different account.
+
+### Root cause and fix
+
+The shared account switcher did not identify Add account as a distinct intent,
+and the Auth login page applied the ordinary existing-session guard before
+processing the requested account. The switcher now sends
+`intent=add-account`; `/start` preserves that intent and the return target;
+the login flow bypasses the generic blocker only for this intent, keeps the
+current session active, and detects re-entry of the current email for an
+explicit continuation or different-account choice.
+
+### Verification
+
+- **Completed:** Auth typecheck, account-switcher syntax check, and diff
+  validation passed.
+- **Pending:** Browser verification with a different account, current-email
+  re-entry, return-target preservation, and multiple Better Auth sessions.
+
+### Non-goals
+
+This does not change ordinary login behavior, Better Auth session semantics, or
+the legacy FastAPI auth/session code.
+
+### Related documentation and implementation
+
+- [Account Access unit](units/account-access.md)
+- [Active auth rules](rules.md)
+- [`AuthStartPage`](../auth/app/src/app/start/page.tsx)
+- [`AuthLoginPage`](../auth/app/src/app/page.tsx)
+- [`account-switcher`](../auth/packages/account-switcher/src/account-switcher.js)
 
 ## BUG-NAV-004 — Mobile account-switcher menu is clipped by the drawer
 

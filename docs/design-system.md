@@ -6,7 +6,7 @@ product-level design language that should remain consistent across the public
 site, authentication flows, and signed-in application.
 
 **Status:** Active  
-**Last edited:** 2026-11-28T22:29:05Z
+**Last edited:** 2026-11-28T23:15:31Z
 **Implementation contract:** [`packages/design/design.md`](../packages/design/design.md)  
 **Token source:** [`web/theme.config.ts`](../web/theme.config.ts)  
 **Shared styling source:** [`web/app/globals.css`](../web/app/globals.css)
@@ -413,6 +413,17 @@ Before creating a new pattern:
 Feature units own what a component means in context. This document owns the
 shared design language. The implementation details and component contracts are
 in [`packages/design/design.md`](../packages/design/design.md).
+
+### Auth entry surfaces
+
+The active login, signup, Add-account, forgot-password, reset-password, and
+verification entry surfaces are owned by the Auth service. They use one shared
+centered `login-screen` composition with the same brand block, typography scale,
+field geometry, focus treatment, action hierarchy, loading state, and inline
+feedback treatment. Light and dark themes change token values only; they do not
+create separate screen structures. Auth-specific content and state may vary,
+but a new entry screen must reuse the shared Auth primitives before introducing
+new markup or styling.
 
 ### Shared account switcher
 
