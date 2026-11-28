@@ -5,7 +5,7 @@ boundaries, runtime deployment shape, shared web conventions, and the main
 cross-cutting flows. Product behavior belongs in [Rules](rules.md) and the
 relevant [unit documents](units/).
 
-**Last edited:** 2026-11-28T22:04:12Z
+**Last edited:** 2026-11-28T23:17:38Z
 
 ## Repository and runtime boundaries
 

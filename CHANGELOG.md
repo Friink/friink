@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-28T23:23:36Z
+
+- [documentation] Added the Auth field-label and password-toggle alignment
+  behavior to the Account Access unit and Auth service README.
+
+## 2026-11-28T23:22:41Z
+
+- [auth UI] Fixed active Auth field alignment by restoring the shared visually
+  hidden label utility, left-aligning field wrappers, and vertically centering
+  password visibility controls against the input box.
+
+## 2026-11-28T23:17:38Z
+
+- [documentation] Reconciled the active Auth documentation with the current
+  Better Auth ownership, Add-account and logout fixes, shared Auth entry
+  primitives, light/dark visual contract, and retained legacy Web UI boundary.
+
 ## 2026-11-28T23:15:31Z
 
 - [auth UI] Unified the active Auth entry screens around shared screen, brand,

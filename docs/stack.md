@@ -4,7 +4,7 @@ This document records the technologies, runtime services, environments, and
 development commands used by Friink. It describes the current implementation;
 planned or undecided items are marked explicitly.
 
-**Last edited:** 2026-10-18T01:25:00Z
+**Last edited:** 2026-11-28T23:17:38Z
 
 ## Clients
 
@@ -24,15 +24,15 @@ planned or undecided items are marked explicitly.
 
 ## Authentication and platform services
 
-- **Authentication and sessions:** The active web/API path still uses FastAPI
-  routes, PyJWT access tokens, an HTTP-only refresh-token cookie, and bcrypt
-  password hashing. The standalone `auth/` service uses Better Auth with
-  PostgreSQL, email/password authentication, cross-subdomain cookies, and the
-  username plugin; it is not yet wired into the web/API request path.
+- **Authentication and sessions:** The active web/API path uses the standalone
+  `auth/` service with Better Auth, PostgreSQL, email/password authentication,
+  cross-subdomain cookies, the username plugin, and Better Auth multi-session
+  support. The API validates the Better Auth cookie through its bridge. Legacy
+  FastAPI auth/session source remains only as unmounted transition code.
 - **Auth-service exploration:** The Django 5.2/django-allauth OIDC prototype
   was removed after exploration. It was never connected to Friink login; the
-  FastAPI auth flow above remains the only active web/API login implementation
-  until Better Auth integration is completed.
+  current Auth service owns the active login, signup, recovery, verification,
+  and session UI and behavior.
 - **Validation and settings:** Pydantic, pydantic-settings, and email-validator.
 - **Notifications:** In-app notification records and API endpoints are implemented; an email delivery provider is TBD.
 - **Payments:** TBD.

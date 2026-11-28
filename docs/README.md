@@ -30,4 +30,4 @@ limitations, implementation status, and rebuild guidance.
 Start from [Home](index.html) for the product overview, then open the relevant
 unit document from the documentation viewer.
 
-**Last edited:** 2026-09-27T14:43:07Z
+**Last edited:** 2026-11-28T23:15:31Z

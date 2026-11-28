@@ -147,4 +147,17 @@ Complete account         → /<username> compatibility route or consuming-app re
 
 The Hosted Auth Screen is a thin auth surface. Consuming applications such as `accounts/` start auth with a validated `returnTo` URL; auth completes login, signup, verification, or onboarding and returns the user to that application. The auth root also resolves existing sessions for direct visits, while the product-facing account shell lives in the consuming application. Existing active sessions are honored when the auth domain is opened in a new tab unless the caller supplies explicit add-account intent.
 
+The active entry screens are Auth-owned and use the shared primitives in
+`app/src/components/auth/auth-entry.tsx`. Login, signup, Add account,
+forgot-password, reset-password, and verification entry states share one
+centered layout, brand block, typography scale, field geometry, focus
+treatment, action hierarchy, feedback placement, and responsive behavior.
+Light and dark themes change semantic tokens and surfaces without changing the
+screen structure. Legacy Web auth components are retained for compatibility and
+are outside this active Auth UI contract.
+
+Field labels remain accessible without shifting the form layout, visible
+helper/error copy is left-aligned, and password visibility controls are centered
+within the input's vertical bounds.
+
 The pilot requires password verification followed by an email OTP for every existing-account login. Signup verifies email ownership before password creation and onboarding. Authenticated email changes verify the current email first, then verify the new email before updating it. The account switcher starts Add account with explicit `intent=add-account` context so the current session remains active while a different account authenticates; the generic existing-session guard remains for ordinary Auth entry. Logging out revokes only the selected account’s Better Auth multi-session device session through `/multi-session/revoke`; it does not call the global `/sign-out` endpoint, so other account identities remain available. Cross-tab account changes, logout, and session revocation refresh visible tabs immediately and refresh hidden tabs when they become active.

@@ -17018,3 +17018,26 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
 - Auth typecheck and diff validation passed; browser visual acceptance remains
   pending.
 
+# 2026-11-28T23:17:38Z
+
+- Reconciled the active Auth documentation with the current Better Auth
+  ownership, Add-account and logout fixes, shared Auth entry primitives,
+  light/dark visual contract, and retained legacy Web UI boundary.
+- Updated the Auth README, Account Access unit, product and implementation
+  design contracts, active auth rule source references, and documentation map.
+  Markdown/diff validation remains pending.
+
+# 2026-11-28T23:22:41Z
+
+- Fixed active Auth field alignment by restoring the shared visually hidden
+  label utility, left-aligning field wrappers, and vertically centering password
+  visibility controls against the input box. Updated the Auth visual contracts.
+- Auth typecheck and diff validation remain pending.
+
+# 2026-11-28T23:23:36Z
+
+- Documented the Auth field-label and password-toggle alignment behavior in the
+  Account Access unit and Auth service README. No application code changed.
+- `git diff --check` remains the applicable verification for this documentation
+  update.
+

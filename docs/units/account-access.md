@@ -7,7 +7,7 @@ independent accounts remembered on one web device.
 
 **Status:** Active  
 **Tier:** Full  
-**Last edited:** 2026-11-28T23:15:31Z
+**Last edited:** 2026-11-28T23:23:36Z
 **Platforms:** Web and API; mobile requirements are deferred  
 **Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/better_auth.py`, `api/app/services/better_auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`
 
@@ -41,6 +41,11 @@ onboarded user to the current `/<username>` account shell. A user whose setup
 is incomplete goes to `/onboarding`; a signed-out visitor remains in the Auth
 entry flow. Explicit `/login`, `/start`, signup, recovery, and Add-account
 flows remain available and are not permanently redirected to the shell.
+
+Auth field labels remain accessible without changing the visual form geometry:
+the shared label utility visually hides labels that are represented by the
+input's accessible name, visible helper/error copy stays left-aligned, and
+password visibility controls remain vertically centered against the input box.
 
 ---
 

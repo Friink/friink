@@ -6,7 +6,7 @@ product-level design language that should remain consistent across the public
 site, authentication flows, and signed-in application.
 
 **Status:** Active  
-**Last edited:** 2026-11-28T23:15:31Z
+**Last edited:** 2026-11-28T23:22:41Z
 **Implementation contract:** [`packages/design/design.md`](../packages/design/design.md)  
 **Token source:** [`web/theme.config.ts`](../web/theme.config.ts)  
 **Shared styling source:** [`web/app/globals.css`](../web/app/globals.css)
@@ -423,7 +423,10 @@ field geometry, focus treatment, action hierarchy, loading state, and inline
 feedback treatment. Light and dark themes change token values only; they do not
 create separate screen structures. Auth-specific content and state may vary,
 but a new entry screen must reuse the shared Auth primitives before introducing
-new markup or styling.
+new markup or styling. Field labels are visually hidden only when the input has
+an equivalent accessible label; visible helper and error text remains left
+aligned. Password visibility controls are centered within the input's vertical
+box and use a consistent accessible hit area.
 
 ### Shared account switcher
 
