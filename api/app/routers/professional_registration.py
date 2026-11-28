@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.db import get_session
 from app.models.professional_registration import ProfessionalRegistration
 from app.models.user import User
-from app.routers.auth import get_current_user
+from app.dependencies.current_user import get_current_user
 from app.routers.staff import STAFF_COOKIE, target
 from app.schemas.professional_registration import DirectoryProfileResponse, RegistrationApplicationRequest, RegistrationDecisionRequest, RegistrationPreferencesRequest, RegistrationResponse
 from app.services.professional_registration import cancel, decide, directory_eligible, latest, response, submit

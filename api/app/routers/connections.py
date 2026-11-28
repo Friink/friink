@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.models.user import User
-from app.routers.auth import get_current_user
+from app.dependencies.current_user import get_current_user
 from app.schemas.connections import ConnectionListResponse, ConnectionStatusResponse, FollowRequestResponse, SendFollowRequestPayload
 from app.services.connections import (
     accept_follow_request,

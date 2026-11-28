@@ -12,7 +12,7 @@ from app.services.progressive_auth import (
     continue_progressive_flow,
     create_neutral_progressive_flow,
 )
-from app.routers.auth import require_allowed_origin
+from app.dependencies.current_user import require_allowed_origin
 
 router = APIRouter(prefix="/auth/progressive", tags=["progressive-auth"])
 

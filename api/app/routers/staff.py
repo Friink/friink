@@ -8,7 +8,7 @@ from app.models.staff import StaffPermission, StaffRole, UserPermissionGrant, Pr
 from app.models.auth_session import AuthSession
 from app.models.security_event import SecurityEvent
 from app.config import Settings, get_settings
-from app.routers.auth import get_current_user
+from app.dependencies.current_user import get_current_user
 from app.schemas.staff import StepUpRequest, RoleCreate, RoleUpdate, AssignmentRequest, ReasonRequest, GrantRequest, StaffStatusRequest, StaffMe, StaffOverviewResponse, RoleResponse, StaffUserResponse, AuditResponse
 from app.services.staff import permissions_for, require_privileged, audit, start_privileged, revoke_staff_sessions, effective_role_payload
 from app.services.session_service import revoke_all_user_sessions

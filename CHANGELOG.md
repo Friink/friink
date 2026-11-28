@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-28T21:02:43Z
+
+- [bug register] Recorded BUG-NAV-002 for Web Settings and Control Panel
+  showing the global session-recovery loading notice during routine
+  current-user refreshes. No product code changed.
+- [api auth migration] Moved product-router current-user and origin checks to
+  a Better Auth-backed dependency module, leaving the legacy FastAPI auth
+  router registered as the next hard-cutover target. Better Auth files were
+  not changed.
+
 ## 2026-10-19T02:08:00Z
 
 - Fixed Better Auth product-profile provisioning to flush the parent API user

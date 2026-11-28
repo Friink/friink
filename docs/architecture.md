@@ -5,7 +5,7 @@ boundaries, runtime deployment shape, shared web conventions, and the main
 cross-cutting flows. Product behavior belongs in [Rules](rules.md) and the
 relevant [unit documents](units/).
 
-**Last edited:** 2026-10-18T01:25:00Z
+**Last edited:** 2026-11-28T21:02:43Z
 
 ## Repository and runtime boundaries
 
@@ -40,6 +40,14 @@ will store those IDs as ownership references. The cutover will first prove one
 protected API request and session restoration, then migrate feature authorization
 and remove the legacy FastAPI JWT/session path after staging acceptance.
 
+The current hard-cutover step has moved product-router identity resolution into
+`api/app/dependencies/current_user.py`. Product routers no longer import
+`get_current_user`, `get_optional_user`, or browser-origin validation from the
+legacy `api/app/routers/auth.py`; they resolve authenticated product users
+through the Better Auth introspection bridge. The legacy auth router remains
+registered for its own endpoints and remaining session/lifecycle dependencies
+until the next removal step.
+
 ## Web application conventions
 
 - `web/theme.config.ts` is the canonical source for design-token values.
@@ -62,6 +70,10 @@ and remove the legacy FastAPI JWT/session path after staging acceptance.
   reactive to an expired/missing access cookie. Public routes render before
   their non-blocking entry-status check. See
   [Account Access](units/account-access.md).
+- Protected product routers resolve the current product user from the Better
+  Auth browser session through the API introspection bridge. Legacy bearer-token,
+  refresh, and account-slot behavior remains only in the transitional auth
+  router and related compatibility services.
 - Account switches use one browser-wide exclusive lock. A restore that returns
   after the selected slot changed retries against the new slot, so stale
   cross-tab responses cannot reclaim the previous account. See

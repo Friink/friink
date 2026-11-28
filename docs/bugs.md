@@ -1,7 +1,7 @@
 # Friink bug register
 
 **Status:** Active triage plan
-**Last edited:** 2026-10-02T00:20:30Z
+**Last edited:** 2026-11-28T21:02:43Z
 
 ## Instructions for agents
 
@@ -56,6 +56,7 @@ acceptance is separate from a local implementation or code review.
 | [BUG-NAV-001](#bug-nav-001--route-changes-remount-the-app-shell-and-may-discard-in-progress-work) | Historical report; provider mitigates many route-state losses and restoration flash. No specific remaining lost operation has been confirmed. | Later, reproduce a specific in-app route transition and named user operation; inspect state and completion feedback. Keep tab closure separate. | If no user-visible loss or flash reproduces, close as superseded with tested build/routes. Otherwise narrow to the operation that fails. |
 | [BUG-OPS-001](#bug-ops-001--closing-a-tab-can-leave-an-in-flight-operations-outcome-unknown) | Newly recorded from user clarification: closing the initiating tab may end the request or leave its server outcome unknown to the user; no cross-tab result recovery has been verified. | Later, reproduce a mutation with tab closure before send, during processing, and after server commit but before response. Identify operation-specific idempotency and result-recovery behavior. | On reopening another tab, the user can determine whether the operation committed and retry safely without duplicating it; document which operation classes are covered. |
 | [BUG-LOAD-001](#bug-load-001--multiple-tabs-can-intermittently-fail-home-and-profile-loads) | Newly reported; code confirms overlapping reads and missing general retries, but no request evidence ties them to the multi-tab failure. | Reproduce with several tabs; capture failed Home/profile request URLs, statuses, response bodies, timings, and deployed SHAs. | Reproduction identifies affected endpoints and failure response; transient failures have a clear recovery path and multi-tab load succeeds on current staging build. |
+| [BUG-NAV-002](#bug-nav-002--settings-navigation-shows-global-session-recovery-state) | Diagnosed locally; routine Settings navigation intentionally forces a current-user refresh and reuses the global shell recovery presentation. | Decide whether Settings and Control Panel need fresh user data on entry; then verify a route-level loading state does not present session recovery when the existing session is valid. | Settings and Control Panel open without the global session-check notice during normal navigation, while real session failures retain the existing recovery behavior. |
 | [BUG-CHAT-002](#bug-chat-002--new-chat-people-search-reports-unavailable-on-staging) | Stale report: screenshot confirms the error at report time, but current endpoint/build has not been rechecked. | Reproduce `/chats/new` on current staging and capture the people-search status/body and API runtime error for both a match and no-match query. | Search returns eligible matches, empty results, and retryable errors as specified without loosening privacy/eligibility. If no longer reproducible, close with build/query/result evidence. |
 
 ### Execution order
@@ -1814,3 +1815,86 @@ unconfirmed.
 - [`HomeScreen`](../web/components/home-screen.tsx)
 - [`ProfileClient`](../web/app/[username]/profile-client.tsx)
 - [`requestApi`](../web/lib/auth.ts)
+
+## BUG-NAV-002 — Settings navigation shows global session-recovery state
+
+- **Status:** Diagnosed
+- **Reported/updated:** 2026-11-28T21:02:43Z
+- **Affected area:** Web Settings and Control Panel entry, shared AppShellRoute loading state
+- **Environment:** Web; normal authenticated navigation; browser/device not recorded
+- **Severity:** medium
+
+### Bug summary
+
+Entering Web Settings shows the shared app-shell session-check notice while
+the current user profile is refreshed. This makes a routine route transition
+look like session recovery even when the existing session is valid.
+
+### Reproduction
+
+1. Sign in to the Web app with a valid in-memory session.
+2. Navigate to `/settings/general` or another `/settings/[tab]` route.
+3. Observe the shell while the Settings page initializes.
+4. Repeat with `/cp` when the account has staff access.
+
+### Expected behavior
+
+Settings and Control Panel may refresh current-user data when required, but a
+normal refresh should use a local route-loading state. The global session
+recovery notice should appear only when session restoration or validation is
+actually ambiguous or terminal.
+
+### Actual behavior
+
+The shell displays the session-check notice, including retry progress such as
+“Checking your session. Retry 1 of 8 if needed,” while the route calls the
+current-user endpoint. The behavior is usually brief but is misleading and
+visually heavier than a normal Settings load.
+
+### Root cause
+
+- **Confirmed:** `web/app/settings/[tab]/page.tsx` and `web/app/cp/page.tsx`
+  pass `refreshCurrentUser` to `AppShellRoute`. That flag initializes
+  `currentUserReady` as false and routes the pending state through the shared
+  `AppShell` entry notice. The notice text is therefore reused for a profile
+  refresh, not only for session restoration.
+- **Open questions:** Whether Settings still needs a full current-user refresh
+  on every entry, and whether Control Panel should use a distinct privileged
+  loading state, have not been decided.
+
+### Proposed fix
+
+Separate routine current-user revalidation from global session recovery. Keep
+the server refresh and authorization checks, but present a route-local loading
+state when the existing session is already available. Preserve the existing
+recovery notice for missing, expired, ambiguous, or terminal sessions.
+
+Non-goals: changing Better Auth, changing session validation rules, weakening
+Control Panel authorization, or removing current-user revalidation without a
+replacement data contract.
+
+### Tests and verification
+
+- **Required:** Navigate between Home and each Settings tab with a valid
+  session; verify no global session-check notice appears during normal refresh.
+  Repeat for `/cp`, a cold app entry, an expired session, and a network/API
+  failure. Confirm genuine recovery still shows retry and public-site actions.
+- **Completed:** Code-path review only; no implementation or browser
+  verification performed.
+
+### Noteworthy
+
+This is distinct from [BUG-NAV-001](#bug-nav-001--route-changes-remount-the-app-shell-and-may-discard-in-progress-work):
+the current defect is the incorrect loading/recovery presentation, not proven
+loss of route-owned work. It is also distinct from Auth service behavior; the
+affected UI is owned by the Web app.
+
+### Related documentation and implementation
+
+- [Settings unit](units/settings.md)
+- [Navigation unit](units/navigation.md)
+- [Error Handling unit](units/error-handling.md)
+- [`AppShellRoute`](../web/components/app-shell-route.tsx)
+- [`SettingsTabPage`](../web/app/settings/%5Btab%5D/page.tsx)
+- [`ControlPanelPage`](../web/app/cp/page.tsx)
+- [`AppShell`](../web/components/app-shell.tsx)

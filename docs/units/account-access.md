@@ -7,9 +7,9 @@ independent accounts remembered on one web device.
 
 **Status:** Active  
 **Tier:** Full  
-**Last edited:** 2026-10-19T04:30:00Z
+**Last edited:** 2026-11-28T21:02:43Z
 **Platforms:** Web and API; mobile requirements are deferred  
-**Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/auth.py`, `web/lib/auth.ts`
+**Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`
 
 **Migration status:** Better Auth is now the Web App's hosted credential and
 browser-session entry point. The API accepts a Better Auth cookie when it can
@@ -22,9 +22,13 @@ login redirects to the hosted Auth app, and the API can validate a Better Auth
 cookie for an existing product user with the same UUID. Web-side session
 hydration and profile provisioning are active. Web account switching now uses
 the shared `@friink/account-switcher` package and Better Auth's multi-session
-endpoints; the legacy Web account-slot switcher has been removed. Logout,
-expiry, password recovery, full feature authorization, and staging acceptance
-remain required before the remaining legacy authentication path can be removed.
+endpoints; the legacy Web account-slot switcher has been removed. Product
+routers now resolve their required current user through the Better Auth bridge
+dependency instead of importing `get_current_user` or origin validation from
+the legacy auth router. The legacy router and credential/session machinery
+remain registered for the staged hard cutover; expiry, password recovery,
+account lifecycle ownership, full request-contract verification, and staging
+acceptance remain before those paths can be removed.
 
 Direct entry to `auth.friink.com` now follows the active-session entry contract:
 the Auth app checks the Better Auth session and routes an authenticated,

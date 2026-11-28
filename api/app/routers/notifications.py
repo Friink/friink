@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.config import Settings, get_settings
 from app.db import get_session
 from app.models.user import User
-from app.routers.auth import get_current_user, require_allowed_origin
+from app.dependencies.current_user import get_current_user, require_allowed_origin
 from app.schemas.notifications import NotificationPageResponse, NotificationResponse, PushSubscriptionRequest, PushSubscriptionResponse, UnreadCountResponse
 from app.services.notifications import get_unread_count, list_notifications, list_push_subscriptions, mark_all_notifications_read, mark_notification_read, revoke_push_subscription, serialize_notification, upsert_push_subscription
 

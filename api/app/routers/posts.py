@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.models.user import User
-from app.routers.auth import get_current_user, get_optional_user
+from app.dependencies.current_user import get_current_user, get_optional_user
 from app.config import Settings, get_settings
 from app.schemas.posts import CreatePostRequest, FeedContextResponse, FeedPageResponse, LikeActorPageResponse, PostMediaCleanupRequest, PostMediaConfirmRequest, PostMediaConfirmResponse, PostMediaUploadUrlItem, PostMediaUploadUrlRequest, PostMediaUploadUrlResponse, PostResponse, ReactionResponse
 from app.services.post_media import PostMediaObjectError, PostMediaStorageNotConfiguredError, PostMediaStorageService

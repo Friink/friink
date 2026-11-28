@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.db import get_session
 from app.models.subscription import Plan, SubscriptionAssignment
 from app.models.user import User
-from app.routers.auth import get_current_user
+from app.dependencies.current_user import get_current_user
 from app.schemas.subscriptions import PlanResponse, SubscriptionAssignmentResponse, SubscriptionGrantRequest, SubscriptionResponse, SubscriptionRevokeRequest
 from app.services.staff import require_privileged
 from app.services.subscriptions import effective_plan, effective_status, entitlements_for, grant, revoke

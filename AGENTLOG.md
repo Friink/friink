@@ -16837,6 +16837,20 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   visual chrome, and updated the active component documentation. Changes
   remain unpushed.
 
+# 2026-11-28T21:02:43Z
+
+- Recorded BUG-NAV-002 after tracing the Web Settings and Control Panel entry
+  flow. `refreshCurrentUser` intentionally marks the shared `AppShellRoute` as
+  pending, so routine profile revalidation reuses the global “Checking your
+  session” notice. Updated the Settings unit limitation and bug register;
+  implementation was intentionally not changed.
+- Began the FastAPI hard cutover requested by the user. Added
+  `api/app/dependencies/current_user.py` for Better Auth-backed product-user
+  resolution and rewired product routers away from the legacy auth router's
+  `get_current_user`, `get_optional_user`, and `require_allowed_origin`
+  helpers. Better Auth service and bridge files were untouched; the legacy
+  router and auth/session services remain for the next removal step.
+
 # 2026-10-20T01:15:00Z
 
 - Resized the Auth shell to 64px top bar/rail geometry with 8px padding,

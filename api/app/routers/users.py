@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.models.user import User
-from app.routers.auth import get_current_user
+from app.dependencies.current_user import get_current_user
 from app.schemas.blocking import BlockResponse, BlockedUserListResponse
 from app.schemas.profile_saves import ProfileSaveStatusResponse, SavedProfilePageResponse
 from app.schemas.posts import FeedPageResponse

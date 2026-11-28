@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import get_session
 from app.models.user import User
-from app.routers.auth import get_current_user
+from app.dependencies.current_user import get_current_user
 from app.schemas.chat import ChatContextResponse, ChatEligibilityResponse, ChatMediaCleanupRequest, ChatMediaConfirmRequest, ChatMediaConfirmResponse, ChatMediaUploadUrlItem, ChatMediaUploadUrlRequest, ChatMediaUploadUrlResponse, ChatPeopleResponse, ChatReadResponse, ConversationListResponse, ConversationResponse, CreateGroupConversationRequest, GroupConversationResponse, GroupMemberChangeRequest, GroupMemberRoleRequest, MessagePageResponse, MessageResponse, ReadReceiptPreferenceResponse, SendMessageRequest
 from app.services.chat import accept_request, add_group_members, create_group_conversation, get_chat_context, get_chat_context_by_id, get_chat_eligibility, list_conversations, list_messages, mark_messages_read, reject_request, remove_group_member, search_chat_people, send_message, send_message_to_user, set_conversation_setting, set_group_member_role, set_read_receipts_enabled
 from app.services.post_media import CHAT_MEDIA_PREFIX, PostMediaObjectError, PostMediaStorageNotConfiguredError, PostMediaStorageService
