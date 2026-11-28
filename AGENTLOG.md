@@ -16906,6 +16906,27 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   logout, mark superseded slot/legacy-auth rules appropriately, and record
   BUG-NAV-002 as locally fixed with browser acceptance pending.
 
+# 2026-11-28T22:11:45Z
+
+- Fixed the reported Web logout failure by adding the same-origin
+  `web/app/api/auth/sign-out/route.ts` proxy. The Web client now calls that
+  route; it forwards the request cookie to Better Auth's sign-out endpoint and
+  relays the `Set-Cookie` response, avoiding direct cross-origin CORS failures.
+
+# 2026-11-28T22:12:59Z
+
+- Added BUG-AUTH-014 to the defect register for the reported Web logout
+  failure. The entry records the Better Auth cross-origin cause, same-origin
+  proxy fix, and pending deployed browser verification.
+
+# 2026-11-28T22:16:12Z
+
+- Fixed the sidebar handle visibility defect. The expanded account-switcher
+  host now reserves a fixed 2rem rail instead of up to 45% of the profile row,
+  and the profile label no longer reserves duplicate right margin. Updated the
+  design contracts, Navigation unit, and recorded BUG-NAV-003; browser
+  acceptance remains pending.
+
 # 2026-10-20T01:15:00Z
 
 - Resized the Auth shell to 64px top bar/rail geometry with 8px padding,

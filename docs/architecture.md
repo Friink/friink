@@ -46,7 +46,8 @@ The current hard-cutover step has moved product-router identity resolution into
 legacy `api/app/routers/auth.py`; they resolve authenticated product users
 through the Better Auth introspection bridge. The Web app now restores its
 product profile through the `/auth/better-me` bridge endpoint, and explicit
-logout uses the hosted Better Auth `/api/auth/sign-out` endpoint. The legacy
+logout uses the Web same-origin proxy to the hosted Better Auth
+`/api/auth/sign-out` endpoint. The legacy
 FastAPI auth,
 diagnostics, operations, and progressive-auth route groups are no longer
 registered by `api/app/main.py`. Better Auth routes and the product routers

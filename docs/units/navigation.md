@@ -6,7 +6,7 @@ NavigationBar, drawer, or tabs.
 
 **Status:** Active  
 **Tier:** Minimal  
-**Last edited:** 2026-09-29T22:29:32Z
+**Last edited:** 2026-11-28T22:16:12Z
 **Platforms:** Web  
 **Canonical sources:** [Product rules](../rules.md), [Design system](../design-system.md), [Design implementation contract](../../packages/design/design.md)
 
@@ -73,7 +73,9 @@ the established search, chat-unread, and notification interactions.
   unread state. NavigationBar and Tabs remain rendered and functional.
 - The drawer presents the signed-in user's avatar and `@username` as one
   profile destination, with a separate account dropdown on its right. Long
-  usernames truncate with an ellipsis and cannot overlap the switcher.
+  usernames truncate with an ellipsis and cannot overlap the switcher. The
+  expanded switcher reserves a fixed 2rem rail so ordinary handles remain
+  visible instead of being squeezed to the `@` prefix.
 - The drawer avatar is 44px in both expanded and collapsed layouts. The 24px expanded
   account caret sits inside the Profile row at its right edge. Collapsed mode
   overlays a 20px circular caret button flush with the avatar's lower-right

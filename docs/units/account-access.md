@@ -7,7 +7,7 @@ independent accounts remembered on one web device.
 
 **Status:** Active  
 **Tier:** Full  
-**Last edited:** 2026-11-28T22:02:33Z
+**Last edited:** 2026-11-28T22:11:45Z
 **Platforms:** Web and API; mobile requirements are deferred  
 **Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/better_auth.py`, `api/app/services/better_auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`
 
@@ -103,8 +103,9 @@ migration history, but the FastAPI auth router is no longer mounted. The active
 browser path is hosted Better Auth: Web `/login` and `/start` hand off to the
 Auth service, API `/auth/better-session` validates identity, API
 `/auth/better-me` returns the matching product profile, and Web logout calls
-the Auth service's `/api/auth/sign-out`. Product routers authorize through the
-Better Auth cookie bridge. Legacy `/auth/session`, `/auth/me`, `/auth/refresh`,
+the same-origin `/api/auth/sign-out` proxy, which forwards the browser cookie
+to the Auth service. Product routers authorize through the Better Auth cookie
+bridge. Legacy `/auth/session`, `/auth/me`, `/auth/refresh`,
 `/auth/logout`, account-slot, session-management, password, and lifecycle
 callers in `web/lib/auth.ts` remain incomplete transition callers and must not
 be treated as active contracts.

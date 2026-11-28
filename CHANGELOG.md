@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-28T22:16:12Z
+
+- [navigation] Fixed BUG-NAV-003: the expanded sidebar account-switcher host
+  could consume 45% of the profile row and squeeze the signed-in handle to an
+  unusable fragment. It now reserves a fixed 2rem rail and the profile label
+  no longer adds duplicate right spacing.
+
+## 2026-11-28T22:12:59Z
+
+- [bug register] Added BUG-AUTH-014 for the Web logout failure at the
+  Better Auth cross-origin boundary and documented the same-origin proxy fix
+  with browser acceptance still pending.
+
+## 2026-11-28T22:11:45Z
+
+- [better auth logout] Fixed the Web logout request boundary by adding a
+  same-origin `/api/auth/sign-out` proxy. It forwards the browser cookie to
+  Better Auth and relays the sign-out cookie response, avoiding cross-origin
+  logout failures when the Web origin is not directly allowlisted by Auth.
+
 ## 2026-11-28T22:05:30Z
 
 - [documentation] Reconciled the architecture, active rules, Account Access,

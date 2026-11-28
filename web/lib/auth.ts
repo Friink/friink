@@ -1,4 +1,4 @@
-import { fetchApi, getAuthOrigin } from '@/lib/api-origin';
+import { fetchApi } from '@/lib/api-origin';
 import { compressImage } from '@/lib/image-compression';
 import { PresignedMediaUploadError, uploadPresignedMedia, type PresignedMediaUpload } from '@/lib/media-upload';
 
@@ -743,7 +743,7 @@ export async function restoreAccountSession(accountSlot: string): Promise<AuthSe
 
 export async function logout(accessToken: string, accountSlot?: string): Promise<void> {
   if (!accessToken) {
-    const response = await fetch(`${getAuthOrigin()}/api/auth/sign-out`, {
+    const response = await fetch('/api/auth/sign-out', {
       method: 'POST',
       credentials: 'include',
       headers: { Accept: 'application/json' },

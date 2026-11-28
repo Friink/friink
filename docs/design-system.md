@@ -6,7 +6,7 @@ product-level design language that should remain consistent across the public
 site, authentication flows, and signed-in application.
 
 **Status:** Active  
-**Last edited:** 2026-10-01T23:47:05Z
+**Last edited:** 2026-11-28T22:16:12Z
 **Implementation contract:** [`packages/design/design.md`](../packages/design/design.md)  
 **Token source:** [`web/theme.config.ts`](../web/theme.config.ts)  
 **Shared styling source:** [`web/app/globals.css`](../web/app/globals.css)
@@ -180,7 +180,8 @@ The exact widths, heights, breakpoints, and token names are defined in
   Settings, and staff discoverability.
 - Show the signed-in user's 44×44px avatar and `@username` in the Profile
   drawer row. Truncate long usernames with an ellipsis before the separate
-  right-side account switcher.
+  right-side account switcher. The expanded switcher must reserve a compact
+  fixed rail so the handle remains readable at normal drawer widths.
 - Keep the account-switcher menu at a fixed viewport-safe width. Truncate long
   account labels within their rows so trailing actions stay aligned, and keep
   hover surfaces inside the menu's padded bounds.

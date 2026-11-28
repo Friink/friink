@@ -52,11 +52,13 @@ acceptance is separate from a local implementation or code review.
 | [BUG-AUTH-009](#bug-auth-009--session-ended-recovery-ownership-can-leave-close-inoperative) | The code-level failure and user-reported Close issue are addressed locally; staging ownership behavior still needs acceptance. | Verify notice synchronization, takeover from the waiting screen, serialized recovery against account switching/logout, and the modal close busy state in multiple tabs. | Owner and waiter states, Close/X, account selection, and Add account each complete once and converge across tabs; no enabled action is inert. |
 | [BUG-AUTH-012](#bug-auth-012--token-update-races-are-misclassified-as-terminal-session-failures) | Fix implemented locally; staging acceptance pending. | Deploy the web fix and exercise access-token expiry/update with one tab, multiple tabs, and slow cookie-backed revalidation. | Recoverable token-update races retry through the selected slot; only a failed revalidation/refresh shows Session ended. |
 | [BUG-AUTH-013](#bug-auth-013--slotless-bootstrap-refresh-is-misclassified-as-terminal) | Fixed locally; staging acceptance pending. | Verify bootstrap with delayed cross-tab slot publication and no cached slot; confirm no slotless `/auth/refresh` request or terminal recovery. | Every refresh has a resolved account slot; missing-slot bootstrap stays transient and retries after slot restoration. |
+| [BUG-AUTH-014](#bug-auth-014--web-logout-fails-at-the-better-auth-cross-origin-boundary) | Fixed locally; browser acceptance pending. | Verify logout from the Web app on production/staging origins and confirm the Better Auth session cookie is cleared. | The Web logout control signs out through Better Auth and returns to the public site without a CORS or retryable logout error. |
 | [BUG-AUTH-005](#bug-auth-005--failed-account-switch-shows-sign-in-for-the-previous-account) | Fix implemented locally; staging acceptance pending. | Fail a target-account switch while the source remains valid; also test terminal target failure and transient failure. | Source stays active for a non-terminal target failure; any recovery action names the target, never the unrelated source. |
 | [BUG-NAV-001](#bug-nav-001--route-changes-remount-the-app-shell-and-may-discard-in-progress-work) | Historical report; provider mitigates many route-state losses and restoration flash. No specific remaining lost operation has been confirmed. | Later, reproduce a specific in-app route transition and named user operation; inspect state and completion feedback. Keep tab closure separate. | If no user-visible loss or flash reproduces, close as superseded with tested build/routes. Otherwise narrow to the operation that fails. |
 | [BUG-OPS-001](#bug-ops-001--closing-a-tab-can-leave-an-in-flight-operations-outcome-unknown) | Newly recorded from user clarification: closing the initiating tab may end the request or leave its server outcome unknown to the user; no cross-tab result recovery has been verified. | Later, reproduce a mutation with tab closure before send, during processing, and after server commit but before response. Identify operation-specific idempotency and result-recovery behavior. | On reopening another tab, the user can determine whether the operation committed and retry safely without duplicating it; document which operation classes are covered. |
 | [BUG-LOAD-001](#bug-load-001--multiple-tabs-can-intermittently-fail-home-and-profile-loads) | Newly reported; code confirms overlapping reads and missing general retries, but no request evidence ties them to the multi-tab failure. | Reproduce with several tabs; capture failed Home/profile request URLs, statuses, response bodies, timings, and deployed SHAs. | Reproduction identifies affected endpoints and failure response; transient failures have a clear recovery path and multi-tab load succeeds on current staging build. |
 | [BUG-NAV-002](#bug-nav-002--settings-navigation-shows-global-session-recovery-state) | Fixed locally; browser acceptance pending. Settings and Control Panel no longer force a separate current-user refresh through the shared recovery presentation. | Verify Settings and Control Panel navigation with a valid session, then test a cold entry and real session failure. | Normal navigation does not show the global session-check notice, while genuine session restoration failures retain the existing recovery behavior. |
+| [BUG-NAV-003](#bug-nav-003--sidebar-profile-handle-is-squeezed-by-the-account-switcher) | Fixed locally; browser acceptance pending. | Verify the expanded drawer at desktop/tablet widths with short and long usernames. | The profile row shows the handle, truncating only long values before the account switcher. |
 | [BUG-CHAT-002](#bug-chat-002--new-chat-people-search-reports-unavailable-on-staging) | Stale report: screenshot confirms the error at report time, but current endpoint/build has not been rechecked. | Reproduce `/chats/new` on current staging and capture the people-search status/body and API runtime error for both a match and no-match query. | Search returns eligible matches, empty results, and retryable errors as specified without loosening privacy/eligibility. If no longer reproducible, close with build/query/result evidence. |
 
 ### Execution order
@@ -1815,6 +1817,67 @@ unconfirmed.
 - [`HomeScreen`](../web/components/home-screen.tsx)
 - [`ProfileClient`](../web/app/[username]/profile-client.tsx)
 - [`requestApi`](../web/lib/auth.ts)
+
+## BUG-AUTH-014 — Web logout fails at the Better Auth cross-origin boundary
+
+- **Status:** Fixed locally; browser acceptance pending
+- **Reported/updated:** 2026-11-28T22:12:59Z
+- **Affected area:** Web app logout and Better Auth cookie session
+- **Environment:** Web; authenticated Better Auth session; deployed origins not yet recorded
+- **Severity:** high
+
+### Bug summary
+
+The Web logout control could not reliably reach Better Auth because the client
+called the Auth service directly from a different origin. When the Web origin
+was not present in Auth's trusted-origin configuration, the browser could block
+the request at CORS before Better Auth processed sign-out.
+
+### Root cause and fix
+
+The shared Web logout operation now calls a same-origin
+`/api/auth/sign-out` route. That route forwards the incoming browser cookie to
+Better Auth's `/api/auth/sign-out` endpoint and relays its `Set-Cookie` response
+back to the browser. Local Web state is cleared only after the hosted sign-out
+succeeds. Stale legacy bearer-token sessions retain their transitional path.
+
+### Verification
+
+- **Completed:** Web and Auth TypeScript checks passed; diff validation passed.
+- **Pending:** Browser verification on a deployed Web/Auth pair, including the
+  public-site redirect and a follow-up Better Auth session check.
+
+### Non-goals
+
+This fix does not restore the removed FastAPI `/auth/logout` route or migrate
+legacy account-slot logout behavior.
+
+## BUG-NAV-003 — Sidebar profile handle is squeezed by the account switcher
+
+- **Status:** Fixed locally; browser acceptance pending
+- **Reported/updated:** 2026-11-28T22:16:12Z
+- **Affected area:** Web signed-in drawer profile row
+- **Environment:** Web; expanded desktop/tablet drawer
+- **Severity:** medium
+
+### Bug summary
+
+The expanded drawer reserved too much horizontal space for the account
+switcher, while the profile label reserved an additional right margin. The
+handle could therefore render as only `@` or an ellipsis-like fragment.
+
+### Root cause and fix
+
+The shared CSS allowed the expanded account-switcher host to consume up to 45%
+of the profile row. The host now reserves a fixed 2rem rail and the profile
+label no longer adds a duplicate right margin; long handles still truncate
+before the switcher.
+
+### Verification
+
+- **Completed:** Web TypeScript and diff checks passed.
+- **Pending:** Browser verification at desktop/tablet widths with short and
+  long usernames.
 
 ## BUG-NAV-002 — Settings navigation shows global session-recovery state
 
