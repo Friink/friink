@@ -75,11 +75,11 @@ button { cursor: pointer; }
 .account-topbar account-switcher { width: auto; margin-left: auto; }
 .account-rail { grid-column: 1; grid-row: 2; display: flex; min-height: calc(100vh - var(--account-shell-unit)); flex-direction: column; align-items: center; justify-content: space-between; padding: 8px; background: #000000; color: #ffffff; }
 .account-rail-nav { display: grid; gap: 10px; }
-.account-rail-nav a { display: grid; width: 48px; height: 48px; place-items: center; border-radius: var(--radius-sm); color: #aaaaaa; font-size: 32px; text-decoration: none; }
+.account-rail-nav a { display: grid; width: 48px; height: 48px; place-items: center; border-radius: var(--radius-sm); color: #aaaaaa; font-size: 28px; text-decoration: none; }
 .account-rail-nav a:hover, .account-rail-nav a:focus-visible { color: #ffffff; background: #222222; }
 .account-rail-nav a.active { color: #ffffff; background: transparent; }
 .account-logout-wrap { width: 48px; }
-.account-logout { width: 100%; min-height: 48px; padding: 0 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: #aaaaaa; text-align: center; font-size: 32px; }
+.account-logout { width: 100%; min-height: 48px; padding: 0 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: #aaaaaa; text-align: center; font-size: 28px; }
 .account-logout:hover { background: #222222; color: #ffffff; }
 .account-logout-error { display: block; margin-top: 8px; color: var(--color-danger); font-size: 12px; }
 .account-content { grid-column: 2; grid-row: 2; align-self: stretch; min-width: 0; min-height: calc(100vh - var(--account-shell-unit)); padding: clamp(56px, 10vh, 120px) clamp(24px, 6vw, 88px); background: #eeeeee; border-radius: 24px 0 0 0; }

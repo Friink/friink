@@ -17041,3 +17041,22 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
 - `git diff --check` remains the applicable verification for this documentation
   update.
 
+# 2026-11-28T23:30:09Z
+
+- Fixed shared account-switcher avatar geometry by synchronizing width, height,
+  flex basis, aspect ratio, and circular clipping for the trigger and account
+  rows. Updated the account-switcher implementation and design contracts.
+- Node syntax and diff validation remain pending.
+
+# 2026-11-28T23:31:44Z
+
+- Reduced Auth account-shell navigation and logout glyphs from `32px` to
+  `28px`, preserving the `48px` interaction areas. Updated the implementation
+  design contract; diff validation remains pending.
+
+# 2026-11-28T23:32:48Z
+
+- Documented the Auth account-shell `28px` glyph and `48px` hit-area contract
+  in the Account Access unit and Auth service README. No application code
+  changed.
+

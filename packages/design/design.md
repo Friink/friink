@@ -131,6 +131,15 @@ Friink is a calm, people-first social space centered on meaningful conversations
 
 ## Account Switcher
 
+- **Avatar Geometry:** Every account-switcher avatar is a square flex item with
+  a `1:1` aspect ratio, circular clipping, and `50%` radius. The `picture` and
+  `icon` trigger variants use the same `2.5rem` width, height, and flex basis;
+  account rows use the `2rem` square contract. Variant sizing must update the
+  flex basis as well as width and height so avatars cannot render as ovals.
+- **Auth Rail Icon Rule:** Auth account-shell navigation and logout controls use
+  `28px` glyphs inside unchanged `48px` hit areas. The hit area remains large
+  enough for keyboard and pointer access; icon shapes may have different
+  optical weight within that shared size.
 - **Remembered Accounts**: The account caret lists server-provided device slots in their returned order, followed by `Add account`. The active account remains usable until a new account session and slot are fully established.
 - **Async Refresh**: Opening the selector renders the cached device-scoped list immediately while one deduplicated background refresh runs. The menu always begins with a permanent `Switch Account` header; while refreshing, the shared compact loader appears on the header’s right side, and the header text remains unchanged. The loader disappears when refresh completes; no transient `Updating accounts…` row replaces the header. Keep the current account visible and usable instead of showing a blank state.
 - **Refresh Completion**: Add-account, switch, and logout actions trigger an immediate asynchronous list refresh. Display names and usernames come from the API summary; never derive a username from an email address. A failed refresh preserves the cached list and current account and exposes a retryable message.

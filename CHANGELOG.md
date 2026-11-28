@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-28T23:32:48Z
+
+- [documentation] Added the Auth account-shell `28px` glyph and `48px` hit-area
+  contract to the Account Access unit and Auth service README.
+
+## 2026-11-28T23:31:44Z
+
+- [auth shell] Reduced account-shell navigation and logout glyphs from `32px`
+  to `28px` while preserving the `48px` interaction areas.
+
+## 2026-11-28T23:30:09Z
+
+- [account switcher] Fixed oval avatars by synchronizing avatar width, height,
+  flex basis, aspect ratio, and circular clipping for the trigger and account
+  rows.
+
 ## 2026-11-28T23:23:36Z
 
 - [documentation] Added the Auth field-label and password-toggle alignment

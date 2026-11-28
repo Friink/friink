@@ -17,6 +17,10 @@ behavior: `button` shows only a bare dropdown button without visual chrome, `pic
 with a dropdown arrow, `compact` shows the avatar and username, and `full`
 shows the name, email, username, and arrow. The default is `full`.
 
+All avatar variants use a square flex basis, a `1:1` aspect ratio, and circular
+clipping. The `picture` and `icon` variants use a `2.5rem` avatar; account rows
+use a `2rem` avatar.
+
 The `auth-url` attribute is the configured Auth origin. `api-base` selects the
 same-origin API prefix used by the host application; consuming applications
 normally use `/auth-api`, while the Auth app uses its direct `/api/auth` route.

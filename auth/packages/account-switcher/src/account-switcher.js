@@ -7,7 +7,7 @@ const styles = `
 button { font: inherit; }
 .trigger { display: flex; width: 100%; min-width: 0; align-items: center; gap: .65rem; padding: .55rem .65rem; border: 1px solid #e3e6e3; border-radius: 8px; background: #ffffff; color: inherit; cursor: pointer; text-align: left; }
 .trigger:hover, .trigger:focus-visible, .trigger[aria-expanded="true"] { border-color: #33aa55; outline: 2px solid rgb(51 170 85 / 20%); outline-offset: 2px; }
-.avatar { display: grid; flex: 0 0 2rem; width: 2rem; height: 2rem; place-items: center; border-radius: 50%; background: #d5ead8; color: #1f4a2a; font-size: .8rem; font-weight: 700; }
+.avatar { display: grid; flex: 0 0 2rem; width: 2rem; min-width: 2rem; height: 2rem; aspect-ratio: 1 / 1; place-items: center; overflow: hidden; box-sizing: border-box; border-radius: 50%; background: #d5ead8; color: #1f4a2a; font-size: .8rem; font-weight: 700; }
 .summary { display: grid; min-width: 0; flex: 1; gap: .1rem; }
 strong, small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 strong { font-size: .78rem; }
@@ -17,7 +17,7 @@ small { color: #6f766f; font-size: .7rem; }
 .switcher[data-variant="button"] .trigger { width: auto; height: auto; justify-content: center; padding: 0; border: 0; border-radius: 0; background: transparent; outline: none; }
 .switcher[data-variant="button"] .avatar, .switcher[data-variant="button"] .summary { display: none; }
 .switcher[data-variant="picture"] .trigger, .switcher[data-variant="icon"] .trigger { position: relative; width: 3rem; height: 3rem; justify-content: center; padding: .25rem; border: 0; border-radius: 50%; }
-.switcher[data-variant="picture"] .avatar, .switcher[data-variant="icon"] .avatar { width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+.switcher[data-variant="picture"] .avatar, .switcher[data-variant="icon"] .avatar { flex: 0 0 2.5rem; width: 2.5rem; min-width: 2.5rem; height: 2.5rem; aspect-ratio: 1 / 1; border-radius: 50%; }
 .switcher[data-variant="picture"] .summary, .switcher[data-variant="icon"] .summary { display: none; }
 .switcher[data-variant="picture"] .chevron, .switcher[data-variant="icon"] .chevron { position: absolute; right: .08rem; bottom: .12rem; width: .45rem; height: .45rem; margin: 0; border-width: 1.5px; border-color: #ffffff; transform: rotate(45deg); filter: drop-shadow(0 0 0.1rem #111111); }
 .switcher[data-variant="compact"] .summary small { display: none; }
