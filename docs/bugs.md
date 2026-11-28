@@ -1836,14 +1836,17 @@ the request at CORS before Better Auth processed sign-out.
 ### Root cause and fix
 
 The shared Web logout operation now calls a same-origin
-`/api/auth/sign-out` route. That route forwards the incoming browser cookie to
-Better Auth's `/api/auth/sign-out` endpoint and relays its `Set-Cookie` response
-back to the browser. Local Web state is cleared only after the hosted sign-out
-succeeds. Stale legacy bearer-token sessions retain their transitional path.
+`/api/auth/sign-out` route. That route forwards the incoming browser cookie and
+browser origin context to Better Auth's `/api/auth/sign-out` endpoint, then
+relays every `Set-Cookie` response back to the browser. Local Web state is
+cleared only after the hosted sign-out succeeds. Stale legacy bearer-token
+sessions retain their transitional path.
 
 ### Verification
 
-- **Completed:** Web and Auth TypeScript checks passed; diff validation passed.
+- **Completed:** Web and Auth TypeScript checks passed; diff validation passed;
+  the proxy now preserves Better Auth origin validation and multi-cookie
+  clearing for the sidebar logout path.
 - **Pending:** Browser verification on a deployed Web/Auth pair, including the
   public-site redirect and a follow-up Better Auth session check.
 

@@ -6,7 +6,7 @@ permalinks.
 
 **Status:** Active  
 **Tier:** Standard  
-**Last edited:** 2026-09-29T23:48:44Z
+**Last edited:** 2026-11-28T22:29:05Z
 **Platforms:** Web and API
 
 ## Canonical ownership
@@ -54,10 +54,16 @@ owns selection and ordering; [Media](./media.md) owns upload mechanics.
   not highlight Home or another destination while the detail is open.
 - **POSTS-R-011:** Post, reply, and quote composer text is held in screen-local
   memory only and is not restored from browser storage after leaving the route.
+- **POSTS-R-012:** When a focused mention-enabled composer is emptied, it keeps
+  focus and restores the caret while showing its placeholder again. The user
+  can continue typing without clicking back into the editor; the send action
+  remains disabled until the composer has valid content or allowed media.
 
 ## UX and flows
 
 The composer supports text, replies, quotes, and submit-time image attachments.
+Its mention-enabled editor preserves focus when the user deletes all text, so
+the empty placeholder is a visual state rather than a forced focus change.
 Feed and detail cards show author identity, body, quoted content, expansion,
 replies, Like, and Save actions. Loading, unavailable, private, empty, and
 error states remain explicit. A missing, deleted, private, or inaccessible

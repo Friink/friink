@@ -79,9 +79,17 @@ export function MentionInput({ value, onChange, placeholder, ariaLabel, disabled
     const nextValue = editor.textContent ?? '';
     if (!nextValue) {
       // Browsers may leave a placeholder <br> in an empty contenteditable.
-      // Remove it so refocusing places the caret before the visual placeholder.
+      // Remove it so the visual placeholder is rendered by CSS, while keeping
+      // the editor focused and the caret available for continued typing.
       editor.replaceChildren();
-      editor.blur();
+      if (document.activeElement === editor) {
+        const range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(true);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
     }
     if (typeof maxLength === 'number' && nextValue.length > maxLength) {
       editor.textContent = nextValue.slice(0, maxLength);

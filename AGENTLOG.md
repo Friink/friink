@@ -16935,3 +16935,34 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   the related design contracts; Auth typecheck passed and changes remain
   unpushed.
 
+# 2026-11-28T22:26:38Z
+
+- Fixed the Better Auth sign-out proxy used by the shared sidebar logout
+  control. It now forwards the browser origin/referer context and relays all
+  `Set-Cookie` headers, preserving Better Auth validation and cookie clearing.
+- Verification: Web TypeScript check passed and `git diff --check` passed;
+  browser acceptance remains pending.
+
+# 2026-11-28T22:24:50Z
+
+- Simplified the shared session-recovery loading copy to `Checking your
+  session.` without changing the bounded retry behavior. Renamed the recovery
+  exit action to `Return to Friink` across the shared entry/recovery surfaces
+  and updated active design, account-access, error-handling, and rules docs.
+- Verification: targeted Web TypeScript check and `git diff --check` pending.
+
+# 2026-11-28T22:30:00Z
+
+- Fixed the mention-enabled composer losing focus when the user deletes all
+  text. Empty contenteditable normalization now restores the caret without
+  blurring the editor, so the placeholder returns while typing can continue.
+- Updated the shared design contract; verification is pending.
+
+# 2026-11-28T22:29:19Z
+
+- Audited and updated the active documentation for the composer focus fix:
+  `docs/design-system.md`, `docs/rules.md`, and `docs/units/posts.md` now
+  state that emptying a focused mention editor preserves focus and restores the
+  caret. Historical archive documents were left unchanged.
+- Verification: documentation search and `git diff --check` passed.
+

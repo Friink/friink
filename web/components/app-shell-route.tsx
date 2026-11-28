@@ -416,7 +416,7 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, connectionsUs
 
   if (user && !sessionReady) {
     const entryMessage = sessionError === null
-      ? `Checking your session. We’ll retry up to 8 times, 10 seconds apart. Attempt ${restoreAttempt} of 8.`
+      ? 'Checking your session.'
       : sessionError === 'network'
       ? 'We can’t confirm your session because Friink cannot connect.'
       : sessionError === 'offline'
@@ -426,7 +426,7 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, connectionsUs
   }
 
   if (!user) {
-    if (!authCheckComplete) return <SessionRecoveryScreen status="loading" appearance={appearance} loadingMessage={`Checking your session. Retry ${restoreAttempt} of 8 if needed.`} onTakeMeBack={() => goToPublicSite()} />;
+    if (!authCheckComplete) return <SessionRecoveryScreen status="loading" appearance={appearance} loadingMessage="Checking your session." onTakeMeBack={() => goToPublicSite()} />;
     const status = recoveryChoice ? 'choice' : sessionError === 'network' ? 'network' : sessionError === 'offline' ? 'offline' : termination ? (termination.owner ? termination.cause : 'waiting') : sessionError ?? 'offline';
     return <SessionRecoveryScreen status={status} appearance={appearance} onCancelRecovery={cancelSessionRecovery} onContinueRecovery={continueWaitingRecovery} onAddAccountAuthenticated={completeRecoveryAddAccount} isContinuingRecovery={isContinuingRecovery} onRefresh={() => retryNetworkRecoveryRef.current()} isRefreshing={networkRefreshing} onTakeMeBack={cancelSessionRecovery} onChooseLogin={() => { if (termination) clearSessionTermination(termination.id); clearAuthSession(); router.replace('/login?session_recovery=1'); }} accounts={recoveryAccounts} currentUsername={recoveryUsername} restoringAccountSlot={restoringAccountSlot} accountError={accountRecoveryError} onRestoreAccount={handleRestoreRememberedAccount} accountsLoading={recoveryAccountsLoading} onDiscoverAccounts={() => void discoverRecoveryAccounts()} />;
   }

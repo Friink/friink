@@ -38,7 +38,7 @@ export function AppEntryFrame({
         <section className="app-entry-notice" role="alert">
           <p>{message}</p>
           {onRetry ? <button className="button-primary" type="button" onClick={onRetry} disabled={retrying}>{retrying ? 'Checking…' : 'Try again'}</button> : null}
-          {onTakeMeBack ? <button className="button-secondary" type="button" onClick={onTakeMeBack}>Go to public site</button> : null}
+          {onTakeMeBack ? <button className="button-secondary" type="button" onClick={onTakeMeBack}>Return to Friink</button> : null}
         </section>
       ) : null}
     </main>

@@ -104,7 +104,8 @@ browser path is hosted Better Auth: Web `/login` and `/start` hand off to the
 Auth service, API `/auth/better-session` validates identity, API
 `/auth/better-me` returns the matching product profile, and Web logout calls
 the same-origin `/api/auth/sign-out` proxy, which forwards the browser cookie
-to the Auth service. Product routers authorize through the Better Auth cookie
+and origin context to the Auth service and relays its cookie-clearing response.
+Product routers authorize through the Better Auth cookie
 bridge. Legacy `/auth/session`, `/auth/me`, `/auth/refresh`,
 `/auth/logout`, account-slot, session-management, password, and lifecycle
 callers in `web/lib/auth.ts` remain incomplete transition callers and must not
@@ -523,7 +524,7 @@ Failure cases are distinct:
    recovery makes eight total attempts, ten seconds apart for network, server,
    and other ambiguous failures, without changing identity. Show the current
    attempt and allow an immediate public-site exit. After exhaustion, offer
-   **Try again** and **Go to public site**. Do not overlap another restore
+   **Try again** and **Return to Friink**. Do not overlap another restore
    request or assert session termination while validation remains ambiguous.
    Public visitors without cached account context remain on the public site.
 2. **Confirmed terminal session:** a definitive authentication failure stops
@@ -578,7 +579,7 @@ slot has validated. The recovery flow is:
   inert app frame and private content hidden; without cached identity, show the
   standalone recovery state. Retry up to eight times, ten seconds apart, with
   progress and a public-site exit. After exhaustion, offer **Try again** and
-  **Go to public site**. A definitive authentication failure stops after one
+  **Return to Friink**. A definitive authentication failure stops after one
   coordinated refresh attempt and returns public.
 6. Show the terminal modal in the owner tab. Other tabs show a waiting screen
    with **Continue here**; ownership changes synchronize across tabs, and
@@ -625,7 +626,7 @@ and [BUG-AUTH-004](../bugs.md#bug-auth-004--successfully-restored-account-remain
 - Network, 5xx, CORS, malformed-response, and other ambiguous restore failures
   receive at most eight total attempts, ten seconds apart. They preserve
   account identity and keep private content hidden. After the final attempt,
-  show **Try again** and **Go to public site**. Automatic background retries do
+  show **Try again** and **Return to Friink**. Automatic background retries do
   not continue after the bounded attempt sequence.
 - A single tab owns the browser-client termination notice. Other tabs wait for
   acknowledgment and converge after the owner switches to a valid account or
@@ -687,7 +688,7 @@ problem does not invalidate it and must leave retry available.
   including network and server failures. A cached identity keeps the inert app
   frame and hides private content while showing the attempt count and a public
   exit. Without a cached identity, show the standalone recovery state. After
-  exhaustion, offer **Try again** and **Go to public site**. Do not treat an
+  exhaustion, offer **Try again** and **Return to Friink**. Do not treat an
   ambiguous failure as proof that the session ended or silently change identity.
 - If no remembered session validates after confirmed termination or explicit
   logout, clear the selected account and go to the public site. Preserve each
@@ -716,7 +717,7 @@ item.
   to eight times at 10-second intervals for network, server, and other
   transient failures. During retries, private content stays hidden and progress
   plus a public exit remain visible. After exhaustion, show **Try again** and
-  **Go to public site**. Cookie and backend behavior do not change.
+  **Return to Friink**. Cookie and backend behavior do not change.
 - **ACCESS-R-032:** Refresh coordination, request headers, and result state use
   one slot captured at operation start.
 - **ACCESS-R-033:** Successful refresh persists slot recency in the same
@@ -762,7 +763,7 @@ the release is considered complete.
 - [ ] **ACCESS-AC-026** Definitive authentication failures stop after one
       coordinated refresh attempt, return to the public site, and do not change
       cookie or backend behavior. Ambiguous failures retry no more than eight
-      times, ten seconds apart, then offer **Try again** and **Go to public site**.
+      times, ten seconds apart, then offer **Try again** and **Return to Friink**.
 - [x] **ACCESS-AC-027** Refresh coordination and requests use the same captured
       slot and isolate state across remembered slots.
 - [x] **ACCESS-AC-028** Explicit slot recovery changes the app only after that
@@ -801,7 +802,7 @@ the release is considered complete.
       data boundaries.
 - [ ] **ACCESS-AC-033** An ambiguous entry failure never changes identity,
       retries up to eight times at 10-second intervals, then offers **Try
-      again** and **Go to public site**. Public visitors without remembered
+      again** and **Return to Friink**. Public visitors without remembered
       auth context remain on the public site.
 - [ ] **ACCESS-AC-034** If no remembered account is available after ordinary
       expiry, go to Login. If lifecycle fallback has no valid account, return

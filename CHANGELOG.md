@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-11-28T22:29:19Z
+
+- [documentation] Updated the active design system, rules, and Posts unit
+  documentation to describe the composer’s focus and caret behavior when its
+  text is deleted to empty.
+
+## 2026-11-28T22:30:00Z
+
+- [composer UX] Fixed the mention-enabled composer losing focus when its text
+  was deleted to empty. The editor now keeps the caret available while the
+  placeholder returns and the empty send state remains enforced.
+
+## 2026-11-28T22:26:38Z
+
+- [logout] Fixed the shared sidebar logout proxy so Better Auth receives the
+  browser origin context required for sign-out validation and every cookie
+  clearing header is returned to the browser.
+
+## 2026-11-28T22:24:50Z
+
+- [session recovery UX] Simplified the loading status to `Checking your
+  session.` while preserving the bounded retry behavior, and renamed the
+  public-navigation action from `Go to public site` to `Return to Friink`.
+  Updated the shared recovery UI and active UX documentation.
+
 ## 2026-11-28T22:16:12Z
 
 - [navigation] Fixed BUG-NAV-003: the expanded sidebar account-switcher host

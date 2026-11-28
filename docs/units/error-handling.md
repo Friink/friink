@@ -201,12 +201,12 @@ Agreed copy and behavior by error:
    other ambiguous failures retry at most eight times total, with 10 seconds
    between attempts. A confirmed terminal result stops retries immediately.
    During retries, show the attempt count and let the user go to the public
-   site. After eight failures, offer **Try again** and **Go to public site**.
+   site. After eight failures, offer **Try again** and **Return to Friink**.
 2. **Network unavailable during restoration — retryable entry state.** With a
    cached identity, keep the inert app frame visible and private route data
    hidden. Without cached identity, show the standalone recovery state. Do not
    overlap attempts. Stop after eight total attempts; then offer **Try again**
-   and **Go to public site**. Do not claim the session ended while validation
+   and **Return to Friink**. Do not claim the session ended while validation
    remains ambiguous. A successful restore resumes the app. A definitive
    authentication failure stops immediately after its one coordinated refresh
    attempt.
@@ -323,7 +323,7 @@ These are proposed requirements, not active rules in `docs/rules.md`.
   to display an error should not cause redundant session/status/restore calls.
   Ambiguous technical recovery makes at most eight total attempts, 10 seconds
   apart, including network and server failures; after exhaustion, show **Try
-  again** and **Go to public site**. A confirmed authentication failure stops
+  again** and **Return to Friink**. A confirmed authentication failure stops
   immediately and returns to public.
 - **EH-REQ-006 — Define a restorable session by its refresh credential:** For
   fallback, the app selects another remembered session only when the API
@@ -427,7 +427,7 @@ browser acceptance is completed.
   immediate public-site exit, and offers **Try again** after exhaustion.
 - [ ] **EH-AC-013** Network and server failures use the same bounded retry
   sequence, keep the inert app frame and private content hidden, and stop after
-  eight attempts. Offer **Try again** and **Go to public site** after exhaustion.
+  eight attempts. Offer **Try again** and **Return to Friink** after exhaustion.
 - [ ] **EH-AC-015** A cached identity can render the app frame while entry
   validation runs, but cached protected content/actions remain unavailable
   until a protected API response authorizes them; terminal and ambiguous

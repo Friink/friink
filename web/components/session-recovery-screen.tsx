@@ -80,7 +80,7 @@ export function SessionRecoveryScreen({ status, appearance = 'system', onCancelR
   }
 
   if (status === 'loading') {
-    return <AppEntryFrame appearance={appearance} message={loadingMessage ?? 'Checking your session…'} onTakeMeBack={onTakeMeBack} />;
+    return <AppEntryFrame appearance={appearance} message={loadingMessage ?? 'Checking your session.'} onTakeMeBack={onTakeMeBack} />;
   }
 
   if (isAuthTerminalStatus) return <AppEntryFrame appearance={appearance} message="Your session ended. Returning to the public site…" />;
@@ -96,7 +96,7 @@ export function SessionRecoveryScreen({ status, appearance = 'system', onCancelR
             <button className="button-primary" type="button" onClick={onRefresh} disabled={isRefreshing}>
               {isRefreshing ? 'Checking…' : 'Try again'}
             </button>
-            <button className="button-secondary" type="button" onClick={onTakeMeBack}>Go to public site</button>
+            <button className="button-secondary" type="button" onClick={onTakeMeBack}>Return to Friink</button>
           </div>
         </section>
       </main>
@@ -142,7 +142,7 @@ export function SessionRecoveryScreen({ status, appearance = 'system', onCancelR
           <p>We couldn’t confirm your session after several attempts. You can try again or return to the public site.</p>
           <div className="lifecycle-actions session-recovery-actions session-recovery-actions-terminal">
             <button className="button-primary" type="button" onClick={onRefresh} disabled={isRefreshing}>{isRefreshing ? 'Checking…' : 'Try again'}</button>
-            <button className="button-secondary" type="button" onClick={onTakeMeBack}>Go to public site</button>
+            <button className="button-secondary" type="button" onClick={onTakeMeBack}>Return to Friink</button>
           </div>
         </section>
       </main>

@@ -6,7 +6,7 @@ product-level design language that should remain consistent across the public
 site, authentication flows, and signed-in application.
 
 **Status:** Active  
-**Last edited:** 2026-11-28T22:16:12Z
+**Last edited:** 2026-11-28T22:29:05Z
 **Implementation contract:** [`packages/design/design.md`](../packages/design/design.md)  
 **Token source:** [`web/theme.config.ts`](../web/theme.config.ts)  
 **Shared styling source:** [`web/app/globals.css`](../web/app/globals.css)
@@ -261,8 +261,8 @@ The exact widths, heights, breakpoints, and token names are defined in
   starting the failed app entry again and remains until site data is cleared; an active local session still routes normally.
 - Network, server, and other ambiguous failures keep private content hidden and
   retry at most eight times, ten seconds apart. Show the attempt count and a
-  **Go to public site** action while checking. After exhaustion, offer **Try
-  again** and **Go to public site**. Manual retries use the same bounded cycle.
+  **Return to Friink** action while checking. After exhaustion, offer **Try
+  again** and **Return to Friink**. Manual retries use the same bounded cycle.
 - Lifecycle-specific recovery remains governed by the account lifecycle
   contract. Recovery controls stay disabled while an account restore is
   already running.
@@ -311,6 +311,9 @@ contextual composer remains 1rem from the last message on every viewport.
   visitor selects Reply or Quote on a profile post.
 - Composer text is screen-local and in-memory only; leaving a composer does
   not restore its previous text from browser storage.
+- Clearing a focused mention-enabled composer keeps focus and restores the
+  caret at the empty editor, so the placeholder can return without interrupting
+  continued typing. Focus changes only when the user moves focus away.
 - Do not replace a loading state with a generic disabled state that hides why
   the user cannot continue.
 
