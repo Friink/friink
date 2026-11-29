@@ -1,5 +1,19 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T01:40:00Z — Enable Production Admin Staff Discovery
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Enable the `is_staff` flag for the existing admin account.
+- Changes Made: In the configured production API database, located the exact
+  `admin@friink.com` / `@admin` product user and changed only `users.is_staff`
+  from false to true. Verified the resulting flag. The account currently has
+  no assigned staff roles, so no role or permission data was changed.
+- Files: `docs/units/staff-admin.md`, `CHANGELOG.md`, and `AGENTLOG.md`; the
+  operational mutation was applied directly to the production API database.
+- Verification Status: Database read-after-write verification passed; the
+  resulting role list was empty as expected.
+
 # 2026-11-29T01:35:00Z — Move Profile Setup Persistence to Better Auth
 
 - Agent: Codex

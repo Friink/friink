@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29T01:40:00Z
+
+- [staff access] Enabled `users.is_staff` for the existing production product
+  account `admin@friink.com` / `@admin`. No staff role or direct permission
+  grant was changed; the account now appears as staff but remains subject to
+  the database-backed role and permission model.
+
 ## 2026-11-29T01:35:00Z
 
 - [profile setup] Fixed the setup wizard's Skip, Continue, and Finish saves by
