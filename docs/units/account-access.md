@@ -7,7 +7,7 @@ independent accounts remembered on one web device.
 
 **Status:** Active  
 **Tier:** Full  
-**Last edited:** 2026-11-28T23:32:48Z
+**Last edited:** 2026-11-28T23:50:24Z
 **Platforms:** Web and API; mobile requirements are deferred  
 **Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/better_auth.py`, `api/app/services/better_auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`
 
@@ -135,6 +135,14 @@ change verification reuse the OTP delivery mechanism; password reset and
 onboarding completion use their dedicated message bodies.
 Future Auth email types follow [`AUTH-R-051`](../rules.md#auth-r-051--transactional-auth-emails-use-the-friink-copy-contract)
 before implementation.
+
+The active delivery inventory is sign-in OTP, signup verification OTP, email-
+change verification OTP, password reset, and onboarding welcome. Signup's
+manual pre-account OTP and Better Auth's `sendVerificationOnSignUp` callback
+are both present in the implementation, so the provider-level signup email
+count remains an open verification item until a real signup request confirms
+whether both paths deliver. This is intentionally not documented as a fixed
+one-email guarantee.
 
 Cross-origin Auth API calls from consuming Friink products use credentialed
 CORS only for origins listed in `AUTH_TRUSTED_ORIGINS`. The Auth route echoes
@@ -881,10 +889,16 @@ error, add-account, switching, logout, and account-change behavior. The
 variant is presentation-only and cannot alter Auth ownership, session
 validation, slot limits, or lifecycle enforcement.
 
+The current Auth account summaries render safe initials in the circular avatar
+surfaces. Profile-picture URLs are not yet included in that Auth summary
+contract, so the shared switcher does not render actual profile photos. This
+is a known implementation limitation, not a session or account-switching
+fallback.
+
 The Auth shell uses a 64px top bar and 64px rail with 8px internal padding in
-each. Its rail and top-bar icon cells are 48px with 32px icons, including the
-Friink brand mark. The brand mark aligns with the rail icon cells and has no
-hover background. Active rail links
+each. Its rail and top-bar icon cells are 48px with 24px navigation and logout
+glyphs; the Friink brand mark retains its own brand sizing. The brand mark
+aligns with the rail icon cells and has no hover background. Active rail links
 have no persistent fill; hover and focus feedback remain available. The picture
 switcher is right-aligned within the top bar and remains a 48px circular
 control. Its dropdown is right-anchored and viewport-constrained so it does not

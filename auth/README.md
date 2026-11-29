@@ -173,4 +173,15 @@ within the input's vertical bounds.
 The authenticated account shell uses `24px` navigation and logout glyphs inside
 unchanged `48px` interaction areas.
 
+The account switcher currently renders safe initials in its circular avatar
+surfaces. Profile-picture URLs are supported by other product identity
+surfaces, but are not yet included in the Auth account-summary contract; the
+switcher will continue using initials until that contract is explicitly added.
+
+Signup currently has two possible verification-email paths in the codebase:
+the Auth-owned pre-account OTP route and Better Auth's
+`sendVerificationOnSignUp` callback. The exact provider delivery count must be
+verified with a real signup request before it is treated as a one-email UX
+contract; welcome delivery remains a separate email sent after onboarding.
+
 The pilot requires password verification followed by an email OTP for every existing-account login. Signup verifies email ownership before password creation and onboarding. Authenticated email changes verify the current email first, then verify the new email before updating it. The account switcher starts Add account with explicit `intent=add-account` context so the current session remains active while a different account authenticates; the generic existing-session guard remains for ordinary Auth entry. Logging out revokes only the selected account’s Better Auth multi-session device session through `/multi-session/revoke`; it does not call the global `/sign-out` endpoint, so other account identities remain available. Cross-tab account changes, logout, and session revocation refresh visible tabs immediately and refresh hidden tabs when they become active.

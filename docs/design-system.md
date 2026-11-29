@@ -6,7 +6,7 @@ product-level design language that should remain consistent across the public
 site, authentication flows, and signed-in application.
 
 **Status:** Active  
-**Last edited:** 2026-11-28T23:22:41Z
+**Last edited:** 2026-11-28T23:50:24Z
 **Implementation contract:** [`packages/design/design.md`](../packages/design/design.md)  
 **Token source:** [`web/theme.config.ts`](../web/theme.config.ts)  
 **Shared styling source:** [`web/app/globals.css`](../web/app/globals.css)
@@ -441,11 +441,16 @@ responsive, and free of clipping; identity labels truncate before fixed
 controls. The Auth shell uses `picture` in its top bar, while the Web app uses
 `button` in its drawer. The Auth switcher is right-aligned inside a 48px black
 top bar and remains a 48px circular control. The Auth shell's 64px black rail
-uses 8px internal padding and 48px icon cells with 32px icons, including the
-Friink brand mark;
+uses 8px internal padding and 48px icon cells with 24px navigation and logout
+glyphs; the Friink brand mark retains its own brand sizing;
 its brand mark aligns with the rail icon cells, has no hover background, and
 active rail links do not retain a permanent fill. Account Status is a Settings
 destination rather than a primary rail item.
+
+The current Auth account switcher renders safe initials in its circular avatar
+surfaces. Profile-photo data is supported elsewhere in the product but is not
+yet included in the Auth account-summary payload or rendered by this shared
+switcher; adding it requires an explicit Auth/API contract update.
 
 The account menu is positioned against the viewport rather than the drawer's
 scrolling box. It stays anchored to the trigger, remains within the viewport,

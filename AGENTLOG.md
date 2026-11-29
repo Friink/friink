@@ -17082,3 +17082,34 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   structure, expiry guidance, and accessible neutral language. Linked it from
   the Auth README and Account Access unit. Documentation-only change.
 
+# 2026-11-28T23:50:24Z
+
+- Reconciled the Auth/account-switcher and design documentation with the
+  current implementation. Documented that account-switcher avatars currently
+  render initials, corrected the Auth shell glyph contract to `24px`, and
+  recorded the unresolved signup email-count verification because both manual
+  OTP and Better Auth verification paths are present.
+- Updated `docs/rules.md`, `docs/units/account-access.md`,
+  `docs/design-system.md`, `packages/design/design.md`, `auth/README.md`, and
+  `auth/packages/account-switcher/README.md`.
+- `git diff --check` remains the applicable verification for this
+  documentation-only change.
+
+# 2026-11-29T00:06:55Z
+
+- Fixed the profile-unavailable defect caused by the Web client calling the
+  retired `/auth/users/{username}` route. Added active public profile identity,
+  posts, and replies routes under `/profiles/{username}` with optional Better
+  Auth viewer context. Unknown, inactive, or mutually blocked profiles return
+  a neutral unavailable response; private content and stats remain hidden from
+  unapproved viewers; profile mutations remain authenticated.
+- Updated the Web profile client and shared profile screen to support public
+  rendering without the authenticated AppShell, while retaining Better Auth
+  session restoration when available.
+- Added `api/tests/test_public_profiles.py` and updated `docs/rules.md`,
+  `docs/units/profiles.md`, `docs/bugs.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Web TypeScript, Python compilation, and `git diff --check` pass. The focused
+  API test assertions pass, but pytest exits during Windows temporary SQLite
+  cleanup because the database file remains locked; deployed browser
+  acceptance is still pending.
+

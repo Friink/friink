@@ -7,7 +7,7 @@ ownership, shared layout contracts, component contracts, and known
 implementation constraints.
 
 **Status:** Active
-**Last edited:** 2026-11-28T23:22:41Z
+**Last edited:** 2026-11-28T23:50:24Z
 **Product design authority:** [`docs/design-system.md`](../../docs/design-system.md)
 **Token authority:** [`web/theme.config.ts`](../../web/theme.config.ts)
 **Shared styling authority:** [`web/app/globals.css`](../../web/app/globals.css)
@@ -481,8 +481,8 @@ The composer attachment menu uses `Add media` (`fa-image`) and `Add link` (`fa-l
   technology; keyboard focus remains visible in every variant.
 - **Auth shell placement**: Auth uses the `picture` variant right-aligned inside
   a 64px black top bar. The matching 64px black rail and top bar each use 8px
-  internal padding, with 48px icon cells and 32px icons, including the Friink
-  brand mark. The picture switcher remains a 48px circular control. Its
+  internal padding, with 48px icon cells and 24px navigation and logout
+  glyphs; the Friink brand mark retains its own brand sizing. The picture switcher remains a 48px circular control. Its
   dropdown is right-anchored and constrained to the viewport. The brand mark
   aligns with the rail icon cells, has no
   hover surface, and active rail links use transient hover/focus feedback
@@ -718,11 +718,13 @@ must remain skippable and preserve the existing saved-progress behavior.
 ### Account switcher slice
 
 The authenticated drawer may show `Add account` and, once two safe
-server-provided account summaries exist, `Change account` entries. Each
-remembered-account entry uses the account's server-provided profile picture as
-its leading circular avatar, falling back to the shared default profile image;
-the active entry retains a trailing checkmark. Entries continue to show
-username only as their text identity. The existing
+server-provided account summaries exist, `Change account` entries. The current
+Auth implementation renders safe initials in the leading circular avatar for
+each remembered-account entry; it does not yet consume profile-picture data
+from the account-summary payload. A future photo-backed variant must preserve
+the same circular geometry and fallback behavior after its Auth/API contract
+is defined. The active entry retains a trailing checkmark. Entries continue to
+show username only as their text identity. The existing
 Add-account modal is implemented for the web slice; mobile remains a platform
 contract.
 

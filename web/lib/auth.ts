@@ -18,6 +18,7 @@ export type AuthUser = {
   profilePictureUpdatedAt: string | null;
   isPrivate: boolean;
   likesVisible: boolean;
+  canViewContent?: boolean;
   isStaff: boolean;
   setupStep: 1 | 2 | 3;
   setupCompleted: boolean;
@@ -120,6 +121,7 @@ type ApiPublicUser = {
   is_private: boolean;
   likes_visible: boolean;
   show_professional_badge: boolean;
+  can_view_content?: boolean;
 };
 
 export async function requestPasswordReset(email: string): Promise<void> {
@@ -1650,8 +1652,8 @@ export async function updateProfileSetup(accessToken: string, input: { step: 1 |
   return mapApiUser(response);
 }
 
-export async function getPublicUser(username: string, accessToken?: string): Promise<Pick<AuthUser, 'id' | 'name' | 'username' | 'about' | 'isPrivate' | 'likesVisible' | 'showProfessionalBadge' | 'profilePictureUrl' | 'profilePictureUpdatedAt'>> {
-  const response = await requestApi<ApiPublicUser>(`/auth/users/${encodeURIComponent(username)}`, {
+export async function getPublicUser(username: string, accessToken?: string): Promise<Pick<AuthUser, 'id' | 'name' | 'username' | 'about' | 'isPrivate' | 'likesVisible' | 'showProfessionalBadge' | 'profilePictureUrl' | 'profilePictureUpdatedAt' | 'canViewContent'>> {
+  const response = await requestApi<ApiPublicUser>(`/profiles/${encodeURIComponent(username)}`, {
     method: 'GET',
     ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` }, authContext: 'authenticated_request' as const } : {}),
   });
@@ -1663,6 +1665,7 @@ export async function getPublicUser(username: string, accessToken?: string): Pro
     about: response.about ?? '',
     isPrivate: response.is_private,
     likesVisible: response.likes_visible,
+    canViewContent: response.can_view_content ?? true,
     showProfessionalBadge: response.show_professional_badge ?? false,
     profilePictureUrl: response.profile_picture_url,
     profilePictureUpdatedAt: response.profile_picture_updated_at,
@@ -1906,10 +1909,22 @@ export async function listUserPosts(accessToken: string, username: string, curso
   return authenticatedRequest<ApiFeedPage>(accessToken, `/users/${encodeURIComponent(username)}/posts?${params.toString()}`);
 }
 
+export async function listPublicUserPosts(username: string, cursor?: string | null): Promise<ApiFeedPage> {
+  const params = new URLSearchParams({ limit: '100' });
+  if (cursor) params.set('cursor', cursor);
+  return requestApi<ApiFeedPage>(`/profiles/${encodeURIComponent(username)}/posts?${params.toString()}`, { method: 'GET' });
+}
+
 export async function listUserReplies(accessToken: string, username: string, cursor?: string | null): Promise<ApiFeedPage> {
   const params = new URLSearchParams({ limit: '100' });
   if (cursor) params.set('cursor', cursor);
   return authenticatedRequest<ApiFeedPage>(accessToken, `/users/${encodeURIComponent(username)}/replies?${params.toString()}`);
+}
+
+export async function listPublicUserReplies(username: string, cursor?: string | null): Promise<ApiFeedPage> {
+  const params = new URLSearchParams({ limit: '100' });
+  if (cursor) params.set('cursor', cursor);
+  return requestApi<ApiFeedPage>(`/profiles/${encodeURIComponent(username)}/replies?${params.toString()}`, { method: 'GET' });
 }
 
 export async function listSavedPosts(accessToken: string, cursor?: string | null): Promise<ApiFeedPage> {

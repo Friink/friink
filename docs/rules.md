@@ -11,7 +11,7 @@ dates, platform scope, exact implementation files, related units, and source
 links. Detailed UX, technical contracts, and verification remain in the unit
 documents.
 
-**Last edited:** 2026-11-28T22:04:12Z
+**Last edited:** 2026-11-29T00:06:55Z
 **Rule policy:** Active rules describe behavior currently enforced by the product or an explicitly active implementation contract. Deferred, superseded, or retired decisions belong in [Rule history](#rule-history).
 
 ## How to read this file
@@ -182,7 +182,7 @@ Settings callers are migrated from the unmounted FastAPI auth routes.
 - **File(s):** `web/components/profile-screen.tsx`, `web/components/app-shell.tsx`, `web/app/[username]/profile-client.tsx`, `web/app/globals.css`, `packages/design/design.md`
 
 - **What:** Web profile pages render profile identity, about text, follower/following stats, and edit/message/follow actions through the shared `ProfileScreen` inside `ContentBox`. These elements are grouped in the component-level profile summary section, not patched with route-specific spacing.
-- **Edge cases:** Profile posts are loaded from the viewed user's author-scoped post feed rather than from the global Explore page, and remain subject to the same visibility rules. Profile stats are API-backed, remain inline and left-aligned, and each complete number-and-label statistic is an ununderlined link. Self-profile links use `/connections?tab=...`; another profile uses `/{username}/connections?tab=...`. Edit/message/follow actions move to a dedicated left-aligned row below them on all viewports. The dynamic `/{username}` route must continue delegating to shared `AppShell` and `ProfileScreen`.
+- **Edge cases:** Profile posts are loaded from the viewed user's author-scoped post feed rather than from the global Explore page, and remain subject to the same visibility rules. Profile stats are API-backed, remain inline and left-aligned, and each complete number-and-label statistic is an ununderlined link. Self-profile links use `/connections?tab=...`; another profile uses `/{username}/connections?tab=...`. Edit/message/follow actions move to a dedicated left-aligned row below them on all viewports. Authenticated profile visits use shared `AppShell` and `ProfileScreen`; anonymous public visits use `ProfileScreen` without the authenticated shell.
 
 ### WEB-R-010 — Unknown Profile Routes Show Unavailable State
 
@@ -546,7 +546,7 @@ site. See [BUG-AUTH-013](bugs.md#bug-auth-013--slotless-bootstrap-refresh-is-mis
 - **What:** Friink products consume the framework-neutral `@friink/account-switcher` custom element for account discovery, activation, add-account navigation, and account logout. Its presentation is selected independently from its session behavior through the `variant` attribute: `button` renders only a bare dropdown trigger with no border, padding, background, radius, or shadow, `picture` renders the avatar with a dropdown arrow, `compact` renders the avatar and `@username`, and `full` renders the display name, email, username, and dropdown arrow. The default variant is `full`. The Auth account shell uses `picture` in its top bar; the Web app uses `button` in its drawer.
 - **Security and accessibility:** The component remains a presentation and browser-integration layer over Auth-owned APIs. It never stores credentials or authorizes an account from client-supplied identity fields. Every trigger has an accessible name and visible expanded state; decorative icons and arrows are hidden from assistive technology; labels truncate before fixed controls rather than clipping or causing horizontal overflow.
 - **Edge cases:** Variant changes must not change account limits, session ownership, switching validation, logout semantics, or lifecycle enforcement. Hosts control placement and available width; the shared component must not require a fixed host width or height. Menu, loading, error, and account-change feedback remain available in every variant.
-- **Shell presentation:** The Auth shell uses a 64px top bar and 64px navigation rail. Both chrome regions use 8px internal padding. Rail and top-bar icon cells are 48px with 32px icons, including the Friink brand mark. The brand mark is aligned to the rail icon cells and has no hover surface. Active rail links do not retain a permanent background; hover and keyboard focus may provide transient feedback. The picture switcher is right-aligned inside the top bar and remains a 48px circular control. Its dropdown is anchored to the switcher’s right edge and constrained to the viewport width.
+- **Shell presentation:** The Auth shell uses a 64px top bar and 64px navigation rail. Both chrome regions use 8px internal padding. Rail and top-bar icon cells are 48px with 24px navigation and logout glyphs; the Friink brand mark retains its own brand sizing. The brand mark is aligned to the rail icon cells and has no hover surface. Active rail links do not retain a permanent background; hover and keyboard focus may provide transient feedback. The picture switcher is right-aligned inside the top bar and remains a 48px circular control. Its dropdown is anchored to the switcher’s right edge and constrained to the viewport width.
 - **Navigation placement:** Account Status is not a primary rail destination. Settings links to `/account-status`; the route remains available for lifecycle and recovery redirects.
 
 ### AUTH-R-045 — Auth Domain Entry Uses the Account Shell
@@ -1159,13 +1159,25 @@ site. See [BUG-AUTH-013](bugs.md#bug-auth-013--slotless-bootstrap-refresh-is-mis
 - **Edge cases:** Unauthorized or unauthenticated post detail and reply-list access resolves as `404`-equivalent `Post not found.` for protected posts.
 - **Related rules:** Reply Creation Rechecks Parent Visibility; Quote Cards Hide Protected Content
 
+### PROFILE-R-016 — Public Profile Reads Use An Active Optional-Auth Boundary
+
+- **Status:** Active
+- **Effective:** 2026-11-29T00:06:55Z
+- **Related units:** [profiles](units/profiles.md), [account-access](units/account-access.md)
+- **Source:** Current implementation
+- **Platform:** Web/API
+- **File(s):** `api/app/routers/profiles.py`, `api/app/dependencies/current_user.py`, `api/app/services/posts.py`, `web/app/[username]/profile-client.tsx`, `web/lib/auth.ts`
+
+- **What:** Public profile identity, posts, and replies use `/profiles/{username}` and its author-scoped subroutes. These reads do not require a session. A Better Auth session is optional viewer context for blocked-profile handling and private-content visibility; profile mutations remain authenticated.
+- **Edge cases:** Unknown, inactive, or mutually blocked profiles return the same neutral `Profile unavailable.` response. Private profiles return limited identity to unapproved viewers and suppress protected content and statistics. The current profile route can render the public profile without the authenticated AppShell.
+
 ### PROFILE-R-008 — Profile Content Requests Preserve Pagination Semantics
 
 - **Status:** Active
 - **Effective:** 2026-09-16T01:32:00Z
 - **Related units:** [profiles](units/profiles.md), [feed](units/feed.md)
 - **Platform:** Web/API
-- **File(s):** `api/app/routers/users.py`, `api/app/services/posts.py`, `web/app/[username]/profile-client.tsx`, `web/lib/auth.ts`
+- **File(s):** `api/app/routers/users.py`, `api/app/routers/profiles.py`, `api/app/services/posts.py`, `web/app/[username]/profile-client.tsx`, `web/lib/auth.ts`
 
 - **What:** Profile posts and replies pass `limit` and `cursor` to the
   author-scoped API using their named meanings. A profile route must not show a

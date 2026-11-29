@@ -19,7 +19,9 @@ shows the name, email, username, and arrow. The default is `full`.
 
 All avatar variants use a square flex basis, a `1:1` aspect ratio, and circular
 clipping. The `picture` and `icon` variants use a `2.5rem` avatar; account rows
-use a `2rem` avatar.
+use a `2rem` avatar. The current account summaries render safe initials in
+these circles; profile-picture fields are not currently part of the Auth
+summary contract and are therefore not rendered by this package.
 
 The `auth-url` attribute is the configured Auth origin. `api-base` selects the
 same-origin API prefix used by the host application; consuming applications

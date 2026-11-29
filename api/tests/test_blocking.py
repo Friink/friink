@@ -38,7 +38,7 @@ def test_block_removes_relationship_hides_profile_and_unblock_does_not_restore()
         assert followed.status_code == 201
         blocked = client.post(f"/users/{second_username}/block", headers=first_headers)
         assert blocked.status_code == 200
-        assert client.get(f"/auth/users/{second_username}", headers=first_headers).status_code == 404
+        assert client.get(f"/profiles/{second_username}", headers=first_headers).status_code == 404
         assert client.get(f"/connections/status/{second_username}", headers=first_headers).json()["state"] == "none"
         listed = client.get("/users/blocked?query=block_", headers=first_headers)
         assert listed.status_code == 200

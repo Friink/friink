@@ -33,6 +33,7 @@ type ProfileScreenProps = {
   onUnfollow?: () => void;
   initialTab?: ProfileTab;
   onTabChange?: (tab: ProfileTab) => void;
+  showActions?: boolean;
 };
 
 export type ProfileTab = 'posts' | 'replies' | 'likes';
@@ -81,6 +82,7 @@ export function ProfileScreen({
   onUnfollow,
   initialTab = 'posts',
   onTabChange,
+  showActions = true,
 }: ProfileScreenProps) {
   const connectionsBasePath = profileConnectionsBasePath ?? `/${encodeURIComponent(user.username)}/connections`;
   const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
@@ -92,7 +94,7 @@ export function ProfileScreen({
     observer.observe(likesLoadMoreRef.current);
     return () => observer.disconnect();
   }, [activeTab, likedPostsHasMore, likedPostsLoading, onLoadMoreLikedPosts]);
-  const showLikesTab = isOwnProfile || user.likesVisible;
+  const showLikesTab = isOwnProfile || (user.likesVisible && user.canViewContent !== false);
   const visibleProfileTabs = showLikesTab ? profileTabs : profileTabs.filter((tab) => tab.id !== 'likes');
   const aboutText = user.about?.trim();
   const action = getConnectionAction(connectionState, { onFollow, onCancelRequest, onUnfollow });
@@ -125,7 +127,7 @@ export function ProfileScreen({
             </a>
           </div>
 
-          <div className="profile-actions">
+          {showActions && <div className="profile-actions">
             {isOwnProfile ? (
               <button className="button-primary profile-action-edit" type="button" aria-label="Edit profile" onClick={onEditProfile}>
                 <i className="fa-regular fa-pen-to-square" aria-hidden="true" />
@@ -150,11 +152,16 @@ export function ProfileScreen({
                 </button>
               </>
             )}
-          </div>
+          </div>}
         </div>
       </section>
 
-      <Tabs
+      {user.canViewContent === false ? (
+        <div className="profile-empty">
+          <i className="fa-solid fa-lock" aria-hidden="true" />
+          <p>This profile is private.</p>
+        </div>
+      ) : <Tabs
         tabs={visibleProfileTabs}
         activeId={activeTab}
         onChange={(id) => {
@@ -164,9 +171,9 @@ export function ProfileScreen({
         }}
         ariaLabel="Profile tabs"
         className="section-tabs"
-      />
+      />}
 
-      <div className="profile-feed">
+      {user.canViewContent !== false && <div className="profile-feed">
         {activeTab === 'posts' && posts.length > 0 ? (
           posts.map((post) => <FeedPost key={post.id} post={post} onReply={onReply} onQuote={onQuote} onPostUpdated={onPostUpdated} onPostDeleted={onPostDeleted} onReactionError={onReactionError} />)
         ) : activeTab === 'replies' && replies.length > 0 ? (
@@ -185,7 +192,7 @@ export function ProfileScreen({
           </div>
         )}
         {activeTab === 'likes' && showLikesTab && likedPostsHasMore && <div ref={likesLoadMoreRef} className="profile-likes-load-more" aria-live="polite">{likedPostsLoading ? 'Loading more likes…' : null}</div>}
-      </div>
+      </div>}
     </PageSurface>
   );
 }

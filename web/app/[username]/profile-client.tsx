@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/app-shell';
-import { SessionRecoveryScreen } from '@/components/session-recovery-screen';
+import { ProfileScreen } from '@/components/profile-screen';
 import { useAppAccountLogout } from '@/components/use-app-account-logout';
-import { clearAuthSession, getPublicUser, getRememberedAccountSummaries, isTerminalRefreshFailure, listFollowers, listFollowing, listLikedPosts, listUserPosts, listUserReplies, loadAuthSession, loadCachedAuthUser, restoreAccountSession, restoreAuthSessionForEntry, saveAuthSession, type AccountSummary, type ApiPost, type AuthUser } from '@/lib/auth';
+import { getPublicUser, isTerminalRefreshFailure, listFollowers, listFollowing, listLikedPosts, listPublicUserPosts, listPublicUserReplies, loadAuthSession, loadCachedAuthUser, restoreAuthSessionForEntry, saveAuthSession, type ApiPost, type AuthUser } from '@/lib/auth';
 import { isNetworkRestoreFailure, restoreWithSessionRetries } from '@/lib/session-recovery';
 import type { Post } from '@/lib/data';
 
@@ -59,10 +59,6 @@ export function ProfileClient({ username, initialTab = 'posts' }: ProfileClientP
   const [sessionReady, setSessionReady] = useState(() => Boolean(loadAuthSession()));
   const [sessionError, setSessionError] = useState<'offline' | 'expired' | 'security' | 'network' | null>(null);
   const [entryRetrying, setEntryRetrying] = useState(false);
-  const [recoveryAccounts, setRecoveryAccounts] = useState<AccountSummary[]>([]);
-  const [recoveryUsername, setRecoveryUsername] = useState<string | null>(null);
-  const [restoringAccountSlot, setRestoringAccountSlot] = useState<string | null>(null);
-  const [accountRecoveryError, setAccountRecoveryError] = useState<string | null>(null);
 
   useEffect(() => {
     const session = loadAuthSession();
@@ -93,20 +89,12 @@ export function ProfileClient({ username, initialTab = 'posts' }: ProfileClientP
         if (isTerminalRefreshFailure(error)) {
           setUser(null);
           setSessionReady(false);
-          router.replace('/home');
         } else if (isNetworkRestoreFailure(error)) {
           if (cachedUser) {
             setSessionError('network');
-            setRecoveryUsername(cachedUser.username);
-            setRecoveryAccounts(getRememberedAccountSummaries());
-          } else {
-            router.replace('/home?session_recovery=network');
           }
         } else {
           setSessionError('offline');
-          const cachedUser = loadCachedAuthUser();
-          setRecoveryUsername(cachedUser?.username ?? null);
-          setRecoveryAccounts(getRememberedAccountSummaries());
         }
       });
 
@@ -117,13 +105,10 @@ export function ProfileClient({ username, initialTab = 'posts' }: ProfileClientP
   }, [router]);
 
   useEffect(() => {
-    if (!user) return;
-    const session = loadAuthSession();
-    if (!session) return;
-
     let active = true;
-    const profileHandle = username || user.username;
-    const isOwnProfile = profileHandle.toLowerCase() === user.username.toLowerCase();
+    const profileHandle = username;
+    const session = loadAuthSession();
+    const isOwnProfile = Boolean(user && profileHandle.toLowerCase() === user.username.toLowerCase());
 
     if (isOwnProfile) {
       if (active) {
@@ -134,11 +119,32 @@ export function ProfileClient({ username, initialTab = 'posts' }: ProfileClientP
     }
 
     setProfileStatus('loading');
-    getPublicUser(profileHandle, session.accessToken)
+    getPublicUser(profileHandle, session?.accessToken)
       .then((publicUser) => {
         if (!active) return;
         setProfileUser({
-          ...user,
+          ...(user ?? {
+            id: publicUser.id,
+            name: publicUser.name,
+            email: '',
+            username: publicUser.username,
+            about: publicUser.about,
+            dateOfBirth: '',
+            createdAt: '',
+            accountRegion: null,
+            location: null,
+            useIntent: null,
+            showProfessionalBadge: false,
+            profilePictureUrl: null,
+            profilePictureUpdatedAt: null,
+            isPrivate: publicUser.isPrivate,
+            likesVisible: publicUser.likesVisible,
+            isStaff: false,
+            setupStep: 1,
+            setupCompleted: true,
+            status: 'active',
+            emailVerifiedAt: null,
+          }),
           id: publicUser.id,
           name: publicUser.name,
           username: publicUser.username,
@@ -148,7 +154,8 @@ export function ProfileClient({ username, initialTab = 'posts' }: ProfileClientP
           showProfessionalBadge: publicUser.showProfessionalBadge,
           profilePictureUrl: publicUser.profilePictureUrl,
           profilePictureUpdatedAt: publicUser.profilePictureUpdatedAt,
-          email: `${publicUser.username}@friink.local`,
+          email: user?.email ?? `${publicUser.username}@friink.local`,
+          canViewContent: publicUser.canViewContent,
         });
         setProfileStatus('ready');
       })
@@ -164,26 +171,21 @@ export function ProfileClient({ username, initialTab = 'posts' }: ProfileClientP
   }, [user, username]);
 
   useEffect(() => {
-    if (!user || initialTab !== 'replies') return;
-    const session = loadAuthSession();
-    if (!session) return;
+    if (initialTab !== 'replies') return;
     let active = true;
-    const profileHandle = username || user.username;
+    const profileHandle = username;
     setProfileReplies([]);
-    listUserReplies(session.accessToken, profileHandle)
+    listPublicUserReplies(profileHandle)
       .then((page) => { if (active) setProfileReplies(page.items.map(mapApiPost)); })
       .catch(() => { if (active) setProfileReplies([]); });
     return () => { active = false; };
   }, [user, username, initialTab]);
 
   useEffect(() => {
-    if (!user) return;
-    const session = loadAuthSession();
-    if (!session) return;
     let active = true;
-    const profileHandle = username || user.username;
+    const profileHandle = username;
     setProfilePosts([]);
-    listUserPosts(session.accessToken, profileHandle)
+    listPublicUserPosts(profileHandle)
       .then((page) => {
         if (active) setProfilePosts(page.items.map(mapApiPost));
       })
@@ -226,15 +228,12 @@ export function ProfileClient({ username, initialTab = 'posts' }: ProfileClientP
   }, [user, username, initialTab]);
 
   useEffect(() => {
-    if (!user) return;
-
     let active = true;
-    const session = loadAuthSession();
-    if (!session) return;
-    const profileHandle = username || user.username;
+    const profileHandle = username;
     setProfileStats(null);
+    if (profileUser?.canViewContent === false) return;
 
-    Promise.all([listFollowers(profileHandle, session.accessToken), listFollowing(profileHandle, session.accessToken)])
+    Promise.all([listFollowers(profileHandle), listFollowing(profileHandle)])
       .then(([followers, following]) => {
         if (!active) return;
         setProfileStats({ followers: followers.count, following: following.count });
@@ -246,21 +245,7 @@ export function ProfileClient({ username, initialTab = 'posts' }: ProfileClientP
     return () => {
       active = false;
     };
-  }, [user, username]);
-
-  async function handleRestoreRememberedAccount(account: AccountSummary) {
-    setRestoringAccountSlot(account.accountSlot);
-    setAccountRecoveryError(null);
-    try {
-      const restored = await restoreAccountSession(account.accountSlot);
-      saveAuthSession(restored);
-      router.replace('/home');
-    } catch {
-      setAccountRecoveryError(`Could not restore @${account.username}. Choose another account or sign in.`);
-    } finally {
-      setRestoringAccountSlot(null);
-    }
-  }
+  }, [profileUser, user, username]);
 
   async function retryEntryRestore() {
     if (entryRetrying) return;
@@ -287,9 +272,25 @@ export function ProfileClient({ username, initialTab = 'posts' }: ProfileClientP
     return <AppShell user={user} onLogout={handleLogout} logoutError={logoutError} initialScreen="profile" entryPending entryMessage={sessionError ? 'We couldn’t confirm your session. Your private profile data is still hidden.' : null} entryRetrying={entryRetrying} onRetryEntry={() => void retryEntryRestore()} onTakeMeBackEntry={sessionError === 'offline' ? () => { setUser(null); setSessionReady(false); setAuthCheckComplete(true); } : undefined} />;
   }
 
+  if (!user && profileUser && profileStatus === 'ready') {
+    return (
+      <ProfileScreen
+        user={profileUser}
+        posts={profilePosts}
+        replies={profileReplies}
+        profileStats={profileStats}
+        profileConnectionsBasePath={`/${encodeURIComponent(username)}/connections`}
+        isOwnProfile={false}
+        showActions={false}
+        initialTab={initialTab}
+        onTabChange={(tab) => router.push(`/${encodeURIComponent(username)}/${tab}`)}
+      />
+    );
+  }
+
   if (!user) {
-    if (!authCheckComplete) return <SessionRecoveryScreen status="loading" />;
-    return <SessionRecoveryScreen status={sessionError ?? 'offline'} accounts={recoveryAccounts} currentUsername={recoveryUsername} restoringAccountSlot={restoringAccountSlot} accountError={accountRecoveryError} onTakeMeBack={() => { const candidates = recoveryAccounts.filter((account) => account.available && account.accountSlot && account.username.toLowerCase() !== recoveryUsername?.toLowerCase()); if (candidates.length > 0) return; router.replace('/login?session_recovery=1'); }} onChooseLogin={() => { clearAuthSession(); router.replace('/login?session_recovery=1'); }} onRestoreAccount={handleRestoreRememberedAccount} />;
+    if (!authCheckComplete && profileStatus === 'loading') return <section className="profile-unavailable" aria-live="polite"><p>Loading profile...</p></section>;
+    return <section className="profile-unavailable" aria-live="polite"><p>Profile unavailable.</p></section>;
   }
 
   const profileHandle = username || user.username;

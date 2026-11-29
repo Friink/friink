@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-29T00:06:55Z
+
+- [profiles] Fixed other-user profiles showing `Profile unavailable.` because
+  the Web client still called the retired FastAPI auth profile endpoint.
+  Added active public `/profiles/{username}` identity, posts, and replies
+  routes with optional Better Auth viewer context for blocking and privacy.
+  Anonymous profile rendering is supported; profile mutations remain
+  authenticated.
+- [verification] Added an anonymous public-profile API regression test and
+  completed Web TypeScript, Python compilation, and diff checks. Browser and
+  deployed Web/API acceptance remain pending.
+
+## 2026-11-28T23:50:24Z
+
+- [documentation] Reconciled Auth and design documentation with the current
+  implementation: account-switcher avatars currently use initials rather than
+  profile photos, Auth shell navigation/logout glyphs are `24px`, and signup's
+  provider-level email count remains pending real-flow verification because
+  both manual OTP and Better Auth verification paths are present.
+
 ## 2026-11-28T23:46:25Z
 
 - [auth rules] Added AUTH-R-051 requiring future transactional Auth emails to

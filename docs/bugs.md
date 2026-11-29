@@ -62,6 +62,7 @@ acceptance is separate from a local implementation or code review.
 | [BUG-NAV-002](#bug-nav-002--settings-navigation-shows-global-session-recovery-state) | Fixed locally; browser acceptance pending. Settings and Control Panel no longer force a separate current-user refresh through the shared recovery presentation. | Verify Settings and Control Panel navigation with a valid session, then test a cold entry and real session failure. | Normal navigation does not show the global session-check notice, while genuine session restoration failures retain the existing recovery behavior. |
 | [BUG-NAV-003](#bug-nav-003--sidebar-profile-handle-is-squeezed-by-the-account-switcher) | Fixed locally; browser acceptance pending. | Verify the expanded drawer at desktop/tablet widths with short and long usernames. | The profile row shows the handle, truncating only long values before the account switcher. |
 | [BUG-NAV-004](#bug-nav-004--mobile-account-switcher-menu-is-clipped-by-the-drawer) | Fixed locally; browser acceptance pending. | Verify the account menu on narrow mobile viewports while the drawer is open, including scroll and resize. | The complete account menu remains visible within the viewport and stays anchored to the trigger. |
+| [BUG-PROFILE-001](#bug-profile-001--other-user-profiles-show-profile-unavailable) | Fixed locally; browser acceptance pending. | Verify anonymous and authenticated profile reads, private-profile restrictions, and blocked-profile neutrality on the deployed build. | Real public profiles load; blocked, inactive, and unknown profiles use the same unavailable state; private content remains hidden from unapproved viewers. |
 | [BUG-CHAT-002](#bug-chat-002--new-chat-people-search-reports-unavailable-on-staging) | Stale report: screenshot confirms the error at report time, but current endpoint/build has not been rechecked. | Reproduce `/chats/new` on current staging and capture the people-search status/body and API runtime error for both a match and no-match query. | Search returns eligible matches, empty results, and retryable errors as specified without loosening privacy/eligibility. If no longer reproducible, close with build/query/result evidence. |
 
 ### Execution order
@@ -2088,3 +2089,55 @@ affected UI is owned by the Web app.
 - [`SettingsTabPage`](../web/app/settings/%5Btab%5D/page.tsx)
 - [`ControlPanelPage`](../web/app/cp/page.tsx)
 - [`AppShell`](../web/components/app-shell.tsx)
+
+## BUG-PROFILE-001 — Other-user profiles show Profile unavailable
+
+- **Status:** Fixed locally; browser acceptance pending
+- **Reported/updated:** 2026-11-29T00:06:55Z
+- **Affected area:** Web profile browsing and active API profile reads
+- **Environment:** Local implementation; deployed Web/API build not yet recorded
+- **Severity:** high
+
+### Reproduction
+
+1. Sign in to Friink.
+2. Open another user's profile from a profile card, search result, or direct
+   `/{username}` route.
+3. Observe `Profile unavailable.` even when the target profile exists.
+
+### Expected and actual behavior
+
+- **Expected:** A real public profile loads. A Better Auth session is used only
+  for optional viewer-specific blocking, privacy, and actions.
+- **Actual:** The Web client called the retired `/auth/users/{username}` route,
+  and any failed identity request was converted into the unavailable state.
+
+### Root cause and fix
+
+The legacy FastAPI auth router is no longer mounted, but the Web profile client
+still depended on its public-user endpoint. The active API now exposes
+`/profiles/{username}` plus public posts/replies subroutes. They use the
+Better Auth optional-session resolver, return a neutral 404 for unknown,
+inactive, or mutually blocked profiles, and suppress private content for
+anonymous or unapproved viewers. The Web profile client now uses these active
+routes and can render a public profile without the authenticated AppShell.
+
+### Non-goals
+
+This change does not make profile mutations public, expose private content,
+or make Likes anonymous. Follow, save, message, block, and other mutations
+remain authenticated.
+
+### Tests and verification
+
+- **Completed:** Anonymous public-profile API regression assertions pass;
+  Web TypeScript check passes; Python compilation and `git diff --check` pass.
+- **Pending:** Browser verification of anonymous access, authenticated access,
+  private profiles, both blocking directions, and deployed Web/API behavior.
+
+### Related documentation and implementation
+
+- [Profiles unit](units/profiles.md)
+- [Account Access unit](units/account-access.md)
+- [`api/app/routers/profiles.py`](../api/app/routers/profiles.py)
+- [`web/app/[username]/profile-client.tsx`](../web/app/[username]/profile-client.tsx)

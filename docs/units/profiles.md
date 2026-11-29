@@ -6,7 +6,7 @@ actions.
 
 **Status:** Active  
 **Tier:** Standard  
-**Last edited:** 2026-09-29T23:48:44Z
+**Last edited:** 2026-11-29T00:06:55Z
 **Platforms:** Web and API
 
 ## Canonical ownership
@@ -79,6 +79,14 @@ relationship, privacy, and blocking state.
 - **PROFILE-R-015:** Another user's profile action menu exposes Save profile
   with a star icon, then Remove from saved after saving; the signed-in user's
   own profile does not expose a save action.
+- **PROFILE-R-016:** Public profile identity and public posts/replies are
+  readable without a session through the active `/profiles/{username}` API
+  boundary. Better Auth is optional for viewer-specific blocking and private
+  content decisions; profile mutations remain authenticated.
+- **PROFILE-R-017:** A profile blocked in either direction resolves to the same
+  neutral `Profile unavailable.` response as an unknown or inactive profile.
+  Private profiles expose limited identity only until the viewer is an
+  accepted follower; protected content and stats remain hidden.
 
 ## UX and flows
 
@@ -114,12 +122,16 @@ Web implementation is centered in `ProfileScreen`, `ProfileCard`, and dynamic
 `web/app/[username]` routes. Public-user resolution is API-backed. Profile
 picture upload uses the shared media contract.
 
-After authentication is available, profile identity, selected-tab content,
-and follower/following statistics load through independent requests; they do
-not have a guaranteed serial order. The API client only automatically retries
-once after an expired-token refresh, not general network or server failures.
-Initial profile-data failures currently resolve to unavailable or empty states
-without a general retry action. Multi-tab Home/profile failures are tracked in
+Profile identity and public posts/replies load through the active
+`/profiles/{username}` API boundary without requiring a session. When a Better
+Auth session is present, the API uses it only as optional viewer context for
+blocking, private-content visibility, and later authenticated actions. Profile
+identity, selected-tab content, and follower/following statistics load through
+independent requests; they do not have a guaranteed serial order. The API
+client only automatically retries once after an expired-token refresh, not
+general network or server failures. Initial profile-data failures currently
+resolve to unavailable or empty states without a general retry action.
+Multi-tab Home/profile failures are tracked in
 [BUG-LOAD-001](../bugs.md#bug-load-001--multiple-tabs-can-intermittently-fail-home-and-profile-loads).
 
 On hard reload, the app frame renders from a safe cached identity while
@@ -142,3 +154,5 @@ profile data is not shown during that interval. See [Account Access](./account-a
 ## Known limitations
 
 Native mobile profile behavior is deferred until a mobile client exists.
+Public profile Likes remain authenticated-only until a dedicated public likes
+visibility contract is implemented.

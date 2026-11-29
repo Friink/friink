@@ -284,6 +284,7 @@ class PublicUserResponse(BaseModel):
     is_private: bool
     likes_visible: bool
     show_professional_badge: bool
+    can_view_content: bool = True
 
     model_config = {"from_attributes": True}
 

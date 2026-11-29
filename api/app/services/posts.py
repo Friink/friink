@@ -235,7 +235,7 @@ async def get_posts_page(session: Session, limit: int = DEFAULT_FEED_LIMIT, curs
     )
 
 
-async def get_user_posts(session: Session, viewer: User, username: str, limit: int = DEFAULT_FEED_LIMIT, cursor: str | None = None) -> FeedPageResponse:
+async def get_user_posts(session: Session, username: str, limit: int = DEFAULT_FEED_LIMIT, cursor: str | None = None, viewer: User | None = None) -> FeedPageResponse:
     target = await get_user_by_username(session, username)
     if not target:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
@@ -261,7 +261,7 @@ async def get_user_posts(session: Session, viewer: User, username: str, limit: i
     )
 
 
-async def get_user_replies(session: Session, viewer: User, username: str, limit: int = DEFAULT_FEED_LIMIT, cursor: str | None = None) -> FeedPageResponse:
+async def get_user_replies(session: Session, username: str, limit: int = DEFAULT_FEED_LIMIT, cursor: str | None = None, viewer: User | None = None) -> FeedPageResponse:
     target = await get_user_by_username(session, username)
     if not target:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
