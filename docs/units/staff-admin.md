@@ -6,7 +6,7 @@ audit information.
 
 **Status:** Partial — staff discovery, roles, and user controls are implemented; the former FastAPI-only bootstrap is retired; the production `admin@friink.com` product row now has staff discovery enabled and the `superadmin` role assigned; several sections are placeholders
 **Tier:** Full  
-**Last edited:** 2026-11-29T01:40:00Z
+**Last edited:** 2026-11-29T02:40:00Z
 **Platforms:** Web and API
 
 The retired `api/scripts/bootstrap_admin.py` must not be used for deployed

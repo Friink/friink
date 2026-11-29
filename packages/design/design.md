@@ -7,7 +7,7 @@ ownership, shared layout contracts, component contracts, and known
 implementation constraints.
 
 **Status:** Active
-**Last edited:** 2026-11-29T01:12:00Z
+**Last edited:** 2026-11-29T02:40:00Z
 **Product design authority:** [`docs/design-system.md`](../../docs/design-system.md)
 **Token authority:** [`web/theme.config.ts`](../../web/theme.config.ts)
 **Shared styling authority:** [`web/app/globals.css`](../../web/app/globals.css)
@@ -519,7 +519,7 @@ The composer attachment menu uses `Add media` (`fa-image`) and `Add link` (`fa-l
   - With no saved drawer cookie, the desktop/tablet drawer's first render is collapsed. A saved expanded preference is applied after the cookie is read; mobile always starts collapsed.
   - The tablet/desktop drawer's native vertical scrolling remains available while its scrollbar indicator is hidden.
   - The Profile row and navigation/action rows have a 16px vertical rhythm; navigation and footer rows use 16px gaps. The footer stays at the bottom of the drawer. Collapsed nav/action cells align to the Profile avatar's horizontal axis.
-  3. Staff action, when `AuthUser.isStaff` is true: Control panel (`fa-shield-halved`) linking to `/cp`. This is a discoverability control only; server-side authorization remains authoritative. The protected panel uses the shared app-shell theme and exposes Overview, Staff, Users, Security & Sessions, Audit Log, and Public site sections. Only Users is functional in the current rollout; the remaining sections are explicit placeholders until their requirements are refined. It shows a calm step-up state when privileged access is absent, retains the ordinary session during verification expiry, and shows only permission-authorized areas and actions.
+  3. Staff action, when `AuthUser.isStaff` is true: Control panel (`fa-shield-halved`) linking to `/cp`. This is a discoverability control only; direct `/cp` entry must withhold the Control Panel shell and redirect a known non-staff identity to Home before protected tabs or staff verification render. Server-side authorization remains authoritative. The protected panel uses the shared app-shell theme and exposes Overview, Staff, Users, Security & Sessions, Audit Log, and Public site sections. Only Users is functional in the current rollout; the remaining sections are explicit placeholders until their requirements are refined. It shows a calm step-up state when privileged access is absent, retains the ordinary session during verification expiry, and shows only permission-authorized areas and actions.
   4. Footer actions (`.sidebar-footer`): Settings (`fa-gear`) and Log out (`fa-right-from-bracket`). Account switching and Add account live in the profile-card account menu. The switcher remains a device-session convenience, not an account-linking surface.
 - **Responsive Behavior**:
   - Desktop: Persistent, collapsible between `256px` and `77px`.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-29T02:40:00Z
+
+- [documentation] Reconciled the active rules, design contracts, and Staff
+  Admin unit with the direct `/cp` route guard. The docs now distinguish the
+  drawer’s discovery role from the server-authoritative staff boundary and
+  document that known non-staff identities are redirected before the panel
+  shell renders.
+
 ## 2026-11-29T02:30:00Z
 
 - [staff access] Closed the direct `/cp` rendering gap for non-staff users.

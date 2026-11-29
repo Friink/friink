@@ -6,7 +6,7 @@ product-level design language that should remain consistent across the public
 site, authentication flows, and signed-in application.
 
 **Status:** Active  
-**Last edited:** 2026-11-29T01:12:00Z
+**Last edited:** 2026-11-29T02:40:00Z
 **Implementation contract:** [`packages/design/design.md`](../packages/design/design.md)  
 **Token source:** [`web/theme.config.ts`](../web/theme.config.ts)  
 **Shared styling source:** [`web/app/globals.css`](../web/app/globals.css)
@@ -332,6 +332,11 @@ contextual composer remains 1rem from the last message on every viewport.
   spacing, keeps its loading lines inside one neutral paper/line content box,
   uses a restrained accent cue, and keeps the cached shell inert until
   validation succeeds.
+- The Control Panel is protected at both discovery and direct-entry boundaries:
+  the drawer link is shown only for staff, and a known non-staff identity that
+  enters `/cp` directly is redirected to Home before the Control Panel shell,
+  tabs, or staff-verification surface renders. Server-side authorization remains
+  authoritative for all staff data and actions.
 
 ### Empty states
 

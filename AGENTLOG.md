@@ -1,5 +1,21 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T02:40:00Z — Reconcile Control Panel Route Documentation
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Update all relevant documentation after adding the direct
+  `/cp` guard for non-staff identities.
+- Changes Made: Updated the active staff rule, shared product design contract,
+  implementation design contract, and Staff Admin unit to state that direct
+  `/cp` entry withholds the Control Panel shell and redirects known non-staff
+  identities to Home before protected UI renders. Added the required changelog
+  entry.
+- Files: `docs/rules.md`, `docs/design-system.md`,
+  `packages/design/design.md`, `docs/units/staff-admin.md`, `CHANGELOG.md`,
+  and `AGENTLOG.md`.
+- Verification Status: `git diff --check` and targeted wording checks pending.
+
 # 2026-11-29T02:30:00Z — Guard Direct Control Panel Entry
 
 - Agent: Codex
