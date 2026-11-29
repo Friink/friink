@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-29T00:24:00Z
+
+- [chat] Fixed conversation polling stopping permanently after one failed
+  message-history request. Poll timers now reschedule through a `finally` path,
+  and initial/focus-triggered polls safely absorb transient failures so later
+  four-second attempts continue.
+
+## 2026-11-29T00:17:40Z
+
+- [legacy auth cleanup] Removed the unmounted FastAPI progressive-login,
+  diagnostics, operations, and refresh-diagnostics modules, their obsolete
+  model registrations, and the now-unused progressive-login and refresh-
+  diagnostics tests. Added an Alembic migration that drops the orphaned
+  `progressive_auth_flows` and `auth_refresh_attempts` tables. Active legacy
+  session, OTP, and lifecycle persistence remains because staff/lifecycle
+  endpoints still depend on it.
+
 ## 2026-11-29T00:06:55Z
 
 - [profiles] Fixed other-user profiles showing `Profile unavailable.` because

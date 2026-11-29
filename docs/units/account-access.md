@@ -1559,3 +1559,9 @@ project-wide history. This section records changes specific to this unit.
   terminal causes are explained, fallback waits for acknowledgment, one tab
   owns the notice, and another tab can take over if it closes. Browser and
   staging acceptance remain pending.
+- 2026-11-29T00:17:40Z — Removed the unmounted FastAPI progressive-login,
+  diagnostics, operations, and refresh-diagnostics surfaces plus the orphaned
+  `progressive_auth_flows` and `auth_refresh_attempts` tables. Better Auth
+  remains the active browser-session authority; legacy session, OTP, and
+  lifecycle tables remain until their active staff/lifecycle consumers are
+  migrated.

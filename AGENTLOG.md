@@ -1,5 +1,40 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T00:24:00Z — Keep Chat Polling Alive After Failures
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Fix chat messages not updating after a polling attempt fails
+  and document the change.
+- Changes Made: Updated `PollingChatTransport` so scheduled polling always
+  reschedules from a `finally` path. Initial and focus/visibility-triggered
+  polls now handle transient failures without unhandled promise rejection;
+  future four-second polls continue. Updated the Chat unit, active chat rule,
+  changelog, and agent log.
+- Files: `web/lib/chat-transport.ts`, `docs/units/chat.md`, `docs/rules.md`,
+  `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Targeted TypeScript and diff checks pending; full build
+  and test suite not run.
+
+# 2026-11-29T00:17:40Z — Remove Orphaned Legacy Auth State
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Delete unused FastAPI legacy auth code and stop creating
+  database state for it while preserving Better Auth and active API behavior.
+- Changes Made: Removed the unmounted progressive-login, diagnostics,
+  operations, and refresh-diagnostics modules and their obsolete tests/model
+  registrations. Removed their unused configuration fields. Added migration
+  `20261129_0063` to drop `progressive_auth_flows` and
+  `auth_refresh_attempts`. Kept legacy session, OTP, and lifecycle tables that
+  are still read by active staff/lifecycle endpoints.
+- Files: `api/alembic/env.py`, `api/alembic/versions/20261129_0063_remove_orphaned_legacy_auth_tables.py`,
+  `api/app/config.py`, `api/app/models/__init__.py`, deleted legacy modules and
+  tests, `docs/rules.md`, `docs/units/account-access.md`, `CHANGELOG.md`, and
+  `AGENTLOG.md`.
+- Verification Status: Targeted static reference checks and Python compilation
+  pending; full build/test suite not run.
+
 # 2026-10-18T11:53:25Z — Add Friink Auth Multi-Session Foundation
 
 - Agent: Codex

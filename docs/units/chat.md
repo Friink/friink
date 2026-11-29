@@ -35,7 +35,8 @@ owns follow relationships; [Blocking](./blocking.md) can restrict chat access.
 - **CHAT-R-004:** Read receipts are tracked per user with server-authoritative
   cursors. Delivered and read are distinct states.
 - **CHAT-R-005:** Visible-app polling is adaptive and pauses while hidden;
-  focus/visibility recovery refreshes state.
+  focus/visibility recovery refreshes state. A failed poll must not terminate
+  the polling loop; the next scheduled attempt remains available.
 - **CHAT-R-006:** Transport failure must remain distinct from policy-disabled
   composer state.
 - **CHAT-R-007:** Blocked or no-longer-mutual chats remain readable but read-only
@@ -162,6 +163,8 @@ archive. Read operations use per-user cursors and server checks.
 ## Known limitations
 
 Delivery is REST/polling-based; realtime push transport is not implemented.
+Conversation polling retries on the normal four-second cadence after a
+transient request failure instead of silently stopping.
 The current conversation-list rows still show the username as part of the
 full ProfileCard. A follow-up mobile-first refinement is proposed to omit the
 username from list rows, giving the latest message more room; usernames remain

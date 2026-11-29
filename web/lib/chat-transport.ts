@@ -54,12 +54,14 @@ export class PollingChatTransport implements ChatTransport {
     };
 
     const schedule = () => {
-      if (!stopped) timer = window.setTimeout(async () => { await poll(); schedule(); }, this.intervalMs);
+      if (!stopped) timer = window.setTimeout(() => {
+        void poll().catch(() => undefined).finally(schedule);
+      }, this.intervalMs);
     };
-    const resume = () => { void poll(); };
+    const resume = () => { void poll().catch(() => undefined); };
     document.addEventListener('visibilitychange', resume);
     window.addEventListener('focus', resume);
-    void poll();
+    void poll().catch(() => undefined);
     schedule();
     return () => {
       stopped = true;
