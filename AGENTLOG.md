@@ -1,5 +1,21 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T02:10:00Z — Remove Non-Actionable Session Loading Toast
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Remove the bottom-right `Checking your session.` notice
+  shown during normal page loading.
+- Changes Made: Kept the app shell's inert loading placeholder for pending
+  Better Auth validation but removed the non-actionable bottom-right message
+  from the normal pending branch. Error and recovery notices remain available
+  after the bounded restoration retry cycle fails. Updated the shared design
+  contract and Account Access unit documentation.
+- Files: `web/components/app-shell-route.tsx`, `docs/design-system.md`,
+  `docs/units/account-access.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Targeted source inspection completed; targeted lint or
+  build was not run.
+
 # 2026-11-29T02:00:00Z — Reconcile Session, Lifecycle, and Staff Documentation
 
 - Agent: Codex

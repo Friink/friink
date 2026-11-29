@@ -260,9 +260,11 @@ The exact widths, heights, breakpoints, and token names are defined in
   unchanged. A web-only failure marker prevents stale cookies from immediately
   starting the failed app entry again and remains until site data is cleared; an active local session still routes normally.
 - Network, server, and other ambiguous failures keep private content hidden and
-  retry at most eight times, ten seconds apart. Show the attempt count and a
-  **Return to Friink** action while checking. After exhaustion, offer **Try
-  again** and **Return to Friink**. Manual retries use the same bounded cycle.
+  retry at most eight times, ten seconds apart. During normal session
+  restoration, keep the cached shell inert and show only the quiet content-area
+  placeholder; do not add a bottom-right status toast without an available
+  action. After the bounded retry cycle fails, offer **Try again** and
+  **Return to Friink**. Manual retries use the same bounded cycle.
 - Lifecycle-specific recovery remains governed by the account lifecycle
   contract. Recovery controls stay disabled while an account restore is
   already running.

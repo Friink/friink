@@ -35,6 +35,11 @@ to be repaired or removed one feature at a time. Web session restoration now
 uses the API's `/auth/better-me` bridge endpoint, which validates the Better
 Auth cookie and returns the matching product profile.
 
+While that validation is pending, the cached app shell remains inert and uses
+its quiet content placeholder without a bottom-right session-status toast. A
+status message is reserved for an actionable recovery state after the bounded
+retry cycle reports an ambiguous failure.
+
 Direct entry to `auth.friink.com` now follows the active-session entry contract:
 the Auth app checks the Better Auth session and routes an authenticated,
 onboarded user to the current `/<username>` account shell. A user whose setup

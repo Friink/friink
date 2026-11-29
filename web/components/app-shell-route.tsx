@@ -416,7 +416,7 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, connectionsUs
 
   if (user && !sessionReady) {
     const entryMessage = sessionError === null
-      ? 'Checking your session.'
+      ? null
       : sessionError === 'network'
       ? 'We can’t confirm your session because Friink cannot connect.'
       : sessionError === 'offline'

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29T02:10:00Z
+
+- [session UX] Removed the non-actionable `Checking your session.` toast from
+  normal app-shell restoration. The cached shell now uses its quiet inert
+  placeholder while Better Auth validation is pending; actionable recovery
+  messages remain available after restoration failure.
+
 ## 2026-11-29T02:00:00Z
 
 - [documentation] Reconciled the active rules and unit documents with the
