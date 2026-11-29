@@ -39,7 +39,10 @@ export function ChatClient({ username, conversationId }: ChatClientProps) {
   const [context, setContext] = useState<ApiChatContext | null>(null);
   const [contextLoading, setContextLoading] = useState(true);
   const conversation = context?.conversation ?? null;
-  const [messages, setMessages] = useAppShellState<ApiMessage[]>(chatIdentity, `chatMessages:${chatKey}`, []);
+  // Message history is server-authoritative. Keep it local to this mounted
+  // conversation so session restoration cannot write the reload response under
+  // the temporary recovery identity used before Better Auth is restored.
+  const [messages, setMessages] = useState<ApiMessage[]>([]);
   const [draft, setDraft] = useAppShellState(chatIdentity, `chatDraft:${chatKey}`, '');
   const [busy, setBusy] = useAppShellState(chatIdentity, `chatBusy:${chatKey}`, false);
   const [error, setError] = useAppShellState<string | null>(chatIdentity, `chatError:${chatKey}`, null);

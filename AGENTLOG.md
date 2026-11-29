@@ -1,5 +1,22 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T02:20:00Z — Fix Chat History Lost After Reload
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Fix chat messages disappearing after opening or reloading a
+  conversation page.
+- Changes Made: Moved server-authoritative chat message history from the shared
+  shell-state provider to local component state. This prevents the initial
+  message response from being written under the temporary `chat-recovery`
+  identity before Better Auth session restoration completes. Draft, busy, error,
+  and retry-send state remain shared per account/conversation. Updated the Chat
+  unit contract and changelog.
+- Files: `web/app/[username]/chat/chat-client.tsx`, `docs/units/chat.md`,
+  `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Targeted source inspection and `git diff --check`
+  completed; full build/test suite not run.
+
 # 2026-11-29T02:10:00Z — Remove Non-Actionable Session Loading Toast
 
 - Agent: Codex

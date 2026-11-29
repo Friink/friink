@@ -80,10 +80,14 @@ owns follow relationships; [Blocking](./blocking.md) can restrict chat access.
 ## UX and flows
 
 During client-side route changes, each account/conversation retains its draft
-and pending-message UI state in the root shell-state provider. Sends carry a
-stable `client_message_id`; the API deduplicates retries for the same
-conversation and echoes that ID so the client can reconcile the result after
-remount. This in-memory continuity does not cover a full document reload.
+and pending-message UI state in the root shell-state provider. Server-backed
+message history is loaded into the mounted conversation component rather than
+being keyed by the temporary recovery identity used while Better Auth is
+restored; this prevents a full-reload session transition from dropping the
+loaded history. Sends carry a stable `client_message_id`; the API deduplicates
+retries for the same conversation and echoes that ID so the client can
+reconcile the result after remount. This in-memory continuity does not cover a
+full document reload.
 
 The chat list is at `/chats`; filters are All, Muted, Requests, and Archived.
 Conversation rows show the full participant ProfileCard once, including the

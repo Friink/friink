@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-29T02:20:00Z
+
+- [chat] Fixed conversation history disappearing after a full-page reload.
+  Server-authoritative messages now use component state instead of the shared
+  shell-state store, avoiding a stale temporary recovery-identity key during
+  Better Auth session restoration. Draft and pending-send continuity remains
+  in the shell-state provider.
+
 ## 2026-11-29T02:10:00Z
 
 - [session UX] Removed the non-actionable `Checking your session.` toast from
