@@ -7,7 +7,7 @@ ownership, shared layout contracts, component contracts, and known
 implementation constraints.
 
 **Status:** Active
-**Last edited:** 2026-11-28T23:50:24Z
+**Last edited:** 2026-11-29T01:12:00Z
 **Product design authority:** [`docs/design-system.md`](../../docs/design-system.md)
 **Token authority:** [`web/theme.config.ts`](../../web/theme.config.ts)
 **Shared styling authority:** [`web/app/globals.css`](../../web/app/globals.css)
@@ -579,6 +579,7 @@ The composer attachment menu uses `Add media` (`fa-image`) and `Add link` (`fa-l
 ### 10a. Login & Signup Screen (`web/components/login-screen.tsx`)
 - **Auth Service Ownership Rule:** The active login, signup, Add-account, forgot-password, reset-password, and verification entry screens are rendered by the Auth service. The Web app's legacy auth components remain outside this active visual contract.
 - **Shared Auth Composition Rule:** Auth entry screens use the shared `AuthScreen`, `AuthBrand`, `AuthField`, and `AuthInput` primitives in `auth/app/src/components/auth/auth-entry.tsx`. They share the centered form geometry, brand treatment, typography, field states, button hierarchy, feedback placement, and responsive behavior. Screen-specific copy and state do not justify duplicate visual primitives.
+- **Onboarding Visual Parity Rule:** The Auth-owned onboarding screen in `auth/packages/onboarding/src/onboarding.js` is a shadow-DOM implementation, so it mirrors the shared Auth contract locally: `31rem` maximum form width, `12px` panel radius, Nunito display heading, left-aligned visible labels, `3.1rem` inputs, `8px` control radius, full-width primary action, bordered inline error feedback, and the same light/dark semantic colors. Changes to the shared Auth visual contract must update this package in the same change.
 - **Auth Field Alignment Rule:** Auth field wrappers are left-aligned even when the overall entry form is centered. The shared visually-hidden label utility must remain defined in the Auth stylesheet so accessible labels do not affect layout. Password visibility controls are vertically centered against the input wrapper, use a consistent `2.25rem` hit area, and do not shift when helper or label content changes.
 - **Theme Preservation Rule:** Light and dark themes use the same Auth structure and semantic selectors. Theme media queries may change token values and surfaces, but must not create separate markup or interaction patterns.
 - **Responsive Width Rule**: The auth form fills the available viewport width, caps at `31rem` on larger screens, and must remain shrinkable on narrow devices without horizontal overflow.

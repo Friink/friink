@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-11-29T01:12:00Z
+
+- [auth onboarding] Aligned the standalone onboarding component with the
+  shared Auth visual contract in light and dark themes, including visible
+  left-aligned labels, bordered inputs, shared typography, button treatment,
+  and inline error feedback. Fixed onboarding error mapping so product
+  username conflicts return `409` instead of a misleading `502`, with failed
+  provisioning restoring the prior Auth state. Allowed only the controlled
+  `admin@friink.com` / `admin` pair through the internal profile bridge; staff
+  and role promotion remain separate API-database operations. Updated the
+  Account Access, design-system, and active-rules documentation.
+
+## 2026-11-29T00:32:00Z
+
+- [staff bootstrap] Retired the FastAPI-only `bootstrap_admin.py` path and its
+  tests. It could not create a matching Better Auth identity, so production
+  bootstrap is now blocked until the Auth-owned dual-database workflow is
+  implemented.
+
 ## 2026-11-29T00:24:00Z
 
 - [chat] Fixed conversation polling stopping permanently after one failed

@@ -4,10 +4,16 @@ Staff Admin is the privileged control-panel surface for staff discovery, roles,
 permissions, user management, security operations, privileged sessions, and
 audit information.
 
-**Status:** Partial — staff discovery, bootstrap, roles, and user controls are implemented; several sections are placeholders  
+**Status:** Partial — staff discovery, roles, and user controls are implemented; the former FastAPI-only bootstrap is retired pending a dual-database Better Auth bootstrap; several sections are placeholders
 **Tier:** Full  
 **Last edited:** 2026-09-16T23:44:00Z
 **Platforms:** Web and API
+
+The retired `api/scripts/bootstrap_admin.py` must not be used for deployed
+accounts. It could create only a FastAPI product row and could not establish the
+matching Better Auth identity. The replacement bootstrap must be Auth-owned,
+idempotent, explicitly target one environment, provision both databases, assign
+the product-side `superadmin` role, and deliver a one-time password setup flow.
 
 ## Canonical ownership
 

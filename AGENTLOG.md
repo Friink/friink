@@ -1,5 +1,42 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T01:12:00Z — Align Onboarding and Preserve Username Errors
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Fix the Auth onboarding visual mismatch and explain/fix the
+  `admin` username onboarding failure returning `Request failed (502)`.
+- Changes Made: Reworked the shadow-DOM onboarding package to mirror the
+  shared Auth typography, panel, label, input, button, error, responsive, and
+  light/dark theme contract. The Auth onboarding route now restores the prior
+  username/onboarding state when product provisioning fails and forwards
+  product `400`/`409` messages instead of masking them as `502`. The internal
+  Better Auth profile bridge permits only the exact `admin@friink.com` plus
+  `admin` pair through the reserved-username check; this does not assign staff
+  or roles. Updated active rules, account-access, and design documentation.
+- Files: `auth/packages/onboarding/src/onboarding.js`,
+  `auth/app/src/app/api/onboarding/complete/route.ts`,
+  `api/app/routers/better_auth_profile.py`, `docs/rules.md`,
+  `docs/units/account-access.md`, `docs/design-system.md`,
+  `packages/design/design.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Targeted type/compile and request-path checks pending.
+
+# 2026-11-29T00:32:00Z — Retire FastAPI-Only Admin Bootstrap
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Retire the existing admin bootstrap before creating a
+  production admin across Better Auth and the API database.
+- Changes Made: Deleted `api/scripts/bootstrap_admin.py` and its FastAPI-only
+  tests. Updated the staff-admin unit, active staff rule, changelog, and agent
+  log to record that the old path is retired because it cannot create a
+  matching Better Auth identity. No database was modified.
+- Files: `api/scripts/bootstrap_admin.py`, `api/tests/test_bootstrap_admin.py`,
+  `docs/units/staff-admin.md`, `docs/rules.md`, `CHANGELOG.md`, and
+  `AGENTLOG.md`.
+- Verification Status: Documentation and diff checks pending; the replacement
+  dual-database bootstrap is not yet implemented.
+
 # 2026-11-29T00:24:00Z — Keep Chat Polling Alive After Failures
 
 - Agent: Codex

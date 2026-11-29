@@ -9,7 +9,7 @@ from app.db import get_session
 from app.models.user import User
 from app.models.identity_history import UserUsernameHistory
 from app.schemas.better_auth import BetterAuthProfileProvisionRequest
-from app.services.auth import is_username_available
+from app.services.auth import RESERVED_SUPERADMIN_EMAIL, RESERVED_SUPERADMIN_USERNAME_KEY, get_user_by_username, is_username_available
 
 router = APIRouter(prefix="/auth", tags=["better-auth-bridge"])
 
@@ -32,7 +32,14 @@ async def provision_better_auth_profile(
         if existing.email.casefold() != str(payload.email).casefold():
             raise HTTPException(status_code=409, detail="Profile identity conflict")
         return {"id": str(existing.id), "username": existing.username}
-    if not await is_username_available(session, payload.username):
+    is_controlled_superadmin = (
+        str(payload.email).casefold() == RESERVED_SUPERADMIN_EMAIL
+        and payload.username.casefold() == RESERVED_SUPERADMIN_USERNAME_KEY
+    )
+    username_owner = await get_user_by_username(session, payload.username)
+    if username_owner is not None:
+        raise HTTPException(status_code=409, detail="Username is already taken")
+    if not is_controlled_superadmin and not await is_username_available(session, payload.username):
         raise HTTPException(status_code=409, detail="Username is already taken")
     user = User(
         id=user_id,

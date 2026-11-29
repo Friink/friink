@@ -31,6 +31,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ username, onboardingComplete: true });
   }
 
+  const previousUsername = current.username ?? null;
+  const previousOnboardingStatus = current.onboardingStatus ?? "pending";
+  const previousOnboardingCompletedAt = (current as typeof current & { onboardingCompletedAt?: Date | null }).onboardingCompletedAt ?? null;
+
   try {
     await auth.api.updateUser({
       headers: request.headers,
@@ -55,10 +59,18 @@ export async function POST(request: Request) {
   });
   if (!productResponse.ok) {
     await context.internalAdapter.updateUser(session.user.id, {
-      onboardingStatus: "pending",
-      onboardingCompletedAt: null,
+      username: previousUsername,
+      onboardingStatus: previousOnboardingStatus,
+      onboardingCompletedAt: previousOnboardingCompletedAt,
     });
-    return NextResponse.json({ error: "We could not finish your Friink profile. Please try again." }, { status: 502 });
+    const productError = (await productResponse.json().catch(() => null)) as { detail?: unknown; error?: unknown } | null;
+    const message = typeof productError?.detail === "string"
+      ? productError.detail
+      : typeof productError?.error === "string"
+        ? productError.error
+        : "We could not finish your Friink profile. Please try again.";
+    const clientStatus = productResponse.status === 400 || productResponse.status === 409 ? productResponse.status : 502;
+    return NextResponse.json({ error: message }, { status: clientStatus });
   }
 
   await sendTransactionalEmail({

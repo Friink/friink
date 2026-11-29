@@ -78,6 +78,22 @@ Settings callers are migrated from the unmounted FastAPI auth routes.
   without relying on color, and new email types must add a purpose-specific
   subject/body contract before implementation.
 
+### AUTH-R-052 — Onboarding Preserves Username Conflict Semantics
+
+- **Status:** Active
+- **Effective:** 2026-11-29T01:12:00Z
+- **Related units:** [account-access](units/account-access.md)
+- **Source:** Current implementation
+- **Platform:** Auth service and API
+- **File(s):** `auth/app/src/app/api/onboarding/complete/route.ts`, `api/app/routers/better_auth_profile.py`
+
+- **What:** Better Auth onboarding restores the previous Auth username and
+  onboarding state when product-profile provisioning fails. Product username
+  conflicts are returned to the browser as `409` with the product error,
+  while unexpected downstream failures remain `502`. The reserved
+  `admin@friink.com` / `admin` pair is permitted only through the internal
+  Better Auth profile bridge; it does not grant staff or role permissions.
+
 ### WEB-R-001 — Account Switcher Uses Device-Scoped Slots
 
 - **Status:** Deprecated
@@ -375,10 +391,10 @@ Settings callers are migrated from the unmounted FastAPI auth routes.
 - **Related units:** [staff-admin](units/staff-admin.md), [discovery](units/discovery.md)
 - **Source:** [archived RULES.md](archives/RULES.md)
 - **Platform:** Web/API
-- **File(s):** `api/app/models/user.py`, `api/app/routers/auth.py`, `web/lib/auth.ts`, `web/components/side-drawer.tsx`, `api/scripts/bootstrap_admin.py`
+- **File(s):** `api/app/models/user.py`, `api/app/routers/auth.py`, `web/lib/auth.ts`, `web/components/side-drawer.tsx`
 
 - **What:** `users.is_staff` defaults to false. Authenticated user responses may expose it so the web shell can show the Control panel entry only to staff users. It does not authorize sensitive control-panel actions.
-- **Edge cases:** Ordinary users have no staff access. The initial `admin@friink.com` / `@admin` account is created through controlled password-safe tooling, never a migration or committed secret.
+- **Edge cases:** Ordinary users have no staff access. The former FastAPI-only admin bootstrap is retired because it cannot create a matching Better Auth identity. A replacement dual-database bootstrap must create the Better Auth identity first, provision the matching product profile, assign `superadmin`, and deliver a one-time password setup flow. It must never be a migration or use a committed secret.
 
 ### AUTH-R-002 — Staff Access Uses Roles And Additive Direct Grants
 

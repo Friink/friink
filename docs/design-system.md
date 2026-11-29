@@ -6,7 +6,7 @@ product-level design language that should remain consistent across the public
 site, authentication flows, and signed-in application.
 
 **Status:** Active  
-**Last edited:** 2026-11-28T23:50:24Z
+**Last edited:** 2026-11-29T01:12:00Z
 **Implementation contract:** [`packages/design/design.md`](../packages/design/design.md)  
 **Token source:** [`web/theme.config.ts`](../web/theme.config.ts)  
 **Shared styling source:** [`web/app/globals.css`](../web/app/globals.css)
@@ -427,6 +427,13 @@ new markup or styling. Field labels are visually hidden only when the input has
 an equivalent accessible label; visible helper and error text remains left
 aligned. Password visibility controls are centered within the input's vertical
 box and use a consistent accessible hit area.
+
+The Auth-owned onboarding surface follows the same contract even though it is
+rendered by the standalone `@friink/onboarding` shadow-DOM package: full
+Friink lockup, Nunito display heading, left-aligned labels, bordered inputs,
+shared button hierarchy, consistent inline errors, and matching light/dark
+semantic colors. Shadow-DOM isolation requires the package to carry equivalent
+local selectors; it is not permission to create a separate visual language.
 
 ### Shared account switcher
 

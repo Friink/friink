@@ -7,7 +7,7 @@ independent accounts remembered on one web device.
 
 **Status:** Active  
 **Tier:** Full  
-**Last edited:** 2026-11-28T23:50:24Z
+**Last edited:** 2026-11-29T01:12:00Z
 **Platforms:** Web and API; mobile requirements are deferred  
 **Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/better_auth.py`, `api/app/services/better_auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`
 
@@ -41,6 +41,21 @@ onboarded user to the current `/<username>` account shell. A user whose setup
 is incomplete goes to `/onboarding`; a signed-out visitor remains in the Auth
 entry flow. Explicit `/login`, `/start`, signup, recovery, and Add-account
 flows remain available and are not permanently redirected to the shell.
+
+The active onboarding screen is an Auth-owned surface and follows the shared
+Auth visual contract: full Friink lockup, Nunito display heading, left-aligned
+field labels, standard bordered inputs, shared button hierarchy, consistent
+feedback treatment, and the same light/dark semantic structure as the other
+Auth screens. Onboarding is implemented as a standalone shadow-DOM package, so
+the package carries the contract locally rather than depending on the Auth
+app's document stylesheet.
+
+Onboarding profile provisioning reports product username conflicts as a `409`
+with the server message instead of masking them as a `502`. The controlled
+bootstrap identity `admin@friink.com` with username `admin` is the only
+exception to the product API's reserved-username registry during the internal
+Better Auth profile bridge. This permits normal Auth identity creation; staff
+and role promotion remain a separate API-database operation.
 
 Auth field labels remain accessible without changing the visual form geometry:
 the shared label utility visually hides labels that are represented by the
