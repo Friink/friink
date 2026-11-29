@@ -11,7 +11,7 @@ dates, platform scope, exact implementation files, related units, and source
 links. Detailed UX, technical contracts, and verification remain in the unit
 documents.
 
-**Last edited:** 2026-11-29T00:06:55Z
+**Last edited:** 2026-11-29T01:55:00Z
 **Rule policy:** Active rules describe behavior currently enforced by the product or an explicitly active implementation contract. Deferred, superseded, or retired decisions belong in [Rule history](#rule-history).
 
 ## How to read this file
@@ -39,7 +39,7 @@ missing evidence can be filled in.
 - **Platform:** Web/API
 - **File(s):** `auth/app/src/lib/auth.ts`, `auth/app/src/app/api/auth/[...all]/route.ts`, `auth/app/src/app/page.tsx`, `auth/app/src/app/start/page.tsx`, `auth/app/src/app/forgot-password/page.tsx`, `auth/app/src/app/reset-password/page.tsx`, `auth/app/src/components/auth/auth-entry.tsx`, `api/app/routers/better_auth.py`, `api/app/dependencies/current_user.py`, `web/app/login/login-client.tsx`, `web/app/start/start-client.tsx`, `web/app/api/auth/sign-out/route.ts`, `web/lib/auth.ts`
 
-- **What:** Better Auth owns the active Web credential and browser session. Both Web `/login` and `/start` hand off to the hosted Auth service. The API validates the Better Auth cookie through `/auth/better-session` and returns the matching Friink product profile through `/auth/better-me`. Product routers use the Better Auth-backed current-user dependency. Explicit logout, including the AppShell sidebar control, uses Better Auth's hosted `/api/auth/sign-out` endpoint, then clears local Web state and returns to the public site.
+- **What:** Better Auth owns the active Web credential and browser session. Both Web `/login` and `/start` hand off to the hosted Auth service. The API validates the Better Auth cookie through `/auth/better-session`, returns the matching Friink product profile through `/auth/better-me`, and persists authenticated profile-setup progress through `/auth/better-me/setup`. Product routers use the Better Auth-backed current-user dependency. Explicit logout, including the AppShell sidebar control, uses Better Auth's hosted `/api/auth/sign-out` endpoint, then clears local Web state and returns to the public site.
 - **Edge cases:** A Better Auth identity must have a matching Friink product-user row before protected product access is granted. The Web session boundary records whether a restored session is Better Auth or legacy so logout does not infer authority from an absent account slot. Better Auth logout never enters FastAPI account-slot fallback; it revokes only the current Better Auth session and leaves other multi-sessions available. The legacy FastAPI auth, refresh, diagnostics, operations, and progressive-auth route groups are unmounted; the unused diagnostics, operations, progressive-login, and refresh-diagnostics source plus their orphaned state tables have been removed. Remaining legacy session, OTP, and lifecycle code is retained only where active staff or account-lifecycle endpoints still depend on it. Legacy account-slot fallback is retained only for stale sessions that still carry a legacy bearer token. Settings and Control Panel navigation reuse the restored user and do not show global session recovery for routine entry.
 
 This rule supersedes the browser-session portions of `WEB-R-001` and
@@ -872,11 +872,11 @@ site. See [BUG-AUTH-013](bugs.md#bug-auth-013--slotless-bootstrap-refresh-is-mis
 ### AUTH-R-036 — Profile Setup Resumes Until Complete
 
 - **Status:** Active
-- **Effective:** Not recorded
+- **Effective:** 2026-11-29T01:35:00Z
 - **Related units:** [profiles](units/profiles.md)
-- **Source:** [archived RULES.md](archives/RULES.md)
-- **Platform:** Not recorded in historical `RULES.md`
-- **File(s):** Not recorded in historical `RULES.md`
+- **Source:** Current implementation and [archived RULES.md](archives/RULES.md)
+- **Platform:** Web and API
+- **File(s):** `web/components/profile-setup-wizard.tsx`, `web/lib/auth.ts`, `api/app/routers/better_auth.py`, `api/app/dependencies/current_user.py`
 
 - **What:** New accounts open the three-step profile setup flow after authentication. The flow is headed `Let's update your settings` and contains optional Profile picture, About and Location, and Friink usage-intent steps.
 - **Progress:** The current setup step and completion state are persisted on the product user record through the active Better Auth cookie bridge. Skipping a step marks that step done and advances; closing the setup preserves the current step when persistence succeeds, dismisses the local modal, and suppresses it for the current browser onboarding session. Successful logout clears that temporary dismissal so a later login may resume incomplete setup from its persisted step. The wizard must not depend on the retired FastAPI bearer-session endpoint.

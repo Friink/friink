@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-29T02:00:00Z
+
+- [documentation] Reconciled the active rules and unit documents with the
+  Better Auth onboarding migration, reserved `friink` username, controlled
+  `admin@friink.com` username exception, and production admin
+  `is_staff`/`superadmin` state. Added the active setup endpoint to the
+  session-authority and lifecycle contracts and refreshed account-access
+  history.
+
 ## 2026-11-29T01:50:00Z
 
 - [staff access] Assigned the existing database-backed `superadmin` role to

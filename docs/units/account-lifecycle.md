@@ -89,8 +89,11 @@ account lifecycle state.
 ## Technical contract
 
 Lifecycle operations are exposed through `api/app/routers/account_lifecycle.py`
-and related auth routes/services. The API owns lifecycle state and session
-revocation; the client must not infer state from stale local account data.
+and related auth routes/services. Profile setup progress is exposed through
+`api/app/routers/better_auth.py` at `PATCH /auth/better-me/setup`, which derives
+the product user from the Better Auth cookie. The API owns lifecycle state and
+session revocation; the client must not infer state from stale local account
+data.
 
 ## Acceptance criteria
 

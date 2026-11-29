@@ -7,7 +7,7 @@ independent accounts remembered on one web device.
 
 **Status:** Active  
 **Tier:** Full  
-**Last edited:** 2026-11-29T01:12:00Z
+**Last edited:** 2026-11-29T01:55:00Z
 **Platforms:** Web and API; mobile requirements are deferred  
 **Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/better_auth.py`, `api/app/services/better_auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`
 
@@ -131,10 +131,18 @@ and origin context to the Auth service and relays its cookie-clearing response.
 The Web session boundary marks restored sessions by authority so the AppShell
 sidebar logout never routes a Better Auth session through legacy account-slot
 fallback. Product routers authorize through the Better Auth cookie
-bridge. Legacy `/auth/session`, `/auth/me`, `/auth/refresh`,
+bridge. The authenticated profile setup wizard persists its optional-step
+progress through `PATCH /auth/better-me/setup` using that same cookie-backed
+current-user boundary. Legacy `/auth/session`, `/auth/me`, `/auth/refresh`,
 `/auth/logout`, account-slot, session-management, password, and lifecycle
 callers in `web/lib/auth.ts` remain incomplete transition callers and must not
 be treated as active contracts.
+
+The API's reserved-username registry includes `admin`, `staff`, `media`, and
+`friink`. The exact controlled `admin@friink.com` / `admin` identity is
+permitted only through the internal Better Auth profile bridge so the normal
+Auth onboarding path can provision the bootstrap identity; ordinary signup and
+username changes continue to reject reserved values.
 
 The configured auth email boundary uses Resend. `AUTH_EMAIL_DOMAIN` supplies
 the verified domain only; application code selects aliases and display names.
@@ -1580,3 +1588,10 @@ project-wide history. This section records changes specific to this unit.
   remains the active browser-session authority; legacy session, OTP, and
   lifecycle tables remain until their active staff/lifecycle consumers are
   migrated.
+- 2026-11-29T01:12:00Z — Unified the active Auth onboarding presentation with
+  the shared Auth visual contract, preserved light/dark behavior, and changed
+  product username conflicts from an opaque `502` to a meaningful `409`.
+  The controlled `admin@friink.com` / `admin` pair is accepted only through
+  the internal profile bridge.
+- 2026-11-29T01:45:00Z — Added `friink` as an active system-reserved username
+  in the production API database and documented the reserved-name contract.

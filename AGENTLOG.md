@@ -1,5 +1,23 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T02:00:00Z — Reconcile Session, Lifecycle, and Staff Documentation
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Update all relevant documentation for the completed work in
+  this session.
+- Changes Made: Reconciled `docs/rules.md`, Account Access, and Account
+  Lifecycle with the active Better Auth setup persistence endpoint and current
+  optional-step UX. Recorded the reserved `friink` username and the controlled
+  `admin@friink.com` onboarding exception. Confirmed Staff Admin documents the
+  production admin's `is_staff=true` and `superadmin` role state. Preserved
+  historical entries and did not add or change application code.
+- Files: `docs/rules.md`, `docs/units/account-access.md`,
+  `docs/units/account-lifecycle.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Markdown diff validation passed; no documentation
+  viewer registry changes were needed because no files were added, renamed, or
+  removed.
+
 # 2026-11-29T01:50:00Z — Assign Production Admin Superadmin Role
 
 - Agent: Codex
