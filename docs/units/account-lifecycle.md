@@ -5,7 +5,7 @@ deactivation, deletion, reactivation, and pending-deletion states.
 
 **Status:** Active  
 **Tier:** Full  
-**Last edited:** 2026-09-27T23:52:30Z
+**Last edited:** 2026-11-29T01:35:00Z
 **Platforms:** Web and API
 
 ## Canonical ownership
@@ -46,7 +46,9 @@ active blocking/lifecycle contract requires it.
 ## Rules
 
 - **LIFE-R-001:** Profile setup resumes until complete; optional steps remain
-  skippable and saved progress is preserved.
+  skippable and saved progress is preserved through the active Better Auth
+  cookie-backed API bridge rather than the retired FastAPI bearer-session
+  endpoint.
 - **LIFE-R-002:** Deactivation requires the current password, ends all
   sessions, and explains reactivation and continued subscription implications.
 - **LIFE-R-003:** Deletion requires current-password confirmation followed by a

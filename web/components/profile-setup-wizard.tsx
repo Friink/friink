@@ -47,7 +47,7 @@ export function ProfileSetupWizard({ user, onUserChange, onToast }: ProfileSetup
   async function saveSetup(nextStep: 1 | 2 | 3, completed = false) {
     const session = loadAuthSession();
     if (!session) return false;
-    const nextUser = await updateProfileSetup(session.accessToken, { step: nextStep, completed });
+    const nextUser = await updateProfileSetup({ step: nextStep, completed });
     applyUser(nextUser);
     setStep(nextStep);
     return true;
@@ -96,7 +96,7 @@ export function ProfileSetupWizard({ user, onUserChange, onToast }: ProfileSetup
         nextUser = await updateCurrentUser(session.accessToken, { about: about.trim(), location: location.trim() });
         applyUser(nextUser);
       }
-      const completedUser = await updateProfileSetup(session.accessToken, { step: 3 });
+      const completedUser = await updateProfileSetup({ step: 3 });
       applyUser(completedUser);
       setStep(3);
     } catch (error) {
@@ -116,7 +116,7 @@ export function ProfileSetupWizard({ user, onUserChange, onToast }: ProfileSetup
         nextUser = await updateCurrentUser(session.accessToken, { useIntent });
         applyUser(nextUser);
       }
-      const completedUser = await updateProfileSetup(session.accessToken, { step: 3, completed: true });
+      const completedUser = await updateProfileSetup({ step: 3, completed: true });
       applyUser(completedUser);
       setOpen(false);
     } catch (error) {

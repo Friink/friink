@@ -1,5 +1,23 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T01:35:00Z — Move Profile Setup Persistence to Better Auth
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Fix the setup wizard so the documented optional steps can be
+  skipped and completed after the Better Auth cutover.
+- Changes Made: Added active `PATCH /auth/better-me/setup` persistence using
+  the Better Auth cookie-backed current-user dependency. Updated the Web setup
+  client to call the active endpoint without a legacy bearer token. Preserved
+  the existing three-step Skip/Continue/Finish semantics and did not restore
+  the retired FastAPI `/auth/me/setup` route. Updated the lifecycle rule and
+  unit documentation.
+- Files: `api/app/routers/better_auth.py`, `web/lib/auth.ts`,
+  `web/components/profile-setup-wizard.tsx`, `docs/rules.md`,
+  `docs/units/account-lifecycle.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Targeted Web TypeScript, API compilation, route
+  registration, and diff checks pending.
+
 # 2026-11-29T01:12:00Z — Align Onboarding and Preserve Username Errors
 
 - Agent: Codex

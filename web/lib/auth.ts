@@ -1639,12 +1639,9 @@ export async function getCurrentUser(accessToken: string, accountSlot?: string, 
   return mapApiUser(response);
 }
 
-export async function updateProfileSetup(accessToken: string, input: { step: 1 | 2 | 3; completed?: boolean }): Promise<AuthUser> {
-  const response = await requestApi<ApiUser>('/auth/me/setup', {
+export async function updateProfileSetup(input: { step: 1 | 2 | 3; completed?: boolean }): Promise<AuthUser> {
+  const response = await requestApi<ApiUser>('/auth/better-me/setup', {
     method: 'PATCH',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
     authContext: 'authenticated_request',
     body: JSON.stringify({ step: input.step, completed: input.completed ?? false }),
   });

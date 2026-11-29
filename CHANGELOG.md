@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-29T01:35:00Z
+
+- [profile setup] Fixed the setup wizard's Skip, Continue, and Finish saves by
+  adding the active Better Auth cookie-backed `PATCH /auth/better-me/setup`
+  endpoint and routing the Web client through it. The documented optional-step
+  behavior is preserved; the retired FastAPI bearer-session setup endpoint is
+  not restored. Updated the lifecycle rule and unit documentation.
+
 ## 2026-11-29T01:12:00Z
 
 - [auth onboarding] Aligned the standalone onboarding component with the

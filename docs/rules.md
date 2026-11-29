@@ -836,7 +836,7 @@ site. See [BUG-AUTH-013](bugs.md#bug-auth-013--slotless-bootstrap-refresh-is-mis
 - **Related units:** [posts](units/posts.md), [saved-items](units/saved-items.md), [settings](units/settings.md)
 - **Source:** [archived RULES.md](archives/RULES.md)
 - **Platform:** Not recorded in historical `RULES.md`
-- **File(s):** Not recorded in historical `RULES.md`
+- **File(s):** `web/components/profile-setup-wizard.tsx`, `web/lib/auth.ts`, `api/app/routers/better_auth.py`, `api/app/dependencies/current_user.py`
 
 - **What:** Web settings that update account/profile fields call the current-user API and show a success toast after saving. Profile/account fields use icon-only tick save buttons. The Private Profile toggle saves immediately through the API when toggled.
 - **Edge cases:** If an API-backed save fails, the UI reverts to the last known saved value. Theme and privacy changes require an explicit tick confirmation. Direct Messages and Mentions currently use client-side draft/save controls until corresponding backend settings exist.
@@ -879,7 +879,7 @@ site. See [BUG-AUTH-013](bugs.md#bug-auth-013--slotless-bootstrap-refresh-is-mis
 - **File(s):** Not recorded in historical `RULES.md`
 
 - **What:** New accounts open the three-step profile setup flow after authentication. The flow is headed `Let's update your settings` and contains optional Profile picture, About and Location, and Friink usage-intent steps.
-- **Progress:** The current setup step and completion state are persisted on the user record. Skipping a step marks that step done and advances; closing the setup preserves the current step when persistence succeeds, dismisses the local modal, and suppresses it for the current browser onboarding session. Successful logout clears that temporary dismissal so a later login may resume incomplete setup from its persisted step.
+- **Progress:** The current setup step and completion state are persisted on the product user record through the active Better Auth cookie bridge. Skipping a step marks that step done and advances; closing the setup preserves the current step when persistence succeeds, dismisses the local modal, and suppresses it for the current browser onboarding session. Successful logout clears that temporary dismissal so a later login may resume incomplete setup from its persisted step. The wizard must not depend on the retired FastAPI bearer-session endpoint.
 - **Completion:** The setup is complete after the usage-intent step is saved or skipped. The profile picture step reuses the shared Settings crop/upload flow. Location is user-entered profile data, while the usage intent is a private nullable preference with `professional` and `personal` values. Existing accounts migrated after this flow was introduced are treated as already complete.
 
 ### AUTH-R-037 — Preserve Sessions During Recoverable API Failures
