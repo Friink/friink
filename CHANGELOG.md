@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-29T01:45:00Z
+
+- [reserved usernames] Added active system reservation `friink` to the
+  production API database's `reserved_usernames` table. Signup and username
+  availability checks now prevent users from claiming the platform name.
+
 ## 2026-11-29T01:40:00Z
 
 - [staff access] Enabled `users.is_staff` for the existing production product

@@ -1,5 +1,17 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T01:45:00Z — Reserve Friink Username
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Add `friink` to the reserved usernames registry.
+- Changes Made: Inserted the active system reservation `friink` into the
+  production API database's `reserved_usernames` table. The operation was
+  idempotent and verified by a read-after-write query.
+- Files: `docs/rules.md`, `CHANGELOG.md`, and `AGENTLOG.md`; the operational
+  reservation was applied directly to the production API database.
+- Verification Status: Database read-after-write verification passed.
+
 # 2026-11-29T01:40:00Z — Enable Production Admin Staff Discovery
 
 - Agent: Codex

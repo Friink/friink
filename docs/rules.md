@@ -610,7 +610,7 @@ site. See [BUG-AUTH-013](bugs.md#bug-auth-013--slotless-bootstrap-refresh-is-mis
 - **File(s):** `api/app/routers/auth.py`, `api/app/services/auth.py`, `api/app/schemas/auth.py`, `api/app/models/user.py`, `web/lib/auth.ts`, `web/components/login-screen.tsx`
 
 - **What:** A completed signup creates a user with a normalized unique email, a case-insensitive unique username key with preserved display casing, display name defaulting to username when omitted, `is_private = false`, a hashed password, and `is_verified = true`. When signup OTP is enabled, completion occurs only through successful email verification.
-- **Edge cases:** Signup validates username syntax and checks username availability before submission. The API remains authoritative and rejects duplicate usernames case-insensitively with `409`; the database enforces the same invariant. The direct signup endpoint is unavailable while OTP is enabled, preventing a client-side bypass.
+- **Edge cases:** Signup validates username syntax and checks username availability before submission. The API remains authoritative and rejects duplicate or system-reserved usernames case-insensitively with `409`; the database enforces the same invariant. The reserved-username registry includes `admin`, `staff`, `media`, and `friink`. The direct signup endpoint is unavailable while OTP is enabled, preventing a client-side bypass.
 
 ### AUTH-R-016 — Existing Email Signup Recovery
 
