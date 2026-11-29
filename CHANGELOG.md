@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29T01:50:00Z
+
+- [staff access] Assigned the existing database-backed `superadmin` role to
+  the production `admin@friink.com` / `@admin` product user. Verified that
+  `is_staff=true` and the effective role list contains `superadmin`; no direct
+  permission grant was added.
+
 ## 2026-11-29T01:45:00Z
 
 - [reserved usernames] Added active system reservation `friink` to the

@@ -1,5 +1,19 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T01:50:00Z — Assign Production Admin Superadmin Role
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Make the production admin account an admin/superadmin.
+- Changes Made: Assigned the existing database-backed `superadmin` role to
+  `admin@friink.com` / `@admin` in the production API database and kept
+  `is_staff=true`. No direct permission grant was added.
+- Files: `docs/units/staff-admin.md`, `CHANGELOG.md`, and `AGENTLOG.md`; the
+  operational role assignment was applied directly to the production API
+  database.
+- Verification Status: Database read-after-write verification passed; the
+  resulting role list contains `superadmin`.
+
 # 2026-11-29T01:45:00Z — Reserve Friink Username
 
 - Agent: Codex

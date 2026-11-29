@@ -4,7 +4,7 @@ Staff Admin is the privileged control-panel surface for staff discovery, roles,
 permissions, user management, security operations, privileged sessions, and
 audit information.
 
-**Status:** Partial — staff discovery, roles, and user controls are implemented; the former FastAPI-only bootstrap is retired; the production `admin@friink.com` product row now has staff discovery enabled but no assigned role; several sections are placeholders
+**Status:** Partial — staff discovery, roles, and user controls are implemented; the former FastAPI-only bootstrap is retired; the production `admin@friink.com` product row now has staff discovery enabled and the `superadmin` role assigned; several sections are placeholders
 **Tier:** Full  
 **Last edited:** 2026-11-29T01:40:00Z
 **Platforms:** Web and API
@@ -16,9 +16,9 @@ idempotent, explicitly target one environment, provision both databases, assign
 the product-side `superadmin` role, and deliver a one-time password setup flow.
 
 Operational state: the production product row for `admin@friink.com` / `@admin`
-has `is_staff=true`. No role or direct permission grant was assigned by this
-change; `is_staff` enables staff discovery only and does not authorize Control
-Panel actions.
+has `is_staff=true` and is assigned the database-backed `superadmin` role.
+The role resolves the database permission catalog and grants full current
+staff permissions; no direct permission grant was added.
 
 ## Canonical ownership
 
