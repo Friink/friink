@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29T02:30:00Z
+
+- [staff access] Closed the direct `/cp` rendering gap for non-staff users.
+  The client route now withholds the Control Panel shell while redirecting a
+  known non-staff identity to Home; API-side staff and privileged-session
+  authorization remains authoritative.
+
 ## 2026-11-29T02:20:00Z
 
 - [chat] Fixed conversation history disappearing after a full-page reload.

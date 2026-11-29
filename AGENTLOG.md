@@ -1,5 +1,20 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-29T02:30:00Z — Guard Direct Control Panel Entry
+
+- Agent: Codex
+- Model: GPT-5
+- Prompt Summary: Fix the routing gap that allowed a non-staff user to render
+  the Control Panel by entering `/cp` directly.
+- Changes Made: Added a render-time client guard that withholds the Control
+  Panel shell for a known non-staff identity while the existing redirect sends
+  the user to Home. FastAPI staff and privileged-session checks remain the
+  server-side authorization boundary. Updated the Staff Admin unit and logs.
+- Files: `web/components/app-shell-route.tsx`, `docs/units/staff-admin.md`,
+  `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Targeted source inspection and `git diff --check`
+  completed; deployed production verification not run.
+
 # 2026-11-29T02:20:00Z — Fix Chat History Lost After Reload
 
 - Agent: Codex

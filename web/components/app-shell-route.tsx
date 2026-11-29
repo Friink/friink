@@ -360,6 +360,10 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, connectionsUs
 
   }, [router, startEntryHomeFeed]);
 
+  // The drawer entry is only discoverability. Do not render the control-panel
+  // shell for a non-staff identity while the redirect effect above runs.
+  if (initialScreen === 'control-panel' && user && !user.isStaff) return null;
+
   async function handleRestoreRememberedAccount(account: AccountSummary) {
     if (restoringAccountSlot || sessionRecoveryInFlight.current) return;
     setRestoringAccountSlot(account.accountSlot);

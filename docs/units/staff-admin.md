@@ -76,10 +76,12 @@ protection and must not interrupt ordinary personal use.
 
 ## UX and flows
 
-The drawer shows Control panel only for staff discovery. The panel presents
-permission-aware tabs and actions. Users with no effective access see a calm
-no-access state. Expired privileged access opens a step-up modal; closing it
-returns to the prior screen.
+The drawer shows Control panel only for staff discovery. Direct `/cp` entry is
+also guarded before the Control Panel shell renders: a non-staff identity is
+redirected to Home without exposing the panel tabs or staff-verification
+surface. The panel presents permission-aware tabs and actions. Staff users with
+no effective access see a calm no-access state. Expired privileged access opens
+a step-up modal; closing it returns to the prior screen.
 
 ### Subscription administration (current rollout)
 
