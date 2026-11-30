@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function LegacyStarredPage() {
-  redirect('/home');
+  redirect('/saved/posts');
 }

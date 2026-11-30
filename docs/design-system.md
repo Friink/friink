@@ -6,7 +6,7 @@ product-level design language that should remain consistent across the public
 site, authentication flows, and signed-in application.
 
 **Status:** Active  
-**Last edited:** 2026-11-30T20:49:59Z
+**Last edited:** 2026-11-30T21:13:05Z
 **Implementation contract:** [`packages/design/design.md`](../packages/design/design.md)  
 **Token source:** [`web/theme.config.ts`](../web/theme.config.ts)  
 **Shared styling source:** [`web/app/globals.css`](../web/app/globals.css)
@@ -63,8 +63,7 @@ contract rather than repeated here.
   size. The shared tab container also renders a subtle
   full-width bottom rule, but selected tabs have no background fill.
 - Post actions use the current accent color on hover, keyboard focus, and
-  press; active Like controls retain the accent color. Save controls are
-  currently disabled in the web UI.
+  press; active Like and Save controls retain the accent color.
 - Signup password and username guidance uses full-width left alignment;
   satisfied password requirements and a valid username rule use the current
   accent color.
@@ -177,9 +176,9 @@ The exact widths, heights, breakpoints, and token names are defined in
 
 - Use the shared application shell for signed-in surfaces.
 - Use the global header for utilities such as Search, Chat, and Notifications.
-- Use the drawer for personal identity, available network navigation,
-  Directory, Settings, and staff discoverability. Saved is currently disabled
-  in the web UI and does not appear in the drawer.
+- Use the drawer for personal identity, network navigation, Saved Posts,
+  Directory, Settings, and staff discoverability. The drawer's Saved entry
+  opens the posts-only Saved collection.
 - Show the signed-in user's 44×44px avatar and `@username` in the Profile
   drawer row. Truncate long usernames with an ellipsis before the separate
   right-side account switcher. The expanded switcher must reserve a compact
@@ -211,11 +210,11 @@ The exact widths, heights, breakpoints, and token names are defined in
   light mode, `#424242` in dark mode). Its icon is `#111111` in light mode and
   `#f0f0f0` in dark mode; active text keeps the theme's primary text color.
 - The Profile identity row does not use the active destination's gray fill,
-  including while the signed-in user's own Profile is open. In the expanded
-  drawer, the account-switcher button uses that same gray fill on hover,
-  keyboard focus, and while its menu is open; the refresh icon is white at rest
-  and turns accent-colored on hover, keyboard focus, or active press without a
-  hover background.
+  including while the signed-in user's own Profile is open. In the Web app's
+  expanded drawer, the account-switcher chevron turns accent-colored on hover,
+  keyboard focus, press, and while its menu is open. This Web-only treatment
+  does not apply to the Auth shell. The bare trigger has no hover fill and
+  keeps a visible focus outline.
 - TopBar icon controls use that same neutral gray for hover and keyboard-focus
   backgrounds; their icon color keeps the existing accent treatment.
 - The drawer's Profile picture is 44px in both expanded and collapsed modes.

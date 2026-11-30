@@ -1590,6 +1590,18 @@ textarea {
   white-space: nowrap;
 }
 
+.auth-account-switcher account-switcher::part(trigger):hover,
+.auth-account-switcher account-switcher::part(trigger):focus-visible,
+.auth-account-switcher account-switcher::part(trigger):active,
+.auth-account-switcher account-switcher[open]::part(trigger) {
+  color: var(--color-accent);
+}
+
+.auth-account-switcher account-switcher::part(trigger):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  outline-offset: 2px;
+}
+
 @media (max-width: 767px) {
   .topbar-brand {
     visibility: visible;

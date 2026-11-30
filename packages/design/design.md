@@ -7,7 +7,7 @@ ownership, shared layout contracts, component contracts, and known
 implementation constraints.
 
 **Status:** Active
-**Last edited:** 2026-11-30T20:49:59Z
+**Last edited:** 2026-11-30T21:13:05Z
 **Product design authority:** [`docs/design-system.md`](../../docs/design-system.md)
 **Token authority:** [`web/theme.config.ts`](../../web/theme.config.ts)
 **Shared styling authority:** [`web/app/globals.css`](../../web/app/globals.css)
@@ -168,7 +168,8 @@ Navigation is partitioned across dedicated functional surfaces rather than a sin
    - Profile (`fa-user` → `/[username]`)
    - Home (`fa-house` → `/home`)
    - Connections (`fa-user-group` → `/connections`)
-   - Directory (`fa-address-book` → `/directory`)
+   - Saved (`fa-star` → `/saved/posts`)
+   - Directory (`fa-address-book` → `/directory`), directly beneath Saved
    - Footer: Settings (`fa-gear` → `/settings`), Log out (`fa-right-from-bracket`)
 3. **Header (Global Utilities)**:
    - Search (`fa-magnifying-glass` opens an inline header search box with text-only suggestions; submit routes to `/search/{searched-string}`)
@@ -188,7 +189,7 @@ Navigation is partitioned across dedicated functional surfaces rather than a sin
 - Settings uses `/settings/general`, `/settings/profile`, `/settings/account`, and `/settings/privacy`.
 - Settings > Privacy includes the shared toggle/save pattern for Read receipts; the copy explains that visibility is mutual.
 - Profile content uses `/{username}/posts` and `/{username}/replies`.
-- Saved is currently disabled in the web UI. Post/profile Save controls and the drawer entry are absent, and /saved, /saved/posts, /saved/profiles, and /starred redirect to /home. Existing saved records and API privacy behavior remain unchanged. See the [Saved Items unit](../../docs/units/saved-items.md) for current status.
+- Saved Posts is available at `/saved/posts`; `/saved` redirects there. The drawer exposes Saved, and the shell renders one Posts tab. `/saved/profiles` and `/starred` redirect to `/saved/posts`. Post Save/Unsave controls are active; profile Save actions and the Saved Profiles surface remain unavailable. Existing profile-save records and API privacy behavior remain unchanged. See the [Saved Items unit](../../docs/units/saved-items.md) for current status.
 - Directory uses `/directory` with shell-level `Tabs` for `All`, `Professionals`, and `Friink Registered`; its result content reuses `PageSurface`, `ListRow`, and `ProfileCard` inside the capped content box. Rows show Professional/Friink Registered badges beside the profile name, About text below, and contextual icon-only actions on the right in this order: Chat, Follow/Unfollow, and More. Rows link to public profiles and stack secondary content on narrow screens.
 - Legacy tab roots remain compatibility entry points and redirect to the corresponding canonical tab path.
 
@@ -202,9 +203,9 @@ Navigation is partitioned across dedicated functional surfaces rather than a sin
 
 - **Home Timeline**: Offers two primary tabs: `Explore` (default public feed) and `Following` (posts strictly from accounts the signed-in user follows).
 - **Connections Directory**: A dedicated people management view with `All`, `Followers`, `Following`, and `Requests` filters.
-- **Saved Feed**: Historical preset for private saved posts/profiles. The web UI is disabled; direct Saved routes redirect to `/home`, while saved records remain stored.
-- **Saved Posts**: Historical surface; no Save/Unsave control is currently shown in the web UI.
-- **Post Reactions**: Shared `FeedPost` cards expose the public Like count and heart control for posts, replies, and Quotes; active Like uses the filled glyph. Clicking the Like count opens the shared responsive actor modal. Save data remains API-backed, but the web Save control/count is currently disabled.
+- **Saved Feed**: Private saved-post collection at `/saved/posts`, alongside one shell-level Posts tab. Saved profile actions and list are unavailable in the Web UI.
+- **Saved Posts**: Save and Unsave use the star control in the counted post action row; the filled star denotes an active Save.
+- **Post Reactions**: Shared `FeedPost` cards expose public Like and Save counts and their heart/star controls for posts, replies, and Quotes; active reactions use filled glyphs. Clicking the Like count opens the shared responsive actor modal. Save actors remain private, so the Save count is display-only.
 - **Liked Posts**: Profile tabs include `Likes` at `/{username}/likes` when the profile's Like visibility permits it. The tab reuses `FeedPost` and cursor-paginated API data; unavailable/deleted posts are omitted.
 - **Post Card Navigation Rule**: Clicking a non-interactive area of a post card opens the canonical post detail page.
 - **Post Text Expansion Rule**: `Show more...` appears only when post body text overflows four visible lines on feed or post detail surfaces. Activating it expands that post card in place to show the full text; it does not navigate.
@@ -246,7 +247,7 @@ Standard app surfaces should be reusable components. Page-specific markup/conten
 - **ProfileSetupWizard** (`web/components/profile-setup-wizard.tsx`): Authenticated three-step setup flow mounted by `AppShell`. It uses the shared themed `Modal`, accent progress treatment, icon-led step headings, helper copy, ProfileCard identity preview, optional Profile picture, About/Location, and usage-intent steps, and persists step/completion state through the authenticated setup endpoint.
 - **ProfilePictureCropModal** (`web/components/profile-picture-crop-modal.tsx`): Shared square crop interaction used by Settings and ProfileSetupWizard; it owns the crop modal presentation while callers own upload/confirmation state.
 - **PostLikesModal** (`web/components/post-likes-modal.tsx`): Shared responsive `Modal` for Like actors. It uses `ListRow` and `ProfileCard`, server-side search, opaque-cursor pagination, duplicate suppression, and privacy/block filtering supplied by the API.
-- **FeedPost reactions** (web/components/feed-post.tsx): The shared post surface owns optimistic Like state, server-authoritative Like count reconciliation, rollback/error feedback, and the Like-count modal entry point. Save interactions are not exposed in the current UI. Reaction presentation stays in the shared app CSS.
+- **FeedPost reactions** (web/components/feed-post.tsx): The shared post surface owns optimistic Like and Save state, server-authoritative count reconciliation, rollback/error feedback, and the Like-count modal entry point. Reaction presentation stays in the shared app CSS.
 
 ---
 
@@ -427,12 +428,12 @@ The composer attachment menu uses `Add media` (`fa-image`) and `Add link` (`fa-l
   4. Quoted Post Block (`.feed-post-quote`, optional): When the original post is available, the entire block is a link to that post's canonical detail page; unavailable originals remain a non-clickable status block.
      - The quoted post identity uses the original author's display name, username, and profile picture when available, with the shared avatar fallback otherwise.
   5. Show More Button (`.feed-post-show-more`): Rendered only when body text exceeds four visible lines. Expands the post card in place to reveal the full body text. When a quoted-post block exists, this button sits beneath that block.
-  6. Post Action Bar (`.feed-post-actions`): Comment (`fa-comment`) with reply count, Quote (`fa-quote-right`) with quote count, and Like (`fa-heart`) controls. Save/Unsave is currently disabled in the web UI; save data and API behavior are retained.
+  6. Post Action Bar (`.feed-post-actions`): Comment (`fa-comment`) with reply count, Quote (`fa-quote-right`) with quote count, Like (`fa-heart`), and Save (`fa-star`) controls. Active Like and Save use filled glyphs; the Save count remains display-only because Save actors are private.
   - **Post Card Navigation Rule**: Clicking a non-interactive area of the card opens the canonical post detail page. Interactive controls, profile links, and available quoted-post links keep their own behavior.
   - **Mention Rule**: Recognized `@username` mentions in post and quoted-post text are links to the mentioned profile, use the current app accent, and do not display an underline in any interaction state. Mention notification copy links to the canonical post that contains the mention.
 - **Show More Styling Rule**: `Show more...` uses regular weight and muted color by default; it should read as a lightweight local expansion control rather than a primary CTA.
 - **Spacing Rule**: Uses the shared surface inset tokens: horizontal padding `var(--space-content-inset-inline)` and top padding `var(--space-content-inset-block)`.
-- **Save state**: No Save state control or count is rendered while the Saved feature is disabled in the web UI.
+- **Save state**: Active Save uses the brand filled star icon (`fa-solid fa-star`); inactive Save uses the outline star (`fa-regular fa-star`). The adjacent Save count is display-only.
 - **Props Contract**:
   - `post: Post` (required)
   - `highlightedStar?: boolean` (optional, default `false`)
@@ -478,6 +479,9 @@ The composer attachment menu uses `Add media` (`fa-image`) and `Add link` (`fa-l
 - **Accessibility contract**: The trigger exposes an accessible name and
   expanded state; decorative avatar arrows and icons are hidden from assistive
   technology; keyboard focus remains visible in every variant.
+- **Styling hook**: The trigger exposes the neutral `trigger` part, and the host
+  reflects its expanded state through an `open` attribute. Consuming apps own
+  their trigger and icon colors.
 - **Auth shell placement**: Auth uses the `picture` variant right-aligned inside
   a 64px black top bar. The matching 64px black rail and top bar each use 8px
   internal padding, with 48px icon cells and 24px navigation and logout
@@ -510,10 +514,10 @@ The composer attachment menu uses `Add media` (`fa-image`) and `Add link` (`fa-l
 - **Purpose**: Primary desktop sidebar and mobile navigation drawer.
 - **Fixed Internal Layout Order**:
   1. Profile destination (`.sidebar-profile`): one row shows a fixed 44×44px signed-in user avatar and the current `@username`, and links to the profile. Its link has no padding and remains at the same position in both modes; the label has a 16px gap after the picture, truncates with an ellipsis, and reserves clear space before the account switcher. In the expanded drawer, the account-switcher host reserves a fixed 2rem rail so it cannot squeeze the handle to an unusable width. The separate account trigger stays at the row's right edge when expanded and overlays the avatar's lower-right corner when collapsed. Its 14×14px inner cell contains a centered 12×12px glyph; the collapsed button uses the subtle `--color-account-caret-surface` tint (`#ffffff` light, `#383838` dark) and retains a visible accent focus ring.
-  2. Main navigation links (`.sidebar-nav`): Home (`fa-house`), Connections (`fa-user-group`), and Directory (`fa-address-book`). Saved is currently disabled and omitted. Chat is owned by the global Header instead of the drawer. Route-based drawer items are real anchors with destination `href` values so browsers can preview their URLs on hover; client navigation remains intercepted for SPA behavior.
+  2. Main navigation links (`.sidebar-nav`): Home (`fa-house`), Connections (`fa-user-group`), Saved (`fa-star` → `/saved/posts`), and Directory (`fa-address-book`). Chat is owned by the global Header instead of the drawer. Route-based drawer items are real anchors with destination `href` values so browsers can preview their URLs on hover; client navigation remains intercepted for SPA behavior.
   - Sidebar sizing tokens in `web/theme.config.ts` set expanded/collapsed drawer widths to 256px/77px, fixed 16px outer padding on all four sides, and 44px-high full-width rows with 8px top/left/bottom padding. Navigation/action rows use 28px cells, 20px-high auto-width glyphs, and a 16px text gap. The Profile picture remains a separate unpadded 44×44px element. Shared `globals.css` selectors center glyphs inside their cells; TSX provides semantic classes only.
   - Active drawer rows use `--color-sidebar-active` (`#d6d6d6` light, `#424242` dark). Active icons use `--color-sidebar-active-icon` (`#111111` light, `#f0f0f0` dark), while active labels use `--color-ink`; the icon cell stays transparent so the gray fill covers the row uniformly.
-  - The Profile identity row is excluded from that active-row gray fill. In the expanded drawer, account-switcher hover, keyboard-focus, and open states use `--color-sidebar-active`; the refresh icon is white at rest and accent-colored on hover, keyboard focus, or active press with no hover background. Collapsed account-switcher surface styling remains unchanged.
+  - The Profile identity row is excluded from that active-row gray fill. The Web app styles its account-switcher chevron in `globals.css`: it uses the Web app's accent color on hover, keyboard focus, press, and while the menu is open. Its bare trigger has no hover fill and keeps a visible focus outline. The Auth shell retains its own switcher styling.
   - At viewport widths of 768px and above, a non-touch pointer temporarily expands a collapsed drawer on hover. It returns to ribbon width on pointer exit; the drawer overlays the page while its reserved layout width, top bar position, and persisted hamburger state remain collapsed. Touch pointers and mobile widths do not trigger hover expansion.
   - With no saved drawer cookie, the desktop/tablet drawer's first render is collapsed. A saved expanded preference is applied after the cookie is read; mobile always starts collapsed.
   - The tablet/desktop drawer's native vertical scrolling remains available while its scrollbar indicator is hidden.

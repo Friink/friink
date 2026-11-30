@@ -37,7 +37,7 @@ export type Post = {
   } | null;
 };
 
-export type Screen = 'home' | 'post' | 'profile' | 'connections' | 'directory' | 'search' | 'messages' | 'notifications' | 'settings' | 'control-panel';
+export type Screen = 'home' | 'post' | 'profile' | 'connections' | 'saved' | 'directory' | 'search' | 'messages' | 'notifications' | 'settings' | 'control-panel';
 
 export type NavItem = {
   id: Screen;
@@ -55,6 +55,7 @@ export const navItems: NavItem[] = [
 export const sidebarNavItems: NavItem[] = [
   { id: 'home', label: 'Home', icon: 'fa-solid fa-house' },
   { id: 'connections', label: 'Connections', icon: 'fa-solid fa-user-group' },
+  { id: 'saved', label: 'Saved', icon: 'fa-solid fa-star' },
   { id: 'directory', label: 'Directory', icon: 'fa-solid fa-address-book' },
 ];
 

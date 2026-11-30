@@ -1,5 +1,39 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-30T21:07:38Z — Scope Switcher Styling To Web
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Keep the account-switcher accent-color rule in the Web app,
+  not the shared component or Auth shell.
+- Changes Made: Removed the accent-color and focus-outline rules from the shared
+  account-switcher package. The package now exposes a neutral trigger part and
+  expanded-state attribute; `web/app/globals.css` owns the accent behavior,
+  scoped to Web's `.auth-account-switcher` host. Updated component and design
+  documentation to distinguish Web styling from Auth shell behavior.
+- Files: `auth/packages/account-switcher/src/account-switcher.js`,
+  `auth/packages/account-switcher/README.md`, `web/app/globals.css`,
+  `packages/design/design.md`, `docs/design-system.md`, `CHANGELOG.md`, and
+  `AGENTLOG.md`.
+- Verification Status: JavaScript syntax check and `git diff --check` passed;
+  visual browser acceptance was not run.
+
+# 2026-11-30T21:03:22Z — Accent Sidebar Account Switcher
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Make the sidebar account-switcher icon use the accent color
+  on hover and active states.
+- Changes Made: Updated the shared account-switcher `button` variant so its
+  chevron uses the host `--color-accent` on hover, keyboard focus, press, and
+  while expanded, with a visible keyboard focus outline. Updated its package
+  README and product/implementation design contracts.
+- Files: `auth/packages/account-switcher/src/account-switcher.js`,
+  `auth/packages/account-switcher/README.md`, `packages/design/design.md`,
+  `docs/design-system.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: JavaScript syntax check and `git diff --check` passed;
+  visual browser acceptance was not run.
+
 # 2026-11-30T20:49:59Z — Disable Saved UI
 
 - Agent: Codex
@@ -17561,3 +17595,42 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   cleanup because the database file remains locked; deployed browser
   acceptance is still pending.
 
+
+# 2026-11-30T21:13:05Z — Restore Saved Posts
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Restore the save feature for posts, keep the Saved surface to
+  a Posts tab, and restore the star action on post cards.
+- Changes Made: Re-enabled the post Save/Unsave action and display-only saved
+  count, restored Saved drawer navigation and the posts collection route, and
+  replaced the Saved screen with a posts-only paginated collection. Profile
+  saving and its collection remain unavailable in the Web UI. Updated active
+  product rules and Saved, Posts, product design, and implementation design
+  documentation.
+- Files: `web/components/feed-post.tsx`, `web/components/saved-screen.tsx`,
+  `web/components/app-shell.tsx`, `web/components/side-drawer.tsx`,
+  `web/lib/data.ts`, `web/app/saved/`, `web/app/starred/page.tsx`,
+  `docs/rules.md`, `docs/units/saved-items.md`, `docs/units/posts.md`,
+  `docs/design-system.md`, `packages/design/design.md`, `CHANGELOG.md`, and
+  `AGENTLOG.md`.
+- Verification Status: Pending targeted TypeScript, diff, and documentation
+  link checks.
+
+# 2026-11-30T21:17:27Z — Document Directory Readiness
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Document the current Directory behavior and how complete it
+  is based on the implementation.
+- Changes Made: Reworked the Discovery unit to distinguish the presentational
+  Web prototype from implemented API listing, eligibility, registration, and
+  preference workflows. Corrected the actual two-tab behavior, documented
+  hard-coded sample records and placeholder actions, captured API bounds and
+  response fields, identified known gaps, and replaced overstated acceptance
+  claims with implementation and planned integration criteria. Updated the
+  rule index and logged this documentation-only audit.
+- Files: `docs/units/discovery.md`, `docs/rules.md`, `CHANGELOG.md`, and
+  `AGENTLOG.md`.
+- Verification Status: Pending Markdown diff and local link checks; no code or
+  API behavior changed.

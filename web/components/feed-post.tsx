@@ -10,7 +10,7 @@ import { ActionMenu } from '@/components/action-menu';
 import type { Post } from '@/lib/data';
 import { getPostPath, getPostPathForPost } from '@/lib/post-path';
 import { formatRelativeTime } from '@/lib/time';
-import { deletePost, loadAuthSession, setPostLike } from '@/lib/auth';
+import { deletePost, loadAuthSession, setPostLike, setPostSave } from '@/lib/auth';
 import { PostLikesModal } from '@/components/post-likes-modal';
 
 type FeedPostProps = {
@@ -46,27 +46,33 @@ export function FeedPost({ post, onReply, onQuote, onPostUpdated, onPostDeleted,
     setReactionPost(post);
   }, [post]);
 
-  async function toggleLike() {
+  async function toggleReaction(kind: 'like' | 'save') {
     const session = loadAuthSession();
     if (!session || reactionBusy) return;
-    const nextValue = !reactionPost.isLiked;
+    const currentValue = kind === 'like' ? reactionPost.isLiked : reactionPost.isSaved;
+    const nextValue = !currentValue;
     const optimistic = {
       ...reactionPost,
-      isLiked: nextValue,
-      likeCount: Math.max(0, reactionPost.likeCount + (nextValue ? 1 : -1)),
+      ...(kind === 'like'
+        ? { isLiked: nextValue, likeCount: Math.max(0, reactionPost.likeCount + (nextValue ? 1 : -1)) }
+        : { isSaved: nextValue, savedCount: Math.max(0, reactionPost.savedCount + (nextValue ? 1 : -1)) }),
     };
     setReactionPost(optimistic);
     onPostUpdated?.(optimistic);
     setReactionBusy(true);
     try {
-      const result = await setPostLike(session.accessToken, reactionPost.id, nextValue);
-      const confirmed = { ...reactionPost, isLiked: result.liked, likeCount: result.like_count };
+      const result = kind === 'like'
+        ? await setPostLike(session.accessToken, reactionPost.id, nextValue)
+        : await setPostSave(session.accessToken, reactionPost.id, nextValue);
+      const confirmed = kind === 'like'
+        ? { ...reactionPost, isLiked: result.liked, likeCount: result.like_count }
+        : { ...reactionPost, isSaved: result.saved, savedCount: result.saved_count };
       setReactionPost(confirmed);
       onPostUpdated?.(confirmed);
     } catch (error) {
       setReactionPost(reactionPost);
       onPostUpdated?.(reactionPost);
-      onReactionError?.(error instanceof Error ? error.message : 'Could not update Like.');
+      onReactionError?.(error instanceof Error ? error.message : `Could not update ${kind}.`);
     } finally {
       setReactionBusy(false);
     }
@@ -195,10 +201,16 @@ export function FeedPost({ post, onReply, onQuote, onPostUpdated, onPostDeleted,
         </button>
         <>
             <span className="feed-post-action-group">
-              <button className={reactionPost.isLiked ? 'feed-post-action-active' : ''} type="button" aria-label={reactionPost.isLiked ? 'Unlike post' : 'Like post'} aria-pressed={reactionPost.isLiked} disabled={reactionBusy} onClick={() => { void toggleLike(); }}>
+              <button className={reactionPost.isLiked ? 'feed-post-action-active' : ''} type="button" aria-label={reactionPost.isLiked ? 'Unlike post' : 'Like post'} aria-pressed={reactionPost.isLiked} disabled={reactionBusy} onClick={() => { void toggleReaction('like'); }}>
                 <i className={reactionPost.isLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart'} aria-hidden="true" />
               </button>
               <button className="feed-post-count" type="button" aria-label={`View ${reactionPost.likeCount} likes`} onClick={() => setLikesOpen(true)}>{reactionPost.likeCount}</button>
+            </span>
+            <span className="feed-post-action-group feed-post-save-count">
+              <button className={reactionPost.isSaved ? 'feed-post-action-active' : ''} type="button" aria-label={reactionPost.isSaved ? 'Remove from saved' : 'Save post'} aria-pressed={reactionPost.isSaved} disabled={reactionBusy} onClick={() => { void toggleReaction('save'); }}>
+                <i className={reactionPost.isSaved ? 'fa-solid fa-star' : 'fa-regular fa-star'} aria-hidden="true" />
+              </button>
+              <span className="feed-post-count" aria-label={`${reactionPost.savedCount} saves`}>{reactionPost.savedCount}</span>
             </span>
         </>
       </div>

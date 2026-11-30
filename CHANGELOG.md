@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-30T21:07:38Z
+
+- [Web-only account switcher styling] Moved accent-color styling from the
+  shared account-switcher component into Web `globals.css`. The shared component
+  now only exposes a neutral trigger part and expanded-state attribute; Auth
+  shell styling is unaffected.
+
+## 2026-11-30T21:03:22Z
+
+- [sidebar account switcher] The account-switcher chevron now uses the host
+  accent color on hover, focus, press, and while expanded; keyboard focus keeps
+  a visible outline. Updated the shared implementation and design contracts.
+
 ## 2026-11-30T20:49:59Z
 
 - [saved UI] Disabled post and profile saving controls, removed the Saved drawer
@@ -6719,3 +6732,16 @@ _Last updated: 2026-09-10_
   and resized the picture switcher to a 48px circular control.
 - Made the switcher dropdown right-anchored and viewport-constrained.
 
+
+## 2026-11-30T21:13:05Z
+
+- [Saved posts restored] Re-enabled post Save/Unsave with the star action and
+  restored the Saved navigation/route as a posts-only collection. Profile
+  saving remains unavailable in the Web UI. Updated Saved, Posts, rules, and
+  product/implementation design docs.
+
+## 2026-11-30T21:17:27Z
+
+- [Directory implementation audit] Reconciled Discovery documentation with the
+  current Web and API code. Recorded the sample-data UI, two tabs, placeholder
+  actions, existing listing/eligibility APIs, and remaining integration gaps.

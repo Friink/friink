@@ -6,7 +6,7 @@ permalinks.
 
 **Status:** Active  
 **Tier:** Standard  
-**Last edited:** 2026-11-30T20:49:59Z
+**Last edited:** 2026-11-30T21:13:05Z
 **Platforms:** Web and API
 
 ## Canonical ownership
@@ -42,9 +42,9 @@ owns selection and ordering; [Media](./media.md) owns upload mechanics.
   public post ID; cosmetic slug text is not the lookup key.
 - **POSTS-R-007:** Likes and Saves are unique durable reactions per user/content
   object. Like identity visibility follows privacy rules; Saves have no actor
-  list. Post Save/Unsave controls are disabled in the web UI under
-  [WEB-R-025](../rules.md#web-r-025-saved-feature-is-disabled-in-the-web-ui);
-  the save API and existing records remain supported.
+  list. Signed-in users can Save/Unsave posts in the Web UI; profile saving
+  remains API-backed without a Web action under
+  [WEB-R-026](../rules.md#web-r-026-saved-posts-are-available-without-saved-profiles).
 - **POSTS-R-008:** A post card's non-interactive area navigates to detail;
   controls, profile links, mentions, and quoted-post links retain their targets.
 - **POSTS-R-009:** Unavailable post details use a calm post-like unavailable
@@ -68,8 +68,8 @@ The composer supports text, replies, quotes, and submit-time image attachments.
 Its mention-enabled editor preserves focus when the user deletes all text, so
 the empty placeholder is a visual state rather than a forced focus change.
 Feed and detail cards show author identity, body, quoted content, expansion,
-replies, and Like actions. Post Save/Unsave controls are currently disabled
-in the web UI; saved records and API behavior are retained. Loading,
+replies, Like, and Save actions. The star control toggles the signed-in user's
+private saved relationship and displays the public save count. Loading,
 unavailable, private, empty, and error states remain explicit. A missing,
 deleted, private, or inaccessible
 direct post URL renders a post-like unavailable card without exposing a
@@ -91,11 +91,12 @@ marking the post deleted. The API continues to return a privacy-preserving
 404-equivalent for posts the viewer cannot access; the web maps that response
 to the unavailable-post state.
 
-The post options menu exposes `Delete post` only to the post owner. Post saving
-has no available web action; direct Saved routes redirect home. The underlying
-save API and existing relationships are unchanged. Deletion
-requires confirmation, calls the authenticated delete endpoint, and removes the
-post from the current feed or returns from its detail route after success.
+The post options menu exposes `Delete post` only to the post owner. Save and
+Unsave use the authenticated reaction API. The Saved Posts collection is at
+`/saved/posts`; see [Saved Items](./saved-items.md) for route, privacy, and list
+recovery behavior. Deletion requires confirmation, calls the authenticated
+delete endpoint, and removes the post from the current feed or returns from its
+detail route after success.
 
 On direct post-page reload, the app frame may appear while entry validation is
 pending, but post details, replies, and actions remain hidden until the
@@ -106,8 +107,8 @@ server-authorized post request succeeds. See [Account Access](./account-access.m
 - [ ] **POSTS-AC-001** Post, reply, and quote payloads enforce their kinds.
 - [ ] **POSTS-AC-002** Private visibility is enforced for all access paths.
 - [ ] **POSTS-AC-003** Canonical public URLs resolve by public ID.
-- [ ] **POSTS-AC-004** Like toggles are unique and retry-safe; the Save API
-      retains its unique durable behavior, but the web UI exposes no Save toggle.
+- [ ] **POSTS-AC-004** Like and Save toggles are unique and retry-safe; Save
+      updates the star state and Saved Posts list after success.
 - [ ] **POSTS-AC-005** Media failure does not leave half-created posts.
 - [x] **POSTS-AC-006** Owners can delete their posts from the post options menu.
 - [ ] **POSTS-AC-007** A direct post reload may show the app frame while

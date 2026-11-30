@@ -6,6 +6,7 @@ import { useAppShellState } from '@/components/app-shell-state-provider';
 import { ConnectionsScreen } from '@/components/connections-screen';
 import { SettingsScreen, type AppearanceMode } from '@/components/account-screens';
 import { ProfileScreen, type ProfileTab } from '@/components/profile-screen';
+import { SavedScreen } from '@/components/saved-screen';
 import { NavigationBar } from '@/components/navigationbar';
 import { TopBar } from '@/components/top-bar';
 import type { ActionMenuItem } from '@/components/action-menu';
@@ -401,6 +402,8 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
         return 'Profile';
       case 'connections':
         return 'Connections';
+      case 'saved':
+        return 'Saved';
       case 'directory':
         return 'Directory';
       case 'search':
@@ -430,6 +433,9 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
         break;
       case 'connections':
         router.push(`/${encodeURIComponent(user.username)}/connections`);
+        break;
+      case 'saved':
+        router.push('/saved/posts');
         break;
       case 'directory':
         router.push('/directory');
@@ -1270,6 +1276,14 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
                 ariaLabel="Control panel sections"
               />
             )}
+            {showTabs !== false && activeScreen === 'saved' && (
+              <Tabs
+                tabs={[{ id: 'posts', label: 'Posts' }]}
+                activeId="posts"
+                onChange={() => router.push('/saved/posts')}
+                ariaLabel="Saved sections"
+              />
+            )}
             {showTabs !== false && activeScreen === 'search' && (
               <Tabs
                 tabs={[{ id: 'all', label: 'All' }, { id: 'people', label: 'People' }, { id: 'posts', label: 'Posts' }, { id: 'messages', label: 'Messages' }]}
@@ -1373,6 +1387,7 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
                     />
                   )}
                   {activeScreen === 'directory' && <DirectoryScreen tab={directoryTab} />}
+                  {activeScreen === 'saved' && <SavedScreen posts={posts} onReply={handleReply} onQuote={handleQuote} onPostUpdated={handlePostUpdated} onPostDeleted={handlePostDeleted} onReactionError={(message) => addToast(message)} />}
                   {activeScreen === 'search' && <SearchScreen initialQuery={initialSearchQuery} />}
                   {activeScreen === 'notifications' && <NotificationsScreen notifications={visibleNotifications} onMarkRead={handleMarkNotificationRead} emptyMessage={notificationsUnreadOnly ? 'No unread notifications.' : notificationsTab === 'security' ? 'No security notifications yet.' : 'No notifications yet.'} />}
                   {activeScreen === 'settings' && (
