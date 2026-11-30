@@ -20,10 +20,9 @@ type AppShellRouteProps = {
   initialHomeFilter?: 'all' | 'following';
   initialMessagesTab?: 'all' | 'muted' | 'requests' | 'archived';
   initialSettingsTab?: 'general' | 'profile' | 'account' | 'subscription' | 'privacy';
-  initialSavedSection?: 'posts' | 'profiles';
 };
 
-export function AppShellRoute({ initialScreen, initialSearchQuery, connectionsUsername, initialConnectionsFilter = 'all', initialHomeFilter = 'all', initialMessagesTab = 'all', initialSettingsTab = 'general', initialSavedSection = 'posts' }: AppShellRouteProps) {
+export function AppShellRoute({ initialScreen, initialSearchQuery, connectionsUsername, initialConnectionsFilter = 'all', initialHomeFilter = 'all', initialMessagesTab = 'all', initialSettingsTab = 'general' }: AppShellRouteProps) {
   const router = useRouter();
   // Keep the server and first client render identical. Browser-only cached
   // metadata is hydrated in the effect below after React has mounted.
@@ -426,7 +425,7 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, connectionsUs
       : sessionError === 'offline'
         ? 'We couldn’t confirm your session. Your private content is still hidden.'
         : null;
-    return <AppShell key={`${user.id}-restoring`} user={user} onLogout={handleLogout} logoutError={logoutError} initialScreen={initialScreen} initialSearchQuery={initialSearchQuery} onUserChange={setUser} connectionsUsername={connectionsUsername} initialConnectionsFilter={initialConnectionsFilter} initialHomeFilter={initialHomeFilter} initialMessagesTab={initialMessagesTab} initialSettingsTab={initialSettingsTab} initialSavedSection={initialSavedSection} initialHomeFeed={entryHomeFeed} initialHomeFeedFilter={initialHomeFilter} initialHomeFeedPending={entryHomeFeedPending} entryPending entryMessage={entryMessage} entryRetrying={networkRefreshing} onRetryEntry={sessionError ? () => retryNetworkRecoveryRef.current() : undefined} onTakeMeBackEntry={cancelSessionRecovery} />;
+    return <AppShell key={`${user.id}-restoring`} user={user} onLogout={handleLogout} logoutError={logoutError} initialScreen={initialScreen} initialSearchQuery={initialSearchQuery} onUserChange={setUser} connectionsUsername={connectionsUsername} initialConnectionsFilter={initialConnectionsFilter} initialHomeFilter={initialHomeFilter} initialMessagesTab={initialMessagesTab} initialSettingsTab={initialSettingsTab} initialHomeFeed={entryHomeFeed} initialHomeFeedFilter={initialHomeFilter} initialHomeFeedPending={entryHomeFeedPending} entryPending entryMessage={entryMessage} entryRetrying={networkRefreshing} onRetryEntry={sessionError ? () => retryNetworkRecoveryRef.current() : undefined} onTakeMeBackEntry={cancelSessionRecovery} />;
   }
 
   if (!user) {
@@ -435,5 +434,5 @@ export function AppShellRoute({ initialScreen, initialSearchQuery, connectionsUs
     return <SessionRecoveryScreen status={status} appearance={appearance} onCancelRecovery={cancelSessionRecovery} onContinueRecovery={continueWaitingRecovery} onAddAccountAuthenticated={completeRecoveryAddAccount} isContinuingRecovery={isContinuingRecovery} onRefresh={() => retryNetworkRecoveryRef.current()} isRefreshing={networkRefreshing} onTakeMeBack={cancelSessionRecovery} onChooseLogin={() => { if (termination) clearSessionTermination(termination.id); clearAuthSession(); router.replace('/login?session_recovery=1'); }} accounts={recoveryAccounts} currentUsername={recoveryUsername} restoringAccountSlot={restoringAccountSlot} accountError={accountRecoveryError} onRestoreAccount={handleRestoreRememberedAccount} accountsLoading={recoveryAccountsLoading} onDiscoverAccounts={() => void discoverRecoveryAccounts()} />;
   }
 
-  return <AppShell key={`${user.id}-ready`} user={user} onLogout={handleLogout} logoutError={logoutError} initialScreen={initialScreen} initialSearchQuery={initialSearchQuery} onUserChange={setUser} connectionsUsername={connectionsUsername} initialConnectionsFilter={initialConnectionsFilter} initialHomeFilter={initialHomeFilter} initialMessagesTab={initialMessagesTab} initialSettingsTab={initialSettingsTab} initialSavedSection={initialSavedSection} initialHomeFeed={entryHomeFeed} initialHomeFeedFilter={initialHomeFilter} initialHomeFeedPending={entryHomeFeedPending} />;
+  return <AppShell key={`${user.id}-ready`} user={user} onLogout={handleLogout} logoutError={logoutError} initialScreen={initialScreen} initialSearchQuery={initialSearchQuery} onUserChange={setUser} connectionsUsername={connectionsUsername} initialConnectionsFilter={initialConnectionsFilter} initialHomeFilter={initialHomeFilter} initialMessagesTab={initialMessagesTab} initialSettingsTab={initialSettingsTab} initialHomeFeed={entryHomeFeed} initialHomeFeedFilter={initialHomeFilter} initialHomeFeedPending={entryHomeFeedPending} />;
 }

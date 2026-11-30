@@ -11,7 +11,7 @@ dates, platform scope, exact implementation files, related units, and source
 links. Detailed UX, technical contracts, and verification remain in the unit
 documents.
 
-**Last edited:** 2026-11-30T20:19:42Z
+**Last edited:** 2026-11-30T20:49:59Z
 **Rule policy:** Active rules describe behavior currently enforced by the product or an explicitly active implementation contract. Deferred, superseded, or retired decisions belong in [Rule history](#rule-history).
 
 ## How to read this file
@@ -341,22 +341,22 @@ Settings callers are migrated from the unmounted FastAPI auth routes.
 - **Platform:** Web/API
 - **File(s):** `api/app/models/post.py`, `api/app/models/user.py`, `api/app/services/reactions.py`, `api/app/routers/posts.py`, `api/app/routers/users.py`, `api/app/services/posts.py`, `web/components/feed-post.tsx`, `web/components/post-likes-modal.tsx`, `web/components/profile-screen.tsx`, `web/components/saved-screen.tsx`, `web/components/account-screens.tsx`, `docs/archives/like-and-star.md`
 
-- **What:** Signed-in users may Like/Unlike and Save/Unsave visible posts, replies, and quotes. Each user can have at most one Like and one Save per content object at a time. Like and Save counts are public aggregates for that content object; viewer-specific active state is returned only to an authenticated viewer.
+- **What:** Signed-in users may Like/Unlike visible posts, replies, and quotes through the web UI. The web Save/Unsave control is currently disabled; the authenticated API and durable, unique saved relationships remain supported. Like and Save counts are public aggregates for that content object; viewer-specific active state is returned only to an authenticated viewer.
 - **Edge cases:** Database unique constraints and a post row lock make retries and concurrent toggles idempotent. Self-Likes do not notify the owner. A confirmed Like by another user creates one in-app owner notification; Unlike and all Save operations are silent. Deleted, private, blocked, or otherwise inaccessible content cannot be reacted to and is omitted from the user's Liked/Saved lists. Direct unavailable post URLs render the neutral unavailable state.
 - **Privacy:** `likes_visible` defaults to true and is managed under Settings > Privacy. When disabled, the user's Like identity is omitted from actor lists and their Likes tab is hidden from other signed-in users, while counts and the user's own view remain intact. Saves have no actor list and are not controlled by this setting.
 
 ### WEB-R-016 — Saved Surfaces Use Stable Post And Profile Routes
 
-- **Status:** Active
-- **Effective:** 2026-11-30T20:19:42Z
+- **Status:** Deprecated — web Saved feature disabled by WEB-R-025
+- **Effective:** 2026-11-30T20:45:11Z
 - **Related units:** [profiles](units/profiles.md), [posts](units/posts.md), [saved-items](units/saved-items.md), [feed](units/feed.md)
-- **Source:** Current implementation
+- **Source:** Historical behavior; replaced by WEB-R-025
 - **Platform:** Web only
 - **File(s):** `web/app/saved/page.tsx`, `web/app/saved/posts/page.tsx`, `web/app/saved/profiles/page.tsx`, `web/app/starred/page.tsx`, `web/components/saved-screen.tsx`, `web/components/modal.tsx`, `web/components/feed-post.tsx`, `web/components/app-shell.tsx`, `web/components/side-drawer.tsx`, `web/app/globals.css`
 
-- **What:** The signed-in Saved area uses `/saved/posts` for the user's private saved-post feed and `/saved/profiles` for private saved profiles. `/saved` and legacy `/starred` redirect to `/saved/posts`. Profile saves are created from another user's profile action menu with a star-icon Save profile action and removed through the resulting Remove from saved action. Both routes keep loading, empty, and error states distinct; list errors provide an explicit retry. Saved-profile follow actions remain disabled until authenticated relationship status loads, and the row presents explicit Follow, Requested/cancel, and Following states. Following requires confirmation before unfollow.
-- **Edge cases:** Deleted or inaccessible saved posts are omitted without deleting the save relationship, so they can reappear if access is restored. Deactivated or pending-deletion profiles remain as removable unavailable rows without links or profile details; reactivation restores the saved row's details, while permanent account deletion removes the relationship through the database cascade. Initial-page and pagination failures retain already loaded rows and pause automatic pagination until retry; empty states appear only after a successful empty response. A failed follow-state lookup presents an unavailable state with retry rather than guessing Follow. Removing a profile from Saved does not change follow state. Blocking requires confirmation; success removes the row and provides feedback.
-- **Interaction:** Each post has one Save/Unsave control: the star in the lower counted action row. The redundant header star is not rendered. The adjacent Save count is display-only because Save actors are private.
+- **What:** Historical behavior used `/saved/posts` and `/saved/profiles` for private collections. This route and action contract is no longer current: web routes redirect to `/home`, and post/profile save actions and the Saved navigation item are not exposed. See WEB-R-025 for the current contract.
+- **Historical edge cases:** Deleted or inaccessible saved posts were omitted without deleting the save relationship, so they could reappear if access was restored. Deactivated or pending-deletion profiles remained as removable unavailable rows without links or profile details; reactivation restored the saved row's details, while permanent account deletion removed the relationship through the database cascade. Initial-page and pagination failures retained already loaded rows and paused automatic pagination until retry; empty states appeared only after a successful empty response. A failed follow-state lookup presented an unavailable state with retry rather than guessing Follow. Removing a profile from Saved did not change follow state. Blocking required confirmation; success removed the row and provided feedback.
+- **Historical interaction:** Each post had one Save/Unsave control in the lower counted action row, and Save counts were display-only because Save actors are private.
 
 ### WEB-R-017 — Sidebar Highlight Tracks Only Owned Profile Navigation
 
@@ -381,6 +381,18 @@ Settings callers are migrated from the unmounted FastAPI auth routes.
 
 - **What:** The search route places a funnel control between the query field and contextual ActionMenu. It opens one shared sort/filter modal. Sort state is URL-backed and supports Most relevant, Newest, and Oldest; People remains relevance-only. Date state is URL-backed and supports Any time, preset ranges, and inclusive custom bounds for Posts and Messages. Applying a refinement reloads results and the funnel shows an accent indicator when a non-default refinement is active.
 - **Edge cases:** Date controls are hidden for People and ignored outside supported result types. Custom ranges require both bounds and reject a start date later than the end date. Reset returns to Most relevant and Any time. Search authorization and visibility remain server-authoritative.
+
+### WEB-R-025 — Saved Feature Is Disabled in the Web UI
+
+- **Status:** Active
+- **Effective:** 2026-11-30T20:45:11Z
+- **Related units:** [saved-items](units/saved-items.md), [posts](units/posts.md), [profiles](units/profiles.md), [navigation](units/navigation.md)
+- **Source:** Current implementation
+- **Platform:** Web only
+- **File(s):** `web/components/feed-post.tsx`, `web/components/app-shell.tsx`, `web/lib/data.ts`, `web/app/saved/page.tsx`, `web/app/saved/posts/page.tsx`, `web/app/saved/profiles/page.tsx`, `web/app/starred/page.tsx`
+
+- **What:** The web UI exposes no post Save/Unsave control, profile Save action, Saved sidebar entry, or Saved collection surface. Direct visits to `/saved`, `/saved/posts`, `/saved/profiles`, and `/starred` redirect to `/home`.
+- **Edge cases:** Existing save relationships are preserved. Authenticated save APIs and backend privacy/uniqueness behavior remain unchanged; this rule disables only web access to the feature.
 
 ## Authentication & Accounts
 
@@ -1344,19 +1356,19 @@ site. See [BUG-AUTH-013](bugs.md#bug-auth-013--slotless-bootstrap-refresh-is-mis
 ### POST-R-014 — Web Post Cards Navigate And Expand Text Locally
 
 - **Status:** Active
-- **Effective:** 2026-08-30T00:00:00Z
+- **Effective:** 2026-11-30T20:45:11Z
 - **Related units:** [posts](units/posts.md)
 - **Source:** [archived RULES.md](archives/RULES.md)
 - **Platform:** Web only
 - **File(s):** `web/components/feed-post.tsx`, `web/app/globals.css`
 
 - **What:** Clicking a non-interactive area of a web post card opens the canonical post detail page. `Show more...` appears only when the body text exceeds four visible lines and expands that card in place instead of navigating.
-- **Edge cases:** Profile links, reply/quote/like/share, Save, overflow, and the `Show more...` button keep their own click behavior and do not trigger card navigation.
+- **Edge cases:** Profile links, reply/quote/like/share, overflow, and the `Show more...` button keep their own click behavior and do not trigger card navigation. Save controls are not rendered under [WEB-R-025](#web-r-025-saved-feature-is-disabled-in-the-web-ui).
 
 ### POST-R-015 — Post Utility Controls Use Plain Accent States
 
 - **Status:** Active
-- **Effective:** 2026-09-16T03:15:00Z
+- **Effective:** 2026-11-30T20:45:11Z
 - **Related units:** [feed](units/feed.md), [posts](units/posts.md)
 - **Source:** [feed unit](units/feed.md), [design implementation contract](../packages/design/design.md)
 - **Platform:** Web only
@@ -1368,8 +1380,9 @@ site. See [BUG-AUTH-013](bugs.md#bug-auth-013--slotless-bootstrap-refresh-is-mis
   use the current accent color on hover, focus, and press.
 - **Edge cases:** The utilities have no decorative border or outline and do not
   inherit the shared `.icon-button` minimum dimensions. The lower Comment,
-  Quote, Like, and Save actions use the same accent interaction states; Like
-  and Save retain the accent color while active.
+  Quote, and Like actions use the same accent interaction states; Like retains
+  the accent color while active. Save controls are not rendered under
+  [WEB-R-025](#web-r-025-saved-feature-is-disabled-in-the-web-ui).
 
 ## Notifications
 
@@ -2035,7 +2048,8 @@ The unit documents also carry local rule IDs for detailed traceability. These en
 | [saved-items](units/saved-items.md) | SAVED-R-001 | Saves are private to the saving user and have no actor list. |
 | [saved-items](units/saved-items.md) | SAVED-R-002 | Deleted, private, blocked, or inaccessible content is omitted |
 | [saved-items](units/saved-items.md) | SAVED-R-003 | One user has at most one active Save per content object. |
-| [saved-items](units/saved-items.md) | SAVED-R-004 | Saved-post navigation uses `/saved/posts`; legacy roots redirect. |
+| [saved-items](units/saved-items.md) | SAVED-R-004 | Saved routes redirect to `/home` while the web feature is disabled. |
+| [saved-items](units/saved-items.md) | WEB-R-025 | Post/profile saving and Saved routes are disabled in the web UI; stored relationships remain. |
 | [settings](units/settings.md) | SETTINGS-R-001 | Settings uses ordered addressable tabs: General, Profile, |
 | [settings](units/settings.md) | SETTINGS-R-002 | Profile fields Name, Username, About, and private Date of |
 | [settings](units/settings.md) | SETTINGS-R-003 | Username availability is a hint; API/database validation |
@@ -2065,6 +2079,7 @@ This section is limited to decisions that were deferred, superseded, or retired 
 |---|---|---|---|
 | AUTH-R-030 | Superseded by AUTH-R-008 | The former proactive web access-token refresh contract was replaced by reactive refresh after `TOKEN_EXPIRED`, coordinated across tabs. | 2026-09-21T00:00:00Z |
 | CHAT-R-013 | Deferred design proposal | Conversation-list rows may omit the redundant username, especially on narrow screens, to give the latest message more room; the username remains available in the conversation header and profile view. | 2026-09-23T02:06:46Z |
+| WEB-R-016 | Deprecated by WEB-R-025 | Saved collection routes and web Save actions were removed from the active UI; stored records and APIs remain supported. | 2026-11-30T20:45:11Z |
 
 ## Maintenance
 

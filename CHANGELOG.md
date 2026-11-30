@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30T20:49:59Z
+
+- [saved UI] Disabled post and profile saving controls, removed the Saved drawer
+  entry, and redirected Saved routes to `/home`. Existing saves and backend
+  APIs remain unchanged. Updated product rules and Saved, Posts, Profiles, and
+  design documentation. The targeted web TypeScript check passed.
+
 ## 2026-11-30T20:31:42Z
 
 - [bug register] Added BUG-WEB-001 for the Vercel TypeScript build failure,

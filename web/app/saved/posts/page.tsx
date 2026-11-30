@@ -1,5 +1,5 @@
-import { AppShellRoute } from '@/components/app-shell-route';
+import { redirect } from 'next/navigation';
 
 export default function SavedPostsPage() {
-  return <AppShellRoute initialScreen="saved" initialSavedSection="posts" />;
+  redirect('/home');
 }

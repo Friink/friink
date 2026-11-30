@@ -6,7 +6,7 @@ actions.
 
 **Status:** Active  
 **Tier:** Standard  
-**Last edited:** 2026-11-29T00:06:55Z
+**Last edited:** 2026-11-30T20:49:59Z
 **Platforms:** Web and API
 
 ## Canonical ownership
@@ -76,9 +76,10 @@ relationship, privacy, and blocking state.
 - **PROFILE-R-014:** Reply and Quote actions on profile posts open the shared
   contextual composer. The signed-in user's own profile also shows the
   standalone floating post composer; another user's profile keeps it hidden.
-- **PROFILE-R-015:** Another user's profile action menu exposes Save profile
-  with a star icon, then Remove from saved after saving; the signed-in user's
-  own profile does not expose a save action.
+- **PROFILE-R-015:** Profile saving is currently disabled in the web UI, so
+  neither another user's nor the signed-in user's profile action menu exposes
+  Save profile or Remove from saved. Saved-profile API/storage behavior remains
+  available; see [Saved Items](./saved-items.md).
 - **PROFILE-R-016:** Public profile identity and public posts/replies are
   readable without a session through the active `/profiles/{username}` API
   boundary. Better Auth is optional for viewer-specific blocking and private

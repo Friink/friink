@@ -1,12 +1,13 @@
 # Saved Items
 
-Saved Items provides private saved-post and saved-profile access.
+Saved Items defines private saved-post and saved-profile behavior. Its web UI
+is currently disabled; saved records and API behavior are retained.
 
-**Status:** Active
+**Status:** Partial
 **Tier:** Minimal  
-**Last edited:** 2026-11-30T20:24:26Z
+**Last edited:** 2026-11-30T20:49:59Z
 **Platforms:** Web and API
-**Canonical sources:** [WEB-R-015](../rules.md#web-r-015-post-likes-and-saves-are-durable-unique-reactions), [WEB-R-016](../rules.md#web-r-016-saved-surfaces-use-stable-post-and-profile-routes), [SAVED-R-001–008](#business-rules), `web/components/saved-screen.tsx`, and the authenticated save APIs.
+**Canonical sources:** [WEB-R-015](../rules.md#web-r-015-post-likes-and-saves-are-durable-unique-reactions), [WEB-R-025](../rules.md#web-r-025-saved-feature-is-disabled-in-the-web-ui), [SAVED-R-001–008](#business-rules), `web/components/saved-screen.tsx`, and the authenticated save APIs.
 
 ## Canonical ownership
 
@@ -22,26 +23,28 @@ availability; this unit defines how saved profiles respond to those states.
 - [Design System](../design-system.md) — supplies shared loading, empty, and
   recoverable error-state principles.
 
-## UX and flows
+## Current web status
 
-The Saved collection and its list-recovery UX are implemented locally.
-Browser/staging acceptance for the criteria below remains pending.
+Post Save/Unsave controls and profile Save actions are not shown. The Saved
+sidebar entry is removed. Direct visits to `/saved`, `/saved/posts`,
+`/saved/profiles`, and legacy `/starred` redirect to `/home`. Existing saved
+relationships remain in storage; the authenticated API endpoints and backend
+privacy rules are unchanged. There is no in-product Saved collection until the
+feature is re-enabled.
 
-The canonical saved-post route is `/saved/posts`. `/saved` and legacy
-`/starred` redirect there. Saved posts use the filled brand star. Save counts
-are display-only because Save actors are private. `/saved/profiles` lists the
-current user's private profile saves. The Saved `Posts`/`Profiles` tabs are
-owned by the application shell so the tab strip spans the main panel; saved
-content remains inside the shared capped content box.
+### Retained behavior if the web UI is re-enabled
+
+The prior canonical routes were `/saved/posts` and `/saved/profiles`; this route
+contract is inactive while the UI is disabled. Save counts were display-only
+because Save actors are private.
 
 ### Saved experience
 
 - Keep **Posts** and **Profiles** as separate, linkable routes. The selected
   section is reflected in the URL and survives refresh and browser navigation.
-- Save and remove posts with the star control. Keep ordinary post actions on
-  saved posts. Save and remove profiles from the profile action menu or Saved
-  profile row. Successful changes update the relevant list promptly; failures
-  retain or restore the item and provide recoverable feedback.
+- If re-enabled, expose Save/Unsave and profile-save actions; successful changes
+  update the relevant list promptly, while failures retain or restore the item
+  and provide recoverable feedback.
 - Show loading while each section fetches. A failed request shows a clear error
   and **Try again**; it must never be presented as an empty collection. Retry
   the affected section without changing the other section or the user's route.
@@ -94,19 +97,33 @@ successful empty response.
 - **SAVED-R-002:** Deleted, private, blocked, or inaccessible content is omitted
   from the user's saved list.
 - **SAVED-R-003:** One user has at most one active Save per content object.
-- **SAVED-R-004:** Saved-post navigation uses `/saved/posts`; legacy roots redirect.
-- **SAVED-R-005:** Profile saves are private, unique per viewer/profile pair,
-  and are created or removed from the profile action menu.
-- **SAVED-R-006:** A deactivated or pending-deletion saved profile remains as a
-  removable unavailable row without a link or profile details. Reactivation
-  restores its details; permanent deletion removes the relationship through
-  the account cascade.
-- **SAVED-R-007:** A saved-profile row renders its ProfileCard identity once and
-  uses a visible star-with-slash removal control.
-- **SAVED-R-008:** Available saved-profile rows expose Follow/Following state
-  and a More menu containing Remove from saved and Block user actions.
+- **SAVED-R-004:** The web routes `/saved`, `/saved/posts`, `/saved/profiles`,
+  and `/starred` redirect to `/home` while the feature UI is disabled.
+- **SAVED-R-005:** Profile saves remain private and unique per viewer/profile
+  pair in retained API/storage behavior; the web UI currently exposes no action
+  to create or remove them.
+- **SAVED-R-006:** A deactivated or pending-deletion saved profile remains as
+  an unavailable API row without identity details. Reactivation restores its
+  details; permanent deletion removes the relationship through the account
+  cascade. The web removal action is unavailable while the Saved UI is disabled.
+- **SAVED-R-007 (inactive UI contract):** If the saved-profile list is
+  re-enabled, a row renders its ProfileCard identity once and uses a visible
+  star-with-slash removal control.
+- **SAVED-R-008 (inactive UI contract):** If the saved-profile list is
+  re-enabled, available rows expose Follow/Following state and a More menu
+  containing Remove from saved and Block user actions.
 
-## Acceptance criteria
+## Current acceptance criteria
+
+- [x] **SAVED-AC-012** No post or profile save action or Saved sidebar entry is
+  exposed, and all Saved routes redirect to `/home` while stored records remain
+  untouched.
+
+## Reactivation acceptance criteria
+
+The following criteria describe the previously implemented UX and are inactive
+while the web feature is disabled. They must be verified again before restoring
+the Saved UI.
 
 - [ ] **SAVED-AC-001** Saved posts and profiles load only for their owning user.
 - [ ] **SAVED-AC-002** Save and Unsave are unique, repeat-safe, and update the

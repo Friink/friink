@@ -1,5 +1,5 @@
-import { AppShellRoute } from '@/components/app-shell-route';
+import { redirect } from 'next/navigation';
 
 export default function SavedProfilesPage() {
-  return <AppShellRoute initialScreen="saved" initialSavedSection="profiles" />;
+  redirect('/home');
 }

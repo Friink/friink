@@ -6,7 +6,6 @@ import { useAppShellState } from '@/components/app-shell-state-provider';
 import { ConnectionsScreen } from '@/components/connections-screen';
 import { SettingsScreen, type AppearanceMode } from '@/components/account-screens';
 import { ProfileScreen, type ProfileTab } from '@/components/profile-screen';
-import { SavedScreen } from '@/components/saved-screen';
 import { NavigationBar } from '@/components/navigationbar';
 import { TopBar } from '@/components/top-bar';
 import type { ActionMenuItem } from '@/components/action-menu';
@@ -45,10 +44,8 @@ import {
   listOutgoingFollowRequests,
   markAllNotificationsRead,
   getProfessionalRegistration,
-  getProfileSaveStatus,
   submitProfessionalRegistration,
   cancelProfessionalRegistration,
-  setProfileSave,
   listPosts,
   loadAuthSession,
   staffLogout,
@@ -90,7 +87,6 @@ type AppShellProps = {
   initialHomeFilter?: 'all' | 'following';
   initialMessagesTab?: 'all' | 'muted' | 'requests' | 'archived';
   initialSettingsTab?: 'general' | 'profile' | 'account' | 'subscription' | 'privacy';
-  initialSavedSection?: 'posts' | 'profiles';
   profileTab?: ProfileTab;
   onProfileTabChange?: (tab: ProfileTab) => void;
   entryPending?: boolean;
@@ -121,7 +117,7 @@ function getInitials(username: string) {
   );
 }
 
-export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', initialSearchQuery, profileUser, profilePosts, profileReplies = [], children, floatingBarContent, showTabs, showFloatingBar = true, onUserChange, profileStats, profileLikedPosts: profileLikedPostsProp, profileLikedPostsHasMore = false, profileLikedPostsLoading = false, onLoadMoreProfileLikedPosts, profileConnectionsBasePath, connectionsUsername, initialConnectionsFilter = 'all', initialHomeFilter = 'all', initialMessagesTab = 'all', initialSettingsTab = 'general', initialSavedSection = 'posts', profileTab = 'posts', onProfileTabChange, entryPending = false, entryMessage, entryRetrying = false, initialHomeFeed = null, initialHomeFeedFilter = 'all', initialHomeFeedPending = false, onRetryEntry, onTakeMeBackEntry }: AppShellProps) {
+export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', initialSearchQuery, profileUser, profilePosts, profileReplies = [], children, floatingBarContent, showTabs, showFloatingBar = true, onUserChange, profileStats, profileLikedPosts: profileLikedPostsProp, profileLikedPostsHasMore = false, profileLikedPostsLoading = false, onLoadMoreProfileLikedPosts, profileConnectionsBasePath, connectionsUsername, initialConnectionsFilter = 'all', initialHomeFilter = 'all', initialMessagesTab = 'all', initialSettingsTab = 'general', profileTab = 'posts', onProfileTabChange, entryPending = false, entryMessage, entryRetrying = false, initialHomeFeed = null, initialHomeFeedFilter = 'all', initialHomeFeedPending = false, onRetryEntry, onTakeMeBackEntry }: AppShellProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -140,8 +136,6 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
   const [connectionActionBusy, setConnectionActionBusy] = useAppShellState(user.id, 'connectionActionBusy', false);
   const [profileBlockOpen, setProfileBlockOpen] = useAppShellState(user.id, 'profileBlockOpen', false);
   const [profileBlockBusy, setProfileBlockBusy] = useAppShellState(user.id, 'profileBlockBusy', false);
-  const [profileSaved, setProfileSaved] = useAppShellState<boolean | null>(user.id, 'profileSaved', null);
-  const [profileSaveBusy, setProfileSaveBusy] = useAppShellState(user.id, 'profileSaveBusy', false);
   const [professionalRegistration, setProfessionalRegistration] = useAppShellState<ProfessionalRegistration | null>(user.id, 'professionalRegistration', null);
   const [registrationModalOpen, setRegistrationModalOpen] = useAppShellState(user.id, 'registrationModalOpen', false);
   const [registrationInstitute, setRegistrationInstitute] = useAppShellState(user.id, 'registrationInstitute', '');
@@ -197,15 +191,6 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
     getProfessionalRegistration(session.accessToken)
       .then(setProfessionalRegistration)
       .catch(() => setProfessionalRegistration(null));
-  }, [activeScreen, profileUser]);
-  useEffect(() => {
-    setProfileSaved(null);
-    if (activeScreen !== 'profile' || !profileUser) return;
-    const session = loadAuthSession();
-    if (!session) return;
-    getProfileSaveStatus(session.accessToken, profileUser.username)
-      .then((status) => setProfileSaved(status.saved))
-      .catch(() => setProfileSaved(false));
   }, [activeScreen, profileUser]);
   const sidebarActiveScreen: Screen | null = activeScreen === 'post' || (activeScreen === 'profile' && profileUser)
     ? null
@@ -266,27 +251,8 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
   };
   const profileMenuItems: ActionMenuItem[] = profileUser ? [
     {
-      label: profileSaved ? 'Remove from saved' : 'Save profile',
-      icon: 'fa-star',
-      disabled: profileSaved === null || profileSaveBusy,
-      onClick: () => {
-        const session = loadAuthSession();
-        if (!session || profileSaved === null) return;
-        const nextSaved = !profileSaved;
-        setProfileSaveBusy(true);
-        void setProfileSave(session.accessToken, profileUser.username, nextSaved)
-          .then(() => {
-            setProfileSaved(nextSaved);
-            addToast(nextSaved ? 'Profile saved.' : 'Profile removed from Saved.', 'success');
-          })
-          .catch((error) => addToast(error instanceof Error ? error.message : 'Could not update saved profile.'))
-          .finally(() => setProfileSaveBusy(false));
-      },
-    },
-    {
       label: 'Block user',
       icon: 'fa-ban',
-      dividerBefore: true,
       onClick: () => setProfileBlockOpen(true),
     },
   ] : [
@@ -435,8 +401,6 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
         return 'Profile';
       case 'connections':
         return 'Connections';
-      case 'saved':
-        return 'Saved';
       case 'directory':
         return 'Directory';
       case 'search':
@@ -466,9 +430,6 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
         break;
       case 'connections':
         router.push(`/${encodeURIComponent(user.username)}/connections`);
-        break;
-      case 'saved':
-        router.push('/saved/posts');
         break;
       case 'directory':
         router.push('/directory');
@@ -1309,14 +1270,6 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
                 ariaLabel="Control panel sections"
               />
             )}
-            {showTabs !== false && activeScreen === 'saved' && (
-              <Tabs
-                tabs={[{ id: 'posts', label: 'Posts' }, { id: 'profiles', label: 'Profiles' }]}
-                activeId={initialSavedSection}
-                onChange={(id) => router.push(`/saved/${id}`)}
-                ariaLabel="Saved sections"
-              />
-            )}
             {showTabs !== false && activeScreen === 'search' && (
               <Tabs
                 tabs={[{ id: 'all', label: 'All' }, { id: 'people', label: 'People' }, { id: 'posts', label: 'Posts' }, { id: 'messages', label: 'Messages' }]}
@@ -1419,7 +1372,6 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
                       removeFollowerBusyHandle={removeFollowerBusyHandle}
                     />
                   )}
-                  {activeScreen === 'saved' && <SavedScreen section={initialSavedSection} posts={posts} onReply={handleReply} onQuote={handleQuote} onPostUpdated={handlePostUpdated} onPostDeleted={handlePostDeleted} onReactionError={(message) => addToast(message)} onActionSuccess={(message) => addToast(message, 'success')} />}
                   {activeScreen === 'directory' && <DirectoryScreen tab={directoryTab} />}
                   {activeScreen === 'search' && <SearchScreen initialQuery={initialSearchQuery} />}
                   {activeScreen === 'notifications' && <NotificationsScreen notifications={visibleNotifications} onMarkRead={handleMarkNotificationRead} emptyMessage={notificationsUnreadOnly ? 'No unread notifications.' : notificationsTab === 'security' ? 'No security notifications yet.' : 'No notifications yet.'} />}

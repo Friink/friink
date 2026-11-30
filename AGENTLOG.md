@@ -1,5 +1,26 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-30T20:49:59Z — Disable Saved UI
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Disable post/profile saving and Saved navigation/routes, then
+  document the current behavior.
+- Changes Made: Removed the post Save action and count, profile Save action and
+  status lookup, Saved sidebar item and shell screen, and redirected all Saved
+  route entry points to `/home`. Saved API behavior and stored relationships
+  were retained. Updated WEB-R-025 and the Saved, Posts, Profiles, product
+  design, and implementation design documentation.
+- Files: `web/components/feed-post.tsx`, `web/components/app-shell.tsx`,
+  `web/components/app-shell-route.tsx`, `web/components/side-drawer.tsx`,
+  `web/lib/data.ts`, Saved route pages, `docs/rules.md`,
+  `docs/units/saved-items.md`, `docs/units/posts.md`,
+  `docs/units/profiles.md`, `docs/design-system.md`,
+  `packages/design/design.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: `tsc --noEmit -p web/tsconfig.json` passed;
+  `git diff --check` passed. No full build, automated suite, or browser
+  acceptance was run.
+
 # 2026-11-30T20:31:42Z — Register Production Build Failure
 
 - Agent: Codex

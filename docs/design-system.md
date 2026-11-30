@@ -6,7 +6,7 @@ product-level design language that should remain consistent across the public
 site, authentication flows, and signed-in application.
 
 **Status:** Active  
-**Last edited:** 2026-11-30T20:24:26Z
+**Last edited:** 2026-11-30T20:49:59Z
 **Implementation contract:** [`packages/design/design.md`](../packages/design/design.md)  
 **Token source:** [`web/theme.config.ts`](../web/theme.config.ts)  
 **Shared styling source:** [`web/app/globals.css`](../web/app/globals.css)
@@ -63,7 +63,8 @@ contract rather than repeated here.
   size. The shared tab container also renders a subtle
   full-width bottom rule, but selected tabs have no background fill.
 - Post actions use the current accent color on hover, keyboard focus, and
-  press; persistent Like and Save states also retain the accent color.
+  press; active Like controls retain the accent color. Save controls are
+  currently disabled in the web UI.
 - Signup password and username guidance uses full-width left alignment;
   satisfied password requirements and a valid username rule use the current
   accent color.
@@ -176,8 +177,9 @@ The exact widths, heights, breakpoints, and token names are defined in
 
 - Use the shared application shell for signed-in surfaces.
 - Use the global header for utilities such as Search, Chat, and Notifications.
-- Use the drawer for personal identity, network navigation, Saved, Directory,
-  Settings, and staff discoverability.
+- Use the drawer for personal identity, available network navigation,
+  Directory, Settings, and staff discoverability. Saved is currently disabled
+  in the web UI and does not appear in the drawer.
 - Show the signed-in user's 44×44px avatar and `@username` in the Profile
   drawer row. Truncate long usernames with an ellipsis before the separate
   right-side account switcher. The expanded switcher must reserve a compact
