@@ -1,5 +1,31 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-30T20:31:42Z — Register Production Build Failure
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Record the supplied Vercel build failure in the bug register
+  and patch it.
+- Changes Made: Added BUG-WEB-001 with the build evidence, confirmed missing
+  import root cause, local fix status, and pending Vercel acceptance. The import
+  patch was completed before registration.
+- Files: `docs/bugs.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Local TypeScript check and `git diff --check` passed;
+  Vercel build confirmation remains pending.
+
+# 2026-11-30T20:29:37Z — Fix Notification Count Build Errors
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Diagnose and fix the TypeScript errors in the supplied
+  Vercel build log.
+- Changes Made: Restored the missing `getUnreadNotificationCount` import in
+  `AppShell`; both reported call sites then resolve their response type from
+  the API helper. No API or notification behavior changed.
+- Files: `web/components/app-shell.tsx`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: `tsc --noEmit -p web/tsconfig.json` passed; the supplied
+  Vercel build was not rerun.
+
 # 2026-11-30T20:24:26Z — Audit Documentation Against Completed UX
 
 - Agent: Codex

@@ -1,7 +1,7 @@
 # Friink bug register
 
 **Status:** Active triage plan
-**Last edited:** 2026-11-30T19:12:01Z
+**Last edited:** 2026-11-30T20:31:42Z
 
 ## Instructions for agents
 
@@ -47,6 +47,7 @@ acceptance is separate from a local implementation or code review.
 
 | ID | Current validity assessment | Next work | Closure evidence |
 |---|---|---|---|
+| [BUG-WEB-001](#bug-web-001--production-build-fails-on-missing-notification-count-helper) | Fixed locally; deployment build confirmation pending. | Rerun the production build from a commit containing the import fix. | Vercel production build completes type checking and the build successfully; record the deployed commit/build. |
 | [BUG-AUTH-006](#bug-auth-006--refresh-grace-replay-forks-token-family) | Fixed in the current implementation; staging testing is in progress. | Complete staging concurrent, retry, lost-response, and stale-after-grace checks. | Staging proves one active child per family for retries, while unrelated stale reuse still revokes the family; record build and row/event evidence. |
 | [BUG-AUTH-008](#bug-auth-008--account-switching-can-race-across-open-tabs) | Still actionable by report: the switcher became disabled after switching with several tabs. Cross-tab lock patch exists, but the failure state and current-build reproduction are not captured. | Reproduce on the identified staging build; capture each tab's selected slot/busy state and switch request status/duration. Distinguish a pending request from stale UI or recovery overlay before patching. | Repeat switches succeed and controls recover after success, failure, and timeout in multiple tabs; capture the feed-load HTTP status separately or split that symptom into its own bug. If absent on current build, record the same scenario and close as not reproduced. |
 | [BUG-AUTH-009](#bug-auth-009--session-ended-recovery-ownership-can-leave-close-inoperative) | The code-level failure and user-reported Close issue are addressed locally; staging ownership behavior still needs acceptance. | Verify notice synchronization, takeover from the waiting screen, serialized recovery against account switching/logout, and the modal close busy state in multiple tabs. | Owner and waiter states, Close/X, account selection, and Add account each complete once and converge across tabs; no enabled action is inert. |
@@ -143,6 +144,72 @@ Copy this template for a new defect and replace every placeholder:
 ```
 
 ## Defect entries
+
+## BUG-WEB-001 — Production build fails on missing notification count helper
+
+- **Status:** Fixed locally; deployment build confirmation pending
+- **Reported/updated:** 2026-11-30T20:31:42Z
+- **Affected area:** Web AppShell notification count refresh and mark-all rollback; `web/components/app-shell.tsx`
+- **Environment:** Vercel production build; reported commit `1a6173c` on `main`
+- **Severity:** high
+
+### Bug summary
+
+The production build fails TypeScript validation because AppShell calls
+`getUnreadNotificationCount` without importing it.
+
+### Reproduction
+
+1. Run the Vercel build for the reported `main` commit `1a6173c`.
+2. Allow the optimized Next.js compilation to finish and TypeScript validation
+   to run.
+3. Observe TS2552 at the two `getUnreadNotificationCount` call sites and
+   follow-on implicit-`any` errors for their response callbacks.
+
+### Expected behavior
+
+The helper is imported from the auth API module, its response type is inferred,
+and the production build passes TypeScript validation.
+
+### Actual behavior
+
+Vercel compilation succeeds, then TypeScript exits with TS2552 at AppShell lines
+663 and 1093. The callbacks at lines 664 and 1094 also fail with TS7006 because
+the unresolved helper provides no response type.
+
+### Root cause
+
+- **Confirmed:** The AppShell import list omitted `getUnreadNotificationCount`
+  while the notification count refresh and mark-all rollback handlers still
+  called it. Restoring the helper import resolves the missing symbol and lets
+  TypeScript infer both callback parameter types.
+- **Open questions:** The supplied build log did not include a date or Vercel
+  deployment URL; no post-fix Vercel build has been run yet.
+
+### Proposed fix
+
+Implemented locally: restore `getUnreadNotificationCount` in the auth API
+imports in AppShell. No endpoint or notification behavior changed. Rerun the
+Vercel production build from a commit containing this change to complete
+acceptance.
+
+### Tests and verification
+
+- **Required:** Confirm the Vercel production build completes TypeScript
+  validation and the full build on the commit containing this fix.
+- **Completed:** `tsc --noEmit -p web/tsconfig.json` passed locally, and
+  `git diff --check` passed. Vercel build confirmation is pending.
+
+### Noteworthy
+
+The implicit-`any` callback errors were downstream of the missing helper
+import. This patch changes only the client import and has no API behavior
+impact.
+
+### Related documentation and implementation
+
+- [Notifications unit](units/notifications.md)
+- [AppShell implementation](../web/components/app-shell.tsx)
 
 ## BUG-AUTH-017 — Public-site guard does not recognize Better Auth sessions
 

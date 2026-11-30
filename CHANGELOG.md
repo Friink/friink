@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-30T20:31:42Z
+
+- [bug register] Added BUG-WEB-001 for the Vercel TypeScript build failure,
+  recorded the confirmed missing-import cause and local fix, and left deployment
+  build confirmation pending.
+
+## 2026-11-30T20:29:37Z
+
+- [web build] Restored the `getUnreadNotificationCount` import used by the
+  AppShell count refresh and mark-all rollback handlers. This fixes the
+  TypeScript errors reported by the Vercel production build; a local web
+  TypeScript check passed. The Vercel build was not rerun; no API behavior
+  changed.
+
 ## 2026-11-30T20:24:26Z
 
 - [UX documentation audit] Aligned the product design system with the

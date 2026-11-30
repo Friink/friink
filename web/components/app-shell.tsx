@@ -34,6 +34,7 @@ import {
   createPost,
   blockUser,
   getConnectionStatus,
+  getUnreadNotificationCount,
   listFollowers,
   listFollowing,
   listIncomingFollowRequests,
