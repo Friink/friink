@@ -6,7 +6,7 @@ NavigationBar, drawer, or tabs.
 
 **Status:** Active  
 **Tier:** Minimal  
-**Last edited:** 2026-11-28T22:16:12Z
+**Last edited:** 2026-11-30T22:30:30Z
 **Platforms:** Web  
 **Canonical sources:** [Product rules](../rules.md), [Design system](../design-system.md), [Design implementation contract](../../packages/design/design.md)
 
@@ -25,6 +25,8 @@ owns existing contextual navigation; Tabs own section selection.
 - [Account Access](./account-access.md) — remembered-account switcher behavior
   and its menu.
 - [Settings](./settings.md) — settings navigation.
+- [Discovery](./discovery.md) — professional directory capability referenced
+  as an optional form of support on the public landing page.
 - [Design System](../design-system.md) — shared visual and interaction rules.
 
 ## Product definition
@@ -34,6 +36,18 @@ the established search, chat-unread, and notification interactions.
 
 ## UX and interaction
 
+- `/` serves the public landing page with the existing header, signed-out entry
+  guard, and account creation links. Its title is `Friink | A place for
+  humans.` and its description names mental wellbeing, community, and optional
+  professional support. The page centers speaking freely and finding community
+  through posts, connections, and chat; professional support is presented as
+  an option visitors can explore at their own pace. It keeps the existing feed
+  preview, official Friink logos, and public landscape photo. It has no plans
+  section; paid plans are not available for checkout. Header links point to
+  Community and Professional support. CTA styling follows the public brand
+  behavior: solid green primary, outlined green secondary, black hover/focus
+  fill, and a short arrow motion on primary actions. The previous homepage is
+  preserved at `/retired`. The closing section and footer use light surfaces in light mode and dark surfaces in dark mode; the footer switches between the official black and white marks. The hero caption strip below the main content is omitted.
 - Desktop keeps the full Friink lockup in the leading area and centers the page
   title. The logo links to Home and is 40px high; there is a 16px gap between
   the hamburger or Back control and the logo.

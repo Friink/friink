@@ -9,9 +9,15 @@ import styles from '@/app/landing.module.css';
 
 type HeaderProps = {
   page?: 'landing' | 'subscriptions';
+  landingLinks?: { label: string; href: string }[];
 };
 
-export function Header({ page = 'landing' }: HeaderProps) {
+const defaultLandingLinks = [
+  { label: 'Our vision', href: '#vision' },
+  { label: 'Plans', href: '#plans' },
+];
+
+export function Header({ page = 'landing', landingLinks = defaultLandingLinks }: HeaderProps) {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -33,10 +39,7 @@ export function Header({ page = 'landing' }: HeaderProps) {
         </Link>
         <div className={styles.navActions}>
           {page === 'landing' ? (
-            <>
-              <a className={styles.navLink} href="#vision">Our vision</a>
-              <Link className={styles.navLink} href="#plans">Plans</Link>
-            </>
+            landingLinks.map(({ label, href }) => <Link key={href} className={styles.navLink} href={href}>{label}</Link>)
           ) : null}
           {sessionChecked && session ? (
             <>

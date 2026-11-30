@@ -1,5 +1,78 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-30T21:46:13Z — Restore Friink Public Accent
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Keep the temporary public landing concept aligned with the
+  real Friink accent color.
+- Changes Made: Set the concept's shared accent to the public brand green
+  `#33aa55` in both themes, removed the dark-theme accent override, and aligned
+  primary button hover colors with the current public landing page.
+- Files: `web/app/temp/temp.module.css`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Browser preview at `http://localhost:3001/temp` showed
+  the corrected green on the live page; `git diff --check` passed.
+
+# 2026-11-30T21:44:38Z — Replace Launch Newsletter With Live CTA
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Update `/temp` because Friink is live and the launch
+  newsletter invitation is no longer relevant.
+- Changes Made: Removed the preview page's email subscription form and replaced
+  its closing section with a live-status message and a direct account creation
+  link. Updated the navigation unit note; `/` remains unchanged.
+- Files: `web/app/temp/page.tsx`, `web/app/temp/temp.module.css`,
+  `docs/units/navigation.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: The hot-reloaded page at `http://localhost:3001/temp`
+  showed the `Friink is live` close and `Create your account` action, with the
+  newsletter section removed. `git diff --check` passed.
+
+# 2026-11-30T21:42:35Z — Load Landing Preview On Port 3001
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Move the temporary landing preview to localhost port 3001.
+- Changes Made: Stopped the unresponsive port-3000 preview, started the Web
+  Next.js server with an isolated `.next-preview` cache on port 3001, and opened
+  `/temp` in the in-app browser. Next.js generated the matching type references
+  in `web/tsconfig.json` and `web/next-env.d.ts`.
+- Files: `web/tsconfig.json`, `web/next-env.d.ts`, `CHANGELOG.md`, and
+  `AGENTLOG.md`.
+- Verification Status: Browser showed `Friink | A calmer place to connect`,
+  the hero, feature sections, plan cards, and signup form at
+  `http://localhost:3001/temp`. `git diff --check` passed.
+
+# 2026-11-30T21:36:01Z — Isolate Local Preview Cache
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Load the new landing concept at the requested localhost URL.
+- Changes Made: Added an optional `NEXT_DIST_DIR` override to the Web Next.js
+  config and ignored `.next-preview`, preserving `.next` as the default while
+  letting the temporary server avoid a locked existing development cache.
+- Files: `web/next.config.mjs`, `web/.gitignore`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Covered by the subsequent successful port-3001 browser
+  verification.
+
+# 2026-11-30T21:32:07Z — Temporary Public Landing Concept
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Create a temporary landing page at `/temp` for review,
+  leaving the main page in place until the concept is approved.
+- Changes Made: Added a responsive concept page with a composed feed preview,
+  feature explanation, brand story, Free and planned paid plan cards, email
+  subscription form, metadata, and a link back to the current site. Reused the
+  existing public header, route guard, and newsletter form. Documented the
+  preview route; `/` remains unchanged.
+- Files: `web/app/temp/page.tsx`, `web/app/temp/temp.module.css`,
+  `docs/units/navigation.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Local web TypeScript check and `git diff --check`
+  passed. Browser rendering could not be verified because Next.js hit an
+  `EPERM` lock while removing an existing `.next/dev` path; npm network access
+  was unavailable for the fallback `npx` invocation.
+
 # 2026-11-30T21:07:38Z — Scope Switcher Styling To Web
 
 - Agent: Codex
@@ -17634,3 +17707,158 @@ HEADER INTEGRITY RULE: This header is append-only. Never remove, reword, shorten
   `AGENTLOG.md`.
 - Verification Status: Pending Markdown diff and local link checks; no code or
   API behavior changed.
+# 2026-11-30T21:51:23Z — Use Official Friink Logos On Landing Concept
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Use both official Friink logo forms on the temporary landing page.
+- Changes Made: Replaced the mock feed's text wordmark with the official full
+  lockup and the manifesto/footer marks with the official ii mark. Added the
+  Next Image import used by those assets; / remains unchanged.
+- Files: web/app/temp/page.tsx, web/app/temp/temp.module.css,
+  CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Browser preview at http://localhost:3001/temp loaded;
+  the accessibility tree showed the branded feed image and the complete page.
+# 2026-11-30T21:53:16Z — Align Temporary Landing Calls To Action
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Make temporary landing page CTAs follow the existing design and interactions.
+- Changes Made: Matched primary and secondary CTA dimensions, green and outlined
+  treatments, black hover/focus fill, arrow animation, and link hover behavior
+  to the current public landing page. Updated the navigation unit note; /
+  remains unchanged.
+- Files: web/app/temp/page.tsx, web/app/temp/temp.module.css,
+  docs/units/navigation.md, CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Reloaded http://localhost:3001/temp; the browser showed
+  the full page and CTA links. git diff --check passed.
+# 2026-11-30T21:54:44Z — Reuse Public Vision Image In Live Section
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Show the existing public site's vision image in the Friink is live section.
+- Changes Made: Reused the current site's forest and lake image beside the live
+  signup copy. Added a responsive desktop grid and mobile stacked layout, and
+  updated the navigation unit note. The main / page is unchanged.
+- Files: web/app/temp/page.tsx, web/app/temp/temp.module.css,
+  docs/units/navigation.md, CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Pending browser review at http://localhost:3001/temp.
+# 2026-11-30T21:55:33Z — Remove Decorative Hero Dot
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Remove the odd round element beside the hero's "A place for humans" label.
+- Changes Made: Removed the decorative dot element and its CSS, retaining the
+  label's spacing and typography. Recorded the /temp hero treatment in the
+  navigation unit document; / remains unchanged.
+- Files: web/app/temp/page.tsx, web/app/temp/temp.module.css,
+  docs/units/navigation.md, CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Pending browser review at http://localhost:3001/temp.
+# 2026-11-30T21:57:30Z — Promote Reviewed Landing Page
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Move the existing homepage to /retired and promote /temp to /.
+- Changes Made: Moved the reviewed temporary page into the app root and the
+  former root page under /retired. Updated stylesheet/component import paths
+  and documented the new route ownership. Shared components and the signed-in
+  app routes are unchanged.
+- Files: web/app/page.tsx, web/app/retired/page.tsx,
+  docs/units/navigation.md, CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Pending browser verification of / and /retired at
+  http://localhost:3001.
+# 2026-11-30T21:59:23Z — Carry Retired Homepage Metadata To Root
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Export the metadata/tags and title from /retired to /.
+- Changes Made: Matched / to the retired page's absolute title. The page's
+  generated metadata tags continue to inherit from the app layout. Updated the
+  navigation unit document.
+- Files: web/app/page.tsx, docs/units/navigation.md, CHANGELOG.md, and
+  AGENTLOG.md.
+- Verification Status: Pending browser title check at http://localhost:3001/.
+# 2026-11-30T22:14:31Z — Refocus Landing Page On Wellbeing And Support
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Show the homepage sections focused on speaking freely, community, and optional professional help.
+- Changes Made: Reframed the hero around mental wellbeing and speaking freely;
+  recast the community cards around posts, connections, and chat; added an
+  optional professional-support section; removed plan cards; reused the current
+  Friink logos, feed preview, and landscape photo; and updated header links.
+  The directory remains partial, and no directory URL or booking flow was
+  added. Updated Navigation and Discovery unit notes.
+- Files: web/app/page.tsx, web/app/temp/temp.module.css,
+  web/components/public-header.tsx, docs/units/navigation.md,
+  docs/units/discovery.md, CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Pending browser review of the updated homepage at
+  http://localhost:3001/.
+# 2026-11-30T22:17:10Z — Match Live Section And Footer To Theme
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Correct the Friink is live section and footer so they follow the light/dark theme.
+- Changes Made: Applied a light landing surface, dark text, and public footer
+  colors in light mode; preserved dark surfaces and contrast in dark mode; and
+  switched the footer logo between official black and white mark assets.
+  Updated the navigation unit note.
+- Files: web/app/page.tsx, web/app/temp/temp.module.css,
+  docs/units/navigation.md, CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Pending browser refresh at http://localhost:3001/ and git diff --check.
+# 2026-11-30T22:20:01Z — Separate Hero Strip Captions
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Explain and fix the concatenated START WITH WHAT IS ON YOUR MIND / SCROLL TO EXPLORE line.
+- Changes Made: Kept the two hero-strip captions distinct with a guaranteed
+  gap and wrapping when they do not fit on one row. Documented this layout
+  behavior.
+- Files: web/app/temp/temp.module.css, docs/units/navigation.md,
+  CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Pending responsive browser review at http://localhost:3001/ and git diff --check.
+
+# 2026-11-30T22:23:29Z — Unify Landing Closing Theme
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Fix the Friink is live section so it follows the footer in light and dark themes.
+- Changes Made: The closing section and footer now use shared theme variables for their surface and border; footer text also uses the shared theme token. Updated Navigation unit notes.
+- Files: web/app/temp/temp.module.css, docs/units/navigation.md, CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Pending browser light/dark review and git diff --check.
+
+# 2026-11-30T22:25:23Z — Remove Landing Hero Caption Strip
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Remove the caption strip shown in the user's attached image.
+- Changes Made: Removed both the hero's START WITH WHAT IS ON YOUR MIND label and SCROLL TO EXPLORE cue, along with their styles. Updated Navigation unit notes.
+- Files: web/app/page.tsx, web/app/temp/temp.module.css, docs/units/navigation.md, CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Pending localhost browser review and git diff --check.
+
+# 2026-11-30T22:27:27Z — Revert Two Recent Landing Changes
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Revert the two most recent landing-page changes.
+- Changes Made: Restored the hero caption strip and restored the prior separate theme styles for the closing section and footer. Reconciled the Navigation unit notes.
+- Files: web/app/page.tsx, web/app/temp/temp.module.css, docs/units/navigation.md, CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Pending browser review and git diff --check.
+
+# 2026-11-30T22:30:30Z — Remove Hero Caption Line
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Delete the combined START WITH WHAT IS ON YOUR MIND / SCROLL TO EXPLORE line below the hero.
+- Changes Made: Removed the hero caption strip and the associated spacing, border, and theme styles. Updated Navigation unit notes.
+- Files: web/app/page.tsx, web/app/temp/temp.module.css, docs/units/navigation.md, CHANGELOG.md, and AGENTLOG.md.
+- Verification Status: Pending localhost refresh and git diff --check.
+
+# 2026-11-30T22:36:18Z — Verify Homepage Production Build
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Check whether the reviewed homepage is ready for the user to push to production.
+- Changes Made: Ran the Webpack production build; compilation, TypeScript, static generation, and page optimization completed. Restored generated build cache/type references. No Git commit or deployment was performed; user will publish.
+- Files: CHANGELOG.md and AGENTLOG.md.
+- Verification Status: Production build succeeded with NEXT_DIST_DIR=.next-release and --webpack; git diff --check passed.

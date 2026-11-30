@@ -6,7 +6,7 @@ surfaces. Cross-surface search belongs to [Search](./search.md).
 **Status:** Partial — the directory shell and listing API exist, but the Web
 screen still uses sample data and placeholder actions.
 **Tier:** Standard
-**Last edited:** 2026-11-30T21:18:50Z
+**Last edited:** 2026-11-30T22:14:31Z
 **Platforms:** Web and API
 **Canonical sources:** [Rule index](../rules.md),
 `web/components/screens.tsx`, `web/components/app-shell.tsx`,
@@ -28,6 +28,8 @@ staff registration decisions belong to [Staff Admin](./staff-admin.md).
 - [Posts](./posts.md) — owns content shown in discovery results.
 - [Connections](./connections.md) — owns follow relationships and their mutations.
 - [Subscriptions](./subscriptions.md) — owns plan state used by directory eligibility.
+- [Navigation](./navigation.md) — owns the public landing entry point that
+  presents professional support as an optional path.
 - [Staff Admin](./staff-admin.md) — owns registration review decisions consumed by the directory.
 - [Design System](../design-system.md) — owns shared directory-row and surface contracts.
 
@@ -52,6 +54,11 @@ The current Web directory is a partial presentation. It does not yet consume
 the real listing endpoint. The API already exposes a directory listing and
 server-side eligibility checks. Registration review and listing preferences
 are separate API-backed workflows.
+
+The public landing page describes professional support as optional and
+available at the visitor's pace. It links visitors to account creation; it
+does not claim that the current directory screen provides live therapist
+listings or a therapy booking flow.
 
 ## 2. Domain model
 

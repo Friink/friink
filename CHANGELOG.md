@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-11-30T21:46:13Z
+
+- [restore Friink public accent] Matched the `/temp` concept's primary accent
+  to the public site's fixed `#33aa55` brand green in light and dark themes.
+  Aligned the primary button hover treatment with the public landing page.
+
+## 2026-11-30T21:44:38Z
+
+- [live landing call to action] Replaced the temporary concept's launch
+  newsletter block with a live-status message and direct account-creation
+  action. The main `/` landing page remains unchanged.
+
+## 2026-11-30T21:36:01Z
+
+- [isolated local preview cache] Added the optional `NEXT_DIST_DIR` override to
+  the Web Next.js config so a local preview can use a separate build cache. The
+  default remains `.next`; `.next-preview` is ignored by Git. Loaded the
+  temporary landing page at `http://localhost:3001/temp` and confirmed its
+  title, page content, and visible layout in the browser. Next.js updated its
+  generated `tsconfig.json` and `next-env.d.ts` type references for this cache.
+
+## 2026-11-30T21:32:07Z
+
+- [temporary public landing concept] Added a separate `/temp` landing page
+  concept with a product preview, concrete feature story, transparent planned
+  plan states, newsletter invitation, responsive layout, and dark-mode styles.
+  The current `/` page is unchanged. The targeted web TypeScript check passed;
+  browser preview initially hit a Windows lock in the existing Next.js output,
+  then loaded successfully on port 3001 with an isolated cache.
+
 ## 2026-11-30T21:07:38Z
 
 - [Web-only account switcher styling] Moved accent-color styling from the
@@ -6745,3 +6775,79 @@ _Last updated: 2026-09-10_
 - [Directory implementation audit] Reconciled Discovery documentation with the
   current Web and API code. Recorded the sample-data UI, two tabs, placeholder
   actions, existing listing/eligibility APIs, and remaining integration gaps.
+## 2026-11-30T21:51:23Z
+
+- [use official Friink logos on landing concept] Replaced the mock wordmark and
+  decorative glyph with the official full lockup and ii mark, using black
+  and white variants for light and dark surfaces.
+## 2026-11-30T21:53:16Z
+
+- [align temporary landing calls to action] Matched /temp primary and
+  secondary CTA sizing, colors, hover/focus states, and arrow motion to the
+  existing public landing page. Aligned text links with its plan-link behavior.
+## 2026-11-30T21:54:44Z
+
+- [reuse public vision image in live section] Added the current public site's
+  landscape photo to the /temp closing section beside the account CTA, with a
+  responsive two-column layout that stacks on narrow screens.
+## 2026-11-30T21:55:33Z
+
+- [remove decorative hero dot] Removed the green circular accent beside the
+  /temp hero label, leaving the label as plain text.
+## 2026-11-30T21:57:30Z
+
+- [promote reviewed landing page] Moved the reviewed landing page from /temp
+  to / and preserved the former homepage at /retired, updating relative
+  imports and the navigation unit documentation.
+## 2026-11-30T21:59:23Z
+
+- [carry retired homepage metadata to root] Set / to use the prior homepage's
+  absolute document title while keeping page-level metadata inherited from the
+  app layout; updated the navigation unit.
+## 2026-11-30T22:14:31Z
+
+- [refocus landing page on wellbeing and support] Reworked the homepage around
+  speaking freely, community through posts/connections/chat, and optional
+  professional support. Removed plan cards, retained existing brand and photo
+  assets, and updated the header navigation.
+## 2026-11-30T22:17:10Z
+
+- [match live section and footer to theme] Restored light surfaces for the
+  closing section and footer, added corresponding dark-theme styles, and made
+  the footer mark switch between official black and white variants.
+## 2026-11-30T22:20:01Z
+
+- [separate hero strip captions] Added a fixed flex gap and wrapping to the
+  hero's bottom caption strip so its two labels cannot run together on narrow
+  screens.
+
+## 2026-11-30T22:23:29Z
+
+- [unify landing close and footer themes] Used shared theme variables for
+  the closing live section and footer so their surfaces, borders, and footer
+  text stay aligned in light and dark modes.
+
+## 2026-11-30T22:25:23Z
+
+- [remove landing hero caption strip] Removed the caption bar below the
+  hero content, including both the START WITH WHAT IS ON YOUR MIND label
+  and the scroll cue. Removed its responsive and theme-specific styles.
+
+## 2026-11-30T22:27:27Z
+
+- [restore previous landing treatment] Reverted the two latest landing-page
+  edits: restored the hero caption strip and returned the closing section and
+  footer to their prior independent light/dark styles.
+
+## 2026-11-30T22:30:30Z
+
+- [remove hero caption line] Removed the hero caption strip and its desktop,
+  mobile, and dark-theme styling so the hero leads directly into the next
+  section.
+
+## 2026-11-30T22:36:18Z
+
+- [verify homepage production build] Confirmed the updated homepage compiles
+  with Webpack, passes TypeScript, and generates all static pages. The default
+  Turbopack build is unavailable in this Windows environment because the
+  installed native SWC binary is invalid; no deployment was performed.
