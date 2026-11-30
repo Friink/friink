@@ -1,5 +1,194 @@
 INSTRUCTIONS FOR AI AGENTS: Before starting any task, read this file — especially the most recent 3-5 entries — to understand exactly what the last agent(s) did, including which files or scope they touched. After completing any change, append a new entry here with the fields below.
 
+# 2026-11-30T20:24:26Z — Audit Documentation Against Completed UX
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Update all relevant docs with the work completed so far.
+- Changes Made: Reviewed Saved, Notifications, and public-session docs against
+  the implemented behavior. Added the Saved follow-status loading/retry
+  principle to the product Design System. Clarified in the Posts and Saved
+  units that the visible Share control has no implemented sharing workflow;
+  the Saved, notification, and public-session rules and status records already
+  match their implementations and acceptance gaps.
+- Files: `docs/design-system.md`, `docs/units/posts.md`,
+  `docs/units/saved-items.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Source and documentation review plus `git diff --check`
+  completed; browser/staging acceptance remains pending.
+
+# 2026-11-30T20:21:14Z — Complete Saved UX Verification Docs
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Update the relevant Saved documentation after implementing
+  saved-profile relationship UX.
+- Changes Made: Expanded the Saved Items manual verification checklist to
+  cover unresolved/failed relationship lookups, explicit Follow/Requested/
+  Following states, unfollow confirmation, removal without unfollowing, and
+  block success feedback. No product behavior changed.
+- Files: `docs/units/saved-items.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Documentation and `git diff --check` verified;
+  browser/staging acceptance remains pending.
+
+# 2026-11-30T20:19:42Z — Implement Saved Profile Relationship UX
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Implement the planned ideal Saved profile actions and
+  relationship-state behavior.
+- Changes Made: Saved profile rows now show a disabled Loading state until the
+  authenticated relationship lookup resolves, show an unavailable status with
+  retry on lookup failure, and expose Follow, Requested/cancel, or Following
+  states. Following opens a confirmation modal before unfollow. Blocking
+  remains confirmed and now removes the row with success feedback. Added
+  shared semantic CSS for the relationship control/error state and updated the
+  Saved Items unit, WEB-R-016, and design implementation contract.
+- Files: `web/components/saved-screen.tsx`, `web/components/app-shell.tsx`,
+  `web/app/globals.css`, `docs/units/saved-items.md`, `docs/rules.md`,
+  `packages/design/design.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Source inspection and `git diff --check` completed;
+  automated/browser tests and staging acceptance were not run.
+
+# 2026-11-30T20:12:01Z — Document Ideal Saved Profile Actions
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Document the ideal Saved post/profile options and follow
+  status behavior.
+- Changes Made: Added planned relationship states for Saved profiles, with a
+  neutral disabled loading state, retry on status lookup failure, explicit
+  Follow/Requested/Following options, and confirmation before unfollow.
+  Clarified that removing from Saved does not unfollow and that a successful
+  block removes the row with feedback. Recorded the current async lookup gap
+  in the design implementation contract and Saved unit limitations.
+- Files: `docs/units/saved-items.md`, `packages/design/design.md`,
+  `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Documentation links and `git diff --check` checked;
+  implementation behavior remains unchanged and browser acceptance is pending.
+
+# 2026-11-30T20:09:12Z — Align Saved UX Documentation
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Update the relevant docs after implementing Saved list
+  recovery.
+- Changes Made: Synced the Saved Items unit with the current error/retry
+  implementation, promoted WEB-R-016 to current implementation evidence, and
+  documented the saved-list loading, empty, and failure contracts in the
+  design implementation guide. Recorded that inaccessible saved posts retain
+  their save relation and can return when access is restored. Browser/staging
+  acceptance remains pending.
+- Files: `docs/units/saved-items.md`, `docs/rules.md`,
+  `packages/design/design.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Documentation references and diff formatting checked;
+  browser/staging acceptance remains pending.
+
+# 2026-11-30T20:07:09Z — Implement Saved List Recovery UX
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Implement the complete Saved experience documented in the
+  Saved Items unit.
+- Changes Made: Added independent saved-post and saved-profile load errors,
+  retry controls, and loading/empty-state guards. Both first-page and
+  pagination failures retain any loaded rows, show an accessible alert, and
+  pause automatic pagination until the user retries. Updated the Saved Items
+  unit to record the implementation and pending acceptance status. Existing
+  API privacy filtering, save retention, routes, and profile placeholders were
+  preserved.
+- Files: `web/components/saved-screen.tsx`, `docs/units/saved-items.md`,
+  `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Source inspection and `git diff --check` completed;
+  automated/browser tests and staging acceptance were not run.
+
+# 2026-11-30T20:01:58Z — Document Complete Saved UX
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Document the agreed complete Saved experience in the
+  relevant repository docs.
+- Changes Made: Updated the Saved Items unit to Partial and separated the
+  currently implemented save/privacy behavior from the planned complete UX.
+  Added the route, visibility recovery, profile availability, list loading,
+  empty/error/retry, action feedback requirements, stable acceptance criteria,
+  and manual verification checklist. Kept planned behavior out of
+  implementation-backed rules. No product code changed.
+- Files: `docs/units/saved-items.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Implementation source inspected; documentation links
+  and `git diff --check` checked. Browser/staging acceptance remains pending.
+
+# 2026-11-30T19:49:34Z — Align Notification Interaction Documentation
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Update the relevant documentation to match the implemented
+  Notifications UX and repository documentation rules.
+- Changes Made: Kept the Notifications unit's status as Partial because Web
+  Push delivery remains incomplete; read-state behavior is documented as
+  implemented locally with browser/staging acceptance pending. Added the
+  product-level “seen, not handled” interaction contract to the Design System
+  and documented the exact bell-preview and full-list behavior in the design
+  implementation contract. Replaced its obsolete Notifications document path.
+- Files: `docs/units/notifications.md`, `docs/design-system.md`,
+  `packages/design/design.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Documentation links and diff formatting checked;
+  browser/staging acceptance remains pending.
+
+# 2026-11-30T19:44:24Z — Implement Notification Read-State UX
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Implement the planned Notifications read-state behavior.
+- Changes Made: Added a reusable notification read-action hook, viewport
+  tracking that marks unread rows after 50% visibility for one second without
+  requiring scrolling, timer cancellation below the visibility threshold,
+  focus/activation read handling, and read-on-selection for bell previews.
+  Pending request actions remain available after read and disappear after a
+  successful action. Updated the Notifications unit and active NOTIF-R-001.
+- Files: `web/components/notifications-screen.tsx`,
+  `web/components/top-bar.tsx`, `web/components/app-shell.tsx`,
+  `web/hooks/use-notification-read-actions.ts`, `docs/units/notifications.md`,
+  `docs/rules.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Source inspection and `git diff --check` completed;
+  automated/browser tests and staging acceptance were not run.
+
+# 2026-11-30T19:35:59Z — Document Planned Notification Read UX
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Document the agreed Notifications read-state UX as planned.
+- Changes Made: Added a planned read-state contract to the Notifications unit.
+  It specifies unread-only bell preview behavior, viewport dwell tracking
+  without requiring scroll, cancellation when an item leaves view, keyboard
+  focus/activation handling, read-only notifications without dismiss controls,
+  request actions persisting until handled, and optimistic persistence with
+  rollback. Recorded the current short-list and timer limitations and added
+  acceptance criteria. No application behavior changed.
+- Files: `docs/units/notifications.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Documentation and `git diff --check` verified; no
+  application tests were run because this was documentation-only work.
+
+# 2026-11-30T19:12:01Z — Fix Public Better Auth Session Detection
+
+- Agent: Codex
+- Model: GPT-6
+- Prompt Summary: Log the public-site session-detection bug and patch the guard
+  so it recognizes active Better Auth sessions.
+- Changes Made: Added BUG-AUTH-017 with confirmed source diagnosis. Replaced
+  the public root's legacy `/auth/entry-status` hint with a non-blocking,
+  credentialed `/auth/better-me` probe. A valid active product-user response
+  redirects to `/home`; `401` or ambiguous failure leaves the visitor public.
+  Removed the sticky failure-marker short circuit while preserving the
+  explicit `session_recovery=failed` URL guard. Updated Account Access, Error
+  Handling, Design System, AUTH-R-040, AUTH-R-050, CLIENT-R-006, and the
+  changelog.
+- Files: `web/components/public-route-guard.tsx`,
+  `web/lib/public-session-probe.ts`, `web/lib/auth.ts`, `docs/bugs.md`,
+  `docs/units/account-access.md`, `docs/units/error-handling.md`,
+  `docs/design-system.md`, `docs/rules.md`, `CHANGELOG.md`, and `AGENTLOG.md`.
+- Verification Status: Source inspection and `git diff --check` completed;
+  automated and staging browser acceptance were not run.
+
 # 2026-11-29T02:40:00Z — Reconcile Control Panel Route Documentation
 
 - Agent: Codex

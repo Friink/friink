@@ -1,7 +1,7 @@
 # Friink bug register
 
 **Status:** Active triage plan
-**Last edited:** 2026-11-28T22:59:54Z
+**Last edited:** 2026-11-30T19:12:01Z
 
 ## Instructions for agents
 
@@ -55,6 +55,7 @@ acceptance is separate from a local implementation or code review.
 | [BUG-AUTH-014](#bug-auth-014--web-logout-fails-at-the-better-auth-cross-origin-boundary) | Fixed locally; browser acceptance pending. | Verify logout from the Web app on production/staging origins and confirm the Better Auth session cookie is cleared. | The Web logout control signs out through Better Auth and returns to the public site without a CORS or retryable logout error. |
 | [BUG-AUTH-015](#bug-auth-015--app-shell-sidebar-logout-is-a-no-op-for-better-auth-sessions) | Fixed locally; browser acceptance pending. | Verify the AppShell sidebar control with a Better Auth session and confirm only the current session is revoked. | Sidebar logout reaches Better Auth, returns public, and leaves other multi-sessions available. |
 | [BUG-AUTH-016](#bug-auth-016--add-account-is-blocked-by-the-existing-session-guard) | Fixed locally; browser acceptance pending. | Verify Add account from the switcher with a different email and with the current email. | A different account can authenticate while the current session remains active; current-email re-entry offers a clear continuation or different-account path. |
+| [BUG-AUTH-017](#bug-auth-017--public-site-guard-does-not-recognize-better-auth-sessions) | Reproduced in source; fixed locally, deployed acceptance pending. | Verify active, signed-out, expired, and unavailable Better Auth probes on the current staging build. | A valid active session redirects from `/` to `/home`; signed-out and expired sessions stay public; ambiguous probe failures stay public without changing recovery state. |
 | [BUG-AUTH-005](#bug-auth-005--failed-account-switch-shows-sign-in-for-the-previous-account) | Fix implemented locally; staging acceptance pending. | Fail a target-account switch while the source remains valid; also test terminal target failure and transient failure. | Source stays active for a non-terminal target failure; any recovery action names the target, never the unrelated source. |
 | [BUG-NAV-001](#bug-nav-001--route-changes-remount-the-app-shell-and-may-discard-in-progress-work) | Historical report; provider mitigates many route-state losses and restoration flash. No specific remaining lost operation has been confirmed. | Later, reproduce a specific in-app route transition and named user operation; inspect state and completion feedback. Keep tab closure separate. | If no user-visible loss or flash reproduces, close as superseded with tested build/routes. Otherwise narrow to the operation that fails. |
 | [BUG-OPS-001](#bug-ops-001--closing-a-tab-can-leave-an-in-flight-operations-outcome-unknown) | Newly recorded from user clarification: closing the initiating tab may end the request or leave its server outcome unknown to the user; no cross-tab result recovery has been verified. | Later, reproduce a mutation with tab closure before send, during processing, and after server commit but before response. Identify operation-specific idempotency and result-recovery behavior. | On reopening another tab, the user can determine whether the operation committed and retry safely without duplicating it; document which operation classes are covered. |
@@ -142,6 +143,85 @@ Copy this template for a new defect and replace every placeholder:
 ```
 
 ## Defect entries
+
+## BUG-AUTH-017 — Public-site guard does not recognize Better Auth sessions
+
+- **Status:** Fixed locally; staging browser acceptance pending
+- **Reported/updated:** 2026-11-30T19:12:01Z
+- **Affected area:** Web public root session detection and API session bridge
+- **Environment:** Reported on public site; deployed build not recorded
+- **Severity:** high
+
+### Bug summary
+
+The public root can leave a signed-in user on the landing page because its
+session probe still targets the retired legacy auth path and legacy cookies.
+
+### Reproduction
+
+1. Sign in through the hosted Better Auth service.
+2. Open or reload the public root `/` with the Better Auth session cookie.
+3. Observe that the public page remains visible instead of navigating to
+   `/home`.
+
+### Expected behavior
+
+The public root should render immediately, validate the current Better Auth
+cookie in the background, and route an active Friink account to `/home`. A
+signed-out or expired session stays on the public page; network and server
+failures do not infer sign-out or change recovery state.
+
+### Actual behavior
+
+The guard called `/auth/entry-status`, whose legacy handler is not mounted by
+the active API. Even if that handler were mounted, it checks only legacy
+`friink_access_*` and `friink_refresh_*` cookies, not the Better Auth cookie.
+The guard swallowed the failed request and left the visitor on the public
+page. A stored failed-session marker could also suppress probing before any
+current session check.
+
+### Root cause
+
+- **Confirmed:** `api/app/main.py` does not mount the legacy `auth` router;
+  `/auth/entry-status` remains only in `api/app/routers/auth.py`. The active
+  Better Auth-aware endpoint is `/auth/better-me`, which validates the cookie
+  and resolves an active product user. `PublicRouteGuard` called the retired
+  endpoint through `hasSessionForEntry()`.
+- **Open questions:** The deployed Web/API SHAs and browser network response
+  for the reported incident were not captured. The source mismatch explains
+  the failure, but deployed staging acceptance is still required.
+
+### Proposed fix and implementation
+
+The Web public guard now makes a non-blocking credentialed request to
+`/auth/better-me`. It redirects only after a successful active-user response,
+keeps signed-out/expired sessions public on `401`, and leaves ambiguous
+failures public. The old sticky marker no longer suppresses this validated
+probe; the explicit `session_recovery=failed` route signal remains respected.
+
+### Tests and verification
+
+- **Required:** Check a valid Better Auth session, no session, expired/revoked
+  session, ambiguous network/5xx response, and explicit
+  `?session_recovery=failed` on staging. Confirm the probe includes cookies,
+  never calls refresh, and does not persist a failure marker.
+- **Completed:** Source tracing confirmed the dead legacy route and cookie
+  mismatch. The local guard now uses `/auth/better-me`; automated and browser
+  acceptance have not been run.
+
+### Noteworthy
+
+This is distinct from BUG-AUTH-007, which concerns an app/public recovery loop
+after a terminal restore. The new probe validates the active Better Auth-backed
+product identity before redirecting and does not alter app-shell restoration.
+
+### Related documentation and implementation
+
+- [Account Access unit](units/account-access.md)
+- [Active Better Auth rule](rules.md#auth-r-050--better-auth-is-the-active-web-session-authority)
+- [`PublicRouteGuard`](../web/components/public-route-guard.tsx)
+- [`public-session-probe.ts`](../web/lib/public-session-probe.ts)
+- [`Better Auth API bridge`](../api/app/routers/better_auth.py)
 
 ## BUG-AUTH-012 — Token-update races are misclassified as terminal session failures
 
@@ -701,6 +781,16 @@ Authentication, token validation, and fallback authorization are unchanged.
   staging and the redirect loop was not observed.
 - **Completed locally:** Targeted TypeScript check passed after the route
   changes. Staging acceptance was subsequently completed by the user.
+
+### Subsequent Better Auth cutover regression
+
+The closure above records the legacy slot-cookie implementation and its
+staging result. The later Better Auth cutover unmounted that legacy API router
+while the public guard still used its `/auth/entry-status` probe. That separate
+session-detection regression is tracked as
+[BUG-AUTH-017](#bug-auth-017--public-site-guard-does-not-recognize-better-auth-sessions).
+BUG-AUTH-017 records the new integration mismatch and its current verification
+gate; it does not erase the historical staging result for this original loop.
 
 ### Noteworthy
 
@@ -1401,6 +1491,13 @@ without a session; using a refresh exchange to decide whether to show it is an
 unnecessary blocking dependency. The currently shared entry helper does not
 make the public and protected routes equivalent: their rendering requirements
 are different.
+
+### Later session-authority update
+
+The entry-status probe described above belonged to the retired legacy auth
+path. The active public guard now checks Better Auth through `/auth/better-me`;
+the resulting regression is recorded as
+[BUG-AUTH-017](#bug-auth-017--public-site-guard-does-not-recognize-better-auth-sessions).
 
 ### Related documentation and implementation
 

@@ -6,7 +6,7 @@ permalinks.
 
 **Status:** Active  
 **Tier:** Standard  
-**Last edited:** 2026-11-28T22:29:05Z
+**Last edited:** 2026-11-30T20:24:26Z
 **Platforms:** Web and API
 
 ## Canonical ownership
@@ -109,4 +109,5 @@ server-authorized post request succeeds. See [Account Access](./account-access.m
 ## Known limitations
 
 Link attachments remain reserved for future behavior. Final crop dimensions are
-not persisted.
+not persisted. The visible Share control on `FeedPost` is not wired to a share
+sheet, copy-link action, or other share workflow yet.

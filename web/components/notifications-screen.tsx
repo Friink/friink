@@ -60,67 +60,94 @@ function profileHref(handle: string) {
 
 type NotificationsScreenProps = {
   notifications?: NotificationItem[];
-  onMarkRead?: (notificationId: string) => void;
+  onMarkRead?: (notificationId: string) => void | Promise<boolean>;
   emptyMessage?: string;
 };
 
 export function NotificationsScreen({ notifications = [], onMarkRead, emptyMessage = 'No notifications yet.' }: NotificationsScreenProps) {
-  const markedVisible = useRef(new Set<string>());
-  const visibleIds = useRef(new Set<string>());
-  const hasScrolled = useRef(false);
+  const markedReadIds = useRef(new Set<string>());
+  const unreadIdsRef = useRef(new Set<string>());
+  const waitForReentryIds = useRef(new Set<string>());
+  const visibilityTimers = useRef(new Map<string, number>());
+  const visibilityRatios = useRef(new Map<string, number>());
+  const onMarkReadRef = useRef(onMarkRead);
+  const unreadIds = notifications.filter((notification) => notification.unread).map((notification) => notification.id).join('|');
+  unreadIdsRef.current = new Set(notifications.filter((notification) => notification.unread).map((notification) => notification.id));
+
+  useEffect(() => {
+    onMarkReadRef.current = onMarkRead;
+  }, [onMarkRead]);
+
+  function markRead(notificationId: string) {
+    if (markedReadIds.current.has(notificationId) || !unreadIdsRef.current.has(notificationId)) return;
+    waitForReentryIds.current.delete(notificationId);
+    markedReadIds.current.add(notificationId);
+    unreadIdsRef.current.delete(notificationId);
+    const timer = visibilityTimers.current.get(notificationId);
+    if (timer !== undefined) window.clearTimeout(timer);
+    visibilityTimers.current.delete(notificationId);
+    const result = onMarkReadRef.current?.(notificationId);
+    if (result && typeof result.then === 'function') {
+      void result.then((saved) => {
+        if (!saved) {
+          markedReadIds.current.delete(notificationId);
+          unreadIdsRef.current.add(notificationId);
+          waitForReentryIds.current.add(notificationId);
+        }
+      }).catch(() => {
+        markedReadIds.current.delete(notificationId);
+        unreadIdsRef.current.add(notificationId);
+        waitForReentryIds.current.add(notificationId);
+      });
+    }
+  }
 
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
-    const timers: number[] = [];
-    const pendingIds = new Set<string>();
     const nodes = document.querySelectorAll<HTMLElement>('[data-notification-id]');
     nodes.forEach((node) => {
       const id = node.dataset.notificationId;
-      if (!id || markedVisible.current.has(id)) return;
-      const observer = new IntersectionObserver(([entry]) => {
-        if (!entry?.isIntersecting) {
-          visibleIds.current.delete(id);
+      if (!id || node.dataset.notificationUnread !== 'true' || markedReadIds.current.has(id)) return;
+      const observer = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        visibilityRatios.current.set(id, entry.intersectionRatio);
+        if (entry.intersectionRatio < 0.5) {
+          const timer = visibilityTimers.current.get(id);
+          if (timer !== undefined) window.clearTimeout(timer);
+          visibilityTimers.current.delete(id);
+          waitForReentryIds.current.delete(id);
           return;
         }
-        visibleIds.current.add(id);
-        if (!hasScrolled.current || markedVisible.current.has(id) || pendingIds.has(id)) return;
-        pendingIds.add(id);
+        if (markedReadIds.current.has(id) || waitForReentryIds.current.has(id) || visibilityTimers.current.has(id)) return;
         const timer = window.setTimeout(() => {
-          markedVisible.current.add(id);
-          pendingIds.delete(id);
-          onMarkRead?.(id);
-        }, 700);
-        timers.push(timer);
-      }, { threshold: 0.6 });
+          visibilityTimers.current.delete(id);
+          if ((visibilityRatios.current.get(id) ?? 0) >= 0.5) markRead(id);
+        }, 1000);
+        visibilityTimers.current.set(id, timer);
+      }, { threshold: [0, 0.5, 1] });
       observer.observe(node);
       observers.push(observer);
     });
-    const markScrolledIntoView = () => {
-      hasScrolled.current = true;
-      visibleIds.current.forEach((id) => {
-        if (markedVisible.current.has(id) || pendingIds.has(id)) return;
-        pendingIds.add(id);
-        const timer = window.setTimeout(() => {
-          markedVisible.current.add(id);
-          pendingIds.delete(id);
-          onMarkRead?.(id);
-        }, 700);
-        timers.push(timer);
-      });
-    };
-    document.addEventListener('scroll', markScrolledIntoView, { passive: true, capture: true });
     return () => {
       observers.forEach((observer) => observer.disconnect());
-      timers.forEach((timer) => window.clearTimeout(timer));
-      document.removeEventListener('scroll', markScrolledIntoView, true);
+      visibilityTimers.current.forEach((timer) => window.clearTimeout(timer));
+      visibilityTimers.current.clear();
+      visibilityRatios.current.clear();
     };
-  }, [notifications, onMarkRead]);
+  }, [unreadIds]);
 
   return (
     <PageSurface className="notifications-screen" variant="list">
       <div className="notifications-list">
         {notifications.length > 0 ? notifications.map((notification) => (
-          <div key={notification.id} data-notification-id={notification.id}>
+          <div
+            key={notification.id}
+            data-notification-id={notification.id}
+            data-notification-unread={notification.unread ? 'true' : 'false'}
+            onFocusCapture={() => markRead(notification.id)}
+            onClickCapture={() => markRead(notification.id)}
+          >
             <ListRow
               title={
                 <ProfileCard

@@ -17,6 +17,7 @@ type TopBarProps = {
   unreadMessageCount?: number;
   hasUnreadMessages?: boolean;
   notifications?: NotificationItem[];
+  onMarkNotificationRead?: (notificationId: string) => void | Promise<boolean>;
   isHome?: boolean;
   isSearchPage?: boolean;
   initialSearchQuery?: string;
@@ -29,7 +30,7 @@ type TopBarProps = {
   onToggleSidebar: () => void;
 };
 
-export function TopBar({ title, sidebarCollapsed, notificationCount = 0, unreadMessageCount = 0, hasUnreadMessages = false, notifications = [], isHome = false, isSearchPage = false, initialSearchQuery = '', searchFilter = 'all', searchScope = 'global', backDisabled = false, menuItems = [], onNavigate, onBack, onToggleSidebar }: TopBarProps) {
+export function TopBar({ title, sidebarCollapsed, notificationCount = 0, unreadMessageCount = 0, hasUnreadMessages = false, notifications = [], onMarkNotificationRead, isHome = false, isSearchPage = false, initialSearchQuery = '', searchFilter = 'all', searchScope = 'global', backDisabled = false, menuItems = [], onNavigate, onBack, onToggleSidebar }: TopBarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const currentSearchParams = useSearchParams();
@@ -235,7 +236,7 @@ export function TopBar({ title, sidebarCollapsed, notificationCount = 0, unreadM
                 <i className="fa-regular fa-bell" aria-hidden="true" />
                 <CountPill count={notificationCount} />
               </button>
-              {notificationsOpen ? <ContextualDropdown className="topbar-preview-notification-dropdown" ariaLabel="Recent notifications" items={unreadNotifications.map((notification) => <div key={notification.id} className="topbar-notification-item is-unread"><button className="topbar-notification-item-button" type="button" onClick={() => { setNotificationsOpen(false); if (notification.href) router.push(notification.href); else onNavigate('notifications'); }}><span className="topbar-notification-item-copy"><strong>{notification.name}</strong><span>{notification.text}</span></span><time dateTime={notification.createdAt}>{formatRelativeTime(notification.createdAt)}</time></button></div>)} footer={<button className="topbar-notification-all" type="button" onClick={() => { setNotificationsOpen(false); onNavigate('notifications'); }}>All Notifications</button>} /> : null}
+              {notificationsOpen ? <ContextualDropdown className="topbar-preview-notification-dropdown" ariaLabel="Recent notifications" items={unreadNotifications.map((notification) => <div key={notification.id} className="topbar-notification-item is-unread"><button className="topbar-notification-item-button" type="button" onClick={() => { setNotificationsOpen(false); void onMarkNotificationRead?.(notification.id); if (notification.href) router.push(notification.href); else onNavigate('notifications'); }}><span className="topbar-notification-item-copy"><strong>{notification.name}</strong><span>{notification.text}</span></span><time dateTime={notification.createdAt}>{formatRelativeTime(notification.createdAt)}</time></button></div>)} footer={<button className="topbar-notification-all" type="button" onClick={() => { setNotificationsOpen(false); onNavigate('notifications'); }}>All Notifications</button>} /> : null}
             </div>
           </nav>
         ) : (

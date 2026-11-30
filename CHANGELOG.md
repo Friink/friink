@@ -1,5 +1,105 @@
 # Changelog
 
+## 2026-11-30T20:24:26Z
+
+- [UX documentation audit] Aligned the product design system with the
+  Saved-profile rule that relationship actions stay unavailable until status
+  resolves and provide retry on lookup failure. Clarified that the visible
+  post Share control is not wired to a sharing workflow in the Posts and Saved
+  unit docs. Existing Saved, notification, and public-session contracts were
+  reviewed against their implementation and remain current.
+
+## 2026-11-30T20:21:14Z
+
+- [saved UX documentation] Added manual verification steps for follow-status
+  loading and retry, Follow/Requested/Following transitions, unfollow
+  confirmation, and ensuring Remove from saved leaves follow state unchanged.
+  Documented block-row removal feedback verification. Browser/staging
+  acceptance remains pending.
+
+## 2026-11-30T20:19:42Z
+
+- [saved profile UX] Implemented explicit Follow, Requested, and Following
+  states after connection status loads. The relationship action stays disabled
+  while loading, and failed lookups show a retry instead of guessing Follow.
+  Unfollowing now requires confirmation; a successful block removes the Saved
+  row and confirms the result. Updated Saved Items docs and current rule/design
+  contracts. Browser and staging acceptance remain pending.
+
+## 2026-11-30T20:12:01Z
+
+- [saved UX documentation] Documented the planned saved-profile relationship
+  states: disabled/neutral while loading, retry instead of guessing after a
+  failed lookup, clear Follow/Requested/Following actions, and confirmation
+  before unfollow. Clarified that Remove from saved does not unfollow and that
+  successful blocking removes the row with feedback. Recorded the current
+  lookup-state gap in the unit and design implementation contract.
+
+## 2026-11-30T20:09:12Z
+
+- [saved UX documentation] Synced the Saved Items unit, active WEB-R-016,
+  and design implementation contract with the new list-recovery behavior.
+  Documented retryable initial-page and pagination errors, preservation of
+  loaded rows, paused auto-pagination, successful-empty-only empty states, and
+  saved-post reappearance after access returns. Browser/staging acceptance
+  remains pending.
+
+## 2026-11-30T20:07:09Z
+
+- [saved UX] Implemented distinct loading, empty, and retryable error states
+  for saved posts and profiles. Failed first-page and pagination requests now
+  show a section-specific alert with **Try again**, preserve items already
+  loaded, and pause automatic pagination until retry. Empty states appear only
+  after a successful empty response. Updated the Saved Items unit; browser and
+  staging acceptance remain pending.
+
+## 2026-11-30T20:01:58Z
+
+- [saved UX] Documented the complete planned Saved experience: separate
+  addressable Posts/Profiles lists, clear loading/empty/error/retry states,
+  private-post access changes that preserve the save while hiding inaccessible
+  content, recoverable save/remove feedback, and removable redacted rows for
+  unavailable profiles. Recorded current client error-state gaps and added
+  stable acceptance criteria and a verification checklist. No product code
+  changed.
+
+## 2026-11-30T19:49:34Z
+
+- [notifications documentation] Aligned the product and implementation design
+  contracts with notification read-state behavior. Documented that selecting
+  an unread bell preview marks it read, opening the preview does not, and
+  “read” means seen while request actions remain until success. Replaced the
+  stale Notifications document reference with the current unit path. Browser
+  and staging acceptance remain pending.
+
+## 2026-11-30T19:44:24Z
+
+- [notifications UX] Implemented visibility-based read tracking without a
+  scroll prerequisite, with a one-second dwell at 50% visibility and timer
+  cancellation when the row leaves view. Keyboard focus, row activation, and
+  bell-preview selection mark items read. Request Accept/Decline controls now
+  remain until the request action succeeds. Updated the active notifications
+  rule and unit; browser/staging acceptance remains pending.
+
+## 2026-11-30T19:35:59Z
+
+- [notifications UX] Documented the planned read-state contract in the
+  Notifications unit: read after one second at 50% visibility without requiring
+  scroll, cancel the timer if visibility ends, mark on keyboard focus or
+  activation, preserve actions on seen-but-pending requests, and keep Mark all
+  as read. Recorded the current short-list and uncancelled-timer gaps. No
+  application behavior changed.
+
+## 2026-11-30T19:12:01Z
+
+- [public session detection] Logged BUG-AUTH-017 and fixed the public root's
+  stale legacy-session probe. The guard now checks the Better Auth-backed
+  `/auth/better-me` endpoint, redirects only for an active product session,
+  and no longer lets a stale failure marker suppress a valid session check.
+  Updated the Account Access, Error Handling, Design System, AUTH-R-040, and
+  AUTH-R-050, and CLIENT-R-006 documentation. Staging browser acceptance
+  remains pending.
+
 ## 2026-11-29T02:40:00Z
 
 - [documentation] Reconciled the active rules, design contracts, and Staff

@@ -26,6 +26,7 @@ import { ProfileSetupWizard } from '@/components/profile-setup-wizard';
 import { Modal } from '@/components/modal';
 import { getPostPath } from '@/lib/post-path';
 import { PollingNotificationTransport } from '@/lib/notification-transport';
+import { useNotificationReadActions } from '@/hooks/use-notification-read-actions';
 import { initialConnections, initialPosts, type Connection, type ConnectionRequest, type Post, type Screen } from '@/lib/data';
 import {
   acceptFollowRequest,
@@ -42,8 +43,6 @@ import {
   rejectChatRequest,
   listOutgoingFollowRequests,
   markAllNotificationsRead,
-  markNotificationRead,
-  getUnreadNotificationCount,
   getProfessionalRegistration,
   getProfileSaveStatus,
   submitProfessionalRegistration,
@@ -170,10 +169,20 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
   const [controlPanelTab, setControlPanelTab] = useAppShellState<ControlPanelTab>(user.id, 'controlPanelTab', 'overview');
   const [canGoBack, setCanGoBack] = useState(false);
   const activeScreenRef = useRef(activeScreen);
-  const notificationCountRef = useRef<number | null>(null);
   const notificationToastIds = useRef(new Set<string>());
-  const notificationReadIds = useRef(new Set<string>());
-  const notificationReadMutationCount = useRef(0);
+  const notificationReadState = useNotificationReadActions({
+    notifications,
+    unreadCount: unreadNotificationCount,
+    setNotifications,
+    setUnreadCount: setUnreadNotificationCount,
+  });
+  const {
+    readIds: notificationReadIds,
+    actionCompletedIds: notificationActionCompletedIds,
+    unreadCountRef: notificationCountRef,
+    mutationCount: notificationReadMutationCount,
+    markRead: handleMarkNotificationRead,
+  } = notificationReadState;
   useEffect(() => setHomeFilter(initialHomeFilter), [initialHomeFilter]);
   useEffect(() => setConnectionsFilter(initialConnectionsFilter), [initialConnectionsFilter]);
   useEffect(() => setMessagesTab(initialMessagesTab), [initialMessagesTab]);
@@ -592,7 +601,7 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
         })
         .catch(() => undefined);
     });
-  }, [addToast]);
+  }, [addToast, notificationCountRef, notificationReadMutationCount]);
 
   useEffect(() => {
     const session = loadAuthSession();
@@ -863,10 +872,10 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
       tone: notification.read ? 'sage' : 'mint',
       unread: !notification.read,
       href: notificationHref,
-      actions: !notification.read && notification.type === 'request_received' && connectionId ? [
+      actions: !notificationActionCompletedIds.current.has(notification.id) && notification.type === 'request_received' && connectionId ? [
         { label: 'Accept', onClick: () => void handleNotificationAction(notification.id, 'accept-follow', connectionId), busy: notificationActionBusyId === notification.id },
         { label: 'Decline', onClick: () => void handleNotificationAction(notification.id, 'reject-follow', connectionId), busy: notificationActionBusyId === notification.id },
-      ] : !notification.read && notification.type === 'chat_request_received' && conversationId ? [
+      ] : !notificationActionCompletedIds.current.has(notification.id) && notification.type === 'chat_request_received' && conversationId ? [
         { label: 'Accept', onClick: () => void handleNotificationAction(notification.id, 'accept-chat', conversationId), busy: notificationActionBusyId === notification.id },
         { label: 'Decline', onClick: () => void handleNotificationAction(notification.id, 'reject-chat', conversationId), busy: notificationActionBusyId === notification.id },
       ] : undefined,
@@ -877,7 +886,11 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
     return items.map((item) => {
       if (item.read) notificationReadIds.current.add(item.id);
       const mapped = mapApiNotification(item);
-      return notificationReadIds.current.has(item.id) ? { ...mapped, unread: false, tone: 'sage', actions: undefined } : mapped;
+      return {
+        ...mapped,
+        ...(notificationReadIds.current.has(item.id) ? { unread: false, tone: 'sage' as const } : {}),
+        ...(notificationActionCompletedIds.current.has(item.id) ? { actions: undefined } : {}),
+      };
     });
   }
 
@@ -1062,27 +1075,6 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
     }
   }
 
-  function handleMarkNotificationRead(notificationId: string) {
-    const session = loadAuthSession();
-    if (!session || notificationReadIds.current.has(notificationId)) return;
-    const notification = notifications.find((item) => item.id === notificationId);
-    if (!notification?.unread) return;
-    notificationReadIds.current.add(notificationId);
-    notificationReadMutationCount.current += 1;
-    notificationCountRef.current = Math.max(0, (notificationCountRef.current ?? unreadNotificationCount) - 1);
-    setNotifications((current) => current.map((item) => item.id === notificationId ? { ...item, unread: false, tone: 'sage' } : item));
-    setUnreadNotificationCount((current) => Math.max(0, current - 1));
-    void markNotificationRead(session.accessToken, notificationId)
-      .catch(() => {
-        notificationReadIds.current.delete(notificationId);
-        setNotifications((current) => current.map((item) => item.id === notificationId ? { ...item, unread: true, tone: 'mint' } : item));
-        getUnreadNotificationCount(session.accessToken)
-          .then((response) => setUnreadNotificationCount(response.count))
-          .catch(() => undefined);
-      })
-      .finally(() => { notificationReadMutationCount.current = Math.max(0, notificationReadMutationCount.current - 1); });
-  }
-
   function handleMarkAllNotificationsRead() {
     const session = loadAuthSession();
     if (!session) return;
@@ -1113,6 +1105,7 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
       if (action === 'reject-follow') await rejectFollowRequest(session.accessToken, targetId);
       if (action === 'accept-chat') await acceptChatRequest(session.accessToken, targetId);
       if (action === 'reject-chat') await rejectChatRequest(session.accessToken, targetId);
+      notificationActionCompletedIds.current.add(notificationId);
       setNotifications((current) => current.map((item) => item.id === notificationId ? { ...item, actions: undefined } : item));
     } catch (error) {
       addToast(error instanceof Error ? error.message : 'Could not update notification.');
@@ -1225,6 +1218,7 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
           notificationCount={unreadNotificationCount}
           unreadMessageCount={unreadMessageCount}
           notifications={notifications}
+          onMarkNotificationRead={handleMarkNotificationRead}
           hasUnreadMessages={hasUnreadMessages}
           backDisabled={!canGoBack}
           menuItems={navigationMenuItems}
@@ -1424,7 +1418,7 @@ export function AppShell({ user, onLogout, logoutError, initialScreen = 'home', 
                       removeFollowerBusyHandle={removeFollowerBusyHandle}
                     />
                   )}
-                  {activeScreen === 'saved' && <SavedScreen section={initialSavedSection} posts={posts} onReply={handleReply} onQuote={handleQuote} onPostUpdated={handlePostUpdated} onPostDeleted={handlePostDeleted} onReactionError={(message) => addToast(message)} />}
+                  {activeScreen === 'saved' && <SavedScreen section={initialSavedSection} posts={posts} onReply={handleReply} onQuote={handleQuote} onPostUpdated={handlePostUpdated} onPostDeleted={handlePostDeleted} onReactionError={(message) => addToast(message)} onActionSuccess={(message) => addToast(message, 'success')} />}
                   {activeScreen === 'directory' && <DirectoryScreen tab={directoryTab} />}
                   {activeScreen === 'search' && <SearchScreen initialQuery={initialSearchQuery} />}
                   {activeScreen === 'notifications' && <NotificationsScreen notifications={visibleNotifications} onMarkRead={handleMarkNotificationRead} emptyMessage={notificationsUnreadOnly ? 'No unread notifications.' : notificationsTab === 'security' ? 'No security notifications yet.' : 'No notifications yet.'} />}

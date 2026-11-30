@@ -7,9 +7,9 @@ independent accounts remembered on one web device.
 
 **Status:** Active  
 **Tier:** Full  
-**Last edited:** 2026-11-29T01:55:00Z
+**Last edited:** 2026-11-30T19:12:01Z
 **Platforms:** Web and API; mobile requirements are deferred  
-**Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/better_auth.py`, `api/app/services/better_auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`
+**Canonical sources:** [`docs/rules.md`](../rules.md), `auth/packages/account-switcher/src/account-switcher.js`, `auth/packages/account-switcher/README.md`, `auth/app/src/components/auth/account-shell.tsx`, `api/app/routers/better_auth.py`, `api/app/services/better_auth.py`, `api/app/dependencies/current_user.py`, `web/lib/auth.ts`, `web/lib/public-session-probe.ts`
 
 **Migration status:** Better Auth is now the Web App's hosted credential and
 browser-session entry point. The API accepts a Better Auth cookie when it can
@@ -484,16 +484,16 @@ site** after those attempts. Routes with no cached summary may show a neutral
 app frame while identity is restored. Staff-only surfaces remain gated by a
 server-confirmed staff role.
 
-The public root renders immediately and the client makes one non-blocking
-`/auth/entry-status` request. That API response treats any slot-scoped access or
-refresh cookie, including cookies scoped to other account slots, only as a reason
-to enter `/home`; it does not establish that a session is valid or call refresh.
-The public guard accepts a brief public-site flash before redirecting. The app
-shell owns the single authoritative restore flow: `/auth/session` first, then
-`/auth/me` only when safe cached user metadata cannot be matched; refresh only
-when access is absent or expired, then normal fallback/recovery handling. If no
-valid remembered session exists, the visitor returns to the public site. The
-legacy `/subscriptions` URL permanently redirects to `/settings/subscription`.
+The public root renders immediately and the client makes one non-blocking,
+credentialed request to `/auth/better-me`. The API validates the Better Auth
+cookie and resolves an active Friink product user; only a successful response
+redirects to `/home`. A `401` leaves the visitor on the public site, while an
+ambiguous request failure also leaves the page in place without asserting
+sign-out or writing recovery state. The explicit `?session_recovery=failed`
+route signal suppresses re-entry after terminal recovery. The public guard
+accepts a brief public-site flash before redirecting. The app shell owns
+restoration and recovery for protected routes. The legacy `/subscriptions` URL
+permanently redirects to `/settings/subscription`.
 
 Each API request receives an opaque `X-Friink-Request-Id` response header, which
 browser clients can read through CORS. Every refresh request emits a structured
@@ -506,20 +506,17 @@ status, failure code, deployment, and duration. The record never includes
 credentials, cookies, token hashes, raw slot values, or raw tab identifiers;
 diagnostic persistence is best-effort and never changes session decisions.
 
-**Implementation update (browser/staging verification pending):** the
-authenticated API indicates whether restoration may be attempted from
-`/auth/entry-status`; a positive response routes `/` to `/home` before session
-validation. The response is not proof that a session is valid. The app shell
-owns terminal and ambiguous recovery. Definitive authentication failure returns
-to the public site after the coordinated refresh attempt fails; a web-only
-failure marker prevents stale slot cookies from starting entry restoration
-again. Ambiguous errors receive bounded retries and explicit exit controls. The
-cookie and server contracts are unchanged. This behavior is implemented
-locally; browser/staging acceptance remains pending. The history of this loop is tracked in
+**Implementation update (staging verification pending):** the public root now
+validates Better Auth through `/auth/better-me` before redirecting. A stored
+web-only terminal-failure marker does not suppress this probe because the
+server check distinguishes an active Better Auth identity from stale cookies;
+the explicit `session_recovery=failed` URL still suppresses re-entry. The
+app-shell recovery contract remains unchanged. This corrects the stale
+`/auth/entry-status` probe tracked in
+[BUG-AUTH-017](../bugs.md#bug-auth-017--public-site-guard-does-not-recognize-better-auth-sessions).
+The related terminal recovery-loop history remains tracked in
 [BUG-AUTH-007](../bugs.md#bug-auth-007--terminal-session-recovery-can-loop-between-public-site-and-app).
-The exact state of the browser involved in the reported incident remains
-unverified. See ACCESS-AC-049 and MIG-003 for the public-entry acceptance
-matrix.
+See ACCESS-AC-049 and MIG-003 for the public-entry acceptance matrix.
 
 #### Session recovery surfaces and route behavior
 
@@ -527,8 +524,9 @@ This section owns the client experience when session restoration fails; the
 server's session and lifecycle decisions remain authoritative. A technically
 ambiguous error does not mean the session ended. A definitive authentication
 failure returns to the public site after one coordinated refresh attempt. A
-web-only marker prevents stale cookies from redirecting immediately back into
-the app. Lifecycle-owned recovery remains separate.
+web-only marker is not used to suppress Better Auth validation at the public
+root; the explicit `?session_recovery=failed` route signal prevents immediate
+re-entry on that navigation. Lifecycle-owned recovery remains separate.
 Available accounts and Add account are shown directly. Selecting a remembered
 account validates that slot before continuing. When a usable remembered account
 exists, Close and the close icon are hidden; when none exists, Close/X returns
@@ -550,9 +548,9 @@ Current web entry points do not all present the same recovery surface:
   the close icon are hidden. When none exists, Close and X clear the session
   hint and return to the public site.
 - **Public root (`/`)** renders immediately, where `PublicRouteGuard` calls
-  `/auth/entry-status` in the background. A positive presence result redirects
-  to `/home` without restoring first; the app shell owns validation, refresh,
-  and recovery. A brief public-site flash before redirect is accepted.
+  `/auth/better-me` in the background with the Better Auth cookie. A successful
+  response redirects to `/home`; `401` and ambiguous failures leave the public
+  page visible. A brief public-site flash before redirect is accepted.
 - **Profile routes (`/{username}`)** use the standalone recovery screen while
   loading or on ambiguous failure; confirmed terminal session failure routes
   to `/login` with a recovery reason.
@@ -569,8 +567,9 @@ Current web entry points do not all present the same recovery surface:
 These are current implementation facts, not a shared UX contract. In
 particular, several route-specific paths replace the app with a full-screen
 recovery surface or navigate to login/public pages instead of keeping recovery
-on the originating app route. The public entry-status probe is only a routing
-signal. The former public-entry loop risk from stale hint state is retired;
+on the originating app route. The public-root check validates the active
+Better Auth-backed product session before redirecting. The former
+public-entry loop risk from stale hint state is retired;
 tracked in [BUG-AUTH-007](../bugs.md#bug-auth-007--terminal-session-recovery-can-loop-between-public-site-and-app).
 The exact cookie, remembered-slot, and API state for the reported browser loop
 is unknown.
@@ -587,9 +586,10 @@ Failure cases are distinct:
    Public visitors without cached account context remain on the public site.
 2. **Confirmed terminal session:** a definitive authentication failure stops
    after the single coordinated refresh attempt, clears the selected in-memory
-   session, and returns to the public site. A web-only failure marker prevents
-   stale slot cookies from immediately redirecting back into the app; a
-   the marker stays until site data is cleared, while an active local session still routes normally. Do not change cookies, refresh handling, or
+   session, and returns to the public site. The explicit
+   `?session_recovery=failed` route signal prevents immediate re-entry on that
+   navigation. The persisted failure marker does not suppress the public
+   Better Auth session check. Do not change cookies, refresh handling, or
    backend validation as part of this UX behavior.
 3. **Remote logout or security revocation:** return to the public site after
    the terminal authentication failure. Lifecycle reactivation and deletion
@@ -678,9 +678,9 @@ and [BUG-AUTH-004](../bugs.md#bug-auth-004--successfully-restored-account-remain
   `TOKEN_EXPIRED`, `SESSION_NOT_FOUND`, and `REFRESH_TOKEN_INVALID` as one
   selected-slot coordinated refresh/revalidation opportunity. A failed
   definitive recovery clears the selected in-memory session and returns to the
-  public site without changing cookie or API behavior. A public-entry failure
-  marker prevents stale slot cookies from immediately routing back to `/home`;
-  the marker stays until site data is cleared, while an active local session still routes normally.
+  public site without changing cookie or API behavior. The public root
+  independently validates Better Auth through `/auth/better-me`; a persisted
+  failure marker does not suppress a currently valid session.
 - Network, 5xx, CORS, malformed-response, and other ambiguous restore failures
   receive at most eight total attempts, ten seconds apart. They preserve
   account identity and keep private content hidden. After the final attempt,
@@ -769,8 +769,9 @@ item.
   records a durable security event, subject to bounded retry grace.
 - **ACCESS-R-031:** A definitive authentication failure stops after one
   coordinated refresh attempt, clears the selected in-memory session, and
-  returns to the public site. The web-only failure marker prevents stale
-  cookies from redirecting back to `/home` and remains until site data is cleared; an active local session still routes normally.
+  returns to the public site. The explicit `?session_recovery=failed` route
+  signal prevents immediate re-entry on that navigation; the public guard
+  validates Better Auth independently of the persisted failure marker.
   Ambiguous failures never silently switch identity; entry recovery retries up
   to eight times at 10-second intervals for network, server, and other
   transient failures. During retries, private content stays hidden and progress
@@ -849,10 +850,14 @@ the release is considered complete.
 - [x] **ACCESS-AC-031** A public landing visit with no session renders without
       a blocking restore screen or refresh exchange; protected routes still
       reject unauthenticated requests.
-- [x] **ACCESS-AC-041** The public root renders immediately and performs a
-      non-blocking `/auth/entry-status` presence check; a positive result sends
-      `/` to `/home`, where authoritative restoration begins. `/subscriptions`
-      redirects to the in-app Subscription settings route.
+- [ ] **ACCESS-AC-041** The public root renders immediately and performs a
+      non-blocking Better Auth-backed `/auth/better-me` check; an active
+      product-user response sends `/` to `/home`, while `401` or ambiguous
+      failures leave the public page visible. `/subscriptions` redirects to the
+      in-app Subscription settings route.
+- [ ] **ACCESS-AC-063** A stale terminal-failure marker does not hide a
+      currently valid Better Auth session from the public root; the explicit
+      `?session_recovery=failed` route signal still prevents re-entry.
 - [ ] **ACCESS-AC-032** Ordinary expiry, remote termination, and security
       revocation require explicit restore-or-login choice. Lifecycle recovery
       validates remaining accounts in most-recent-use order after the cause is
@@ -1309,13 +1314,14 @@ multi-tab acceptance remains pending.
 | ACCESS-AC-035/036 | Add and switch update the client-wide selected account | Multi-tab browser matrix | Ordinary account switching passed (user-reported); multi-tab staging pending |
 | ACCESS-R-044/AC-045 | Concurrent switches serialize and stale restore responses cannot replace the selected slot | Two-tab simultaneous switch and reload matrix | Patch committed; multi-tab staging test pending |
 | ACCESS-AC-037/038 | Cause notice, acknowledgment, single-tab presentation, and takeover | Multi-tab terminal-session browser matrix | Implemented locally — staging pending |
-| ACCESS-AC-041 | Session hint skips the public entry-status round trip for recognized clients | Hint/no-hint public-route HTTP check | Local HTTP checks pass; staging acceptance pending |
-| ACCESS-AC-042 | Exhausted terminal recovery reaches public site without re-entry loop | Browser matrix: entry-status true/false, terminal restore | Implemented locally — staging browser pending |
+| ACCESS-AC-041 | Public root validates Better Auth before redirecting; signed-out and ambiguous states remain public | Staging/browser matrix: valid, signed-out, expired, and unavailable sessions | Patch implemented locally; staging acceptance pending |
+| ACCESS-AC-042 | Exhausted terminal recovery reaches public site without re-entry loop | Browser matrix: valid Better Auth session, signed-out response, explicit recovery query, terminal restore | Implemented locally — staging browser pending |
 | ACCESS-AC-043 | Recovery behavior is coherent across route entry points | Browser matrix for app shell, public root, profile, post, username-chat, login | Open — current route differences documented |
 | ACCESS-AC-044 | A failed target switch preserves the valid source | Two-account staging browser switch in both directions; dead-target failure preserves source | Implemented locally — staging authenticated switch pending |
 | ACCESS-AC-047 | Terminal recovery modal offers remembered-account restore and Add account; cancel/close restore fallback or return public when none restores | Single/multiple-account browser matrix; add-account and multi-tab recovery | Implemented locally — staging pending |
 | ACCESS-AC-048 | All authenticated-route logout controls share server logout, fallback, and retryable failure behavior | Route matrix for app shell, profile, post detail, username post, and username chat; no-alternate and failed-request cases | Implemented locally — browser/staging acceptance pending |
 | ACCESS-AC-049 | Hint-zero terminal recovery enters shared app recovery and keeps a valid alternate session in the app | Public-root matrix: selected valid, selected terminal plus valid alternate, none valid, ambiguous/network fallback, and multi-tab | Implemented locally — browser/staging acceptance pending |
+| ACCESS-AC-063 | Persisted terminal-failure marker does not hide valid Better Auth session; explicit recovery query still suppresses redirect | Public-root browser check with marker + active cookie, then with `?session_recovery=failed` | Implemented locally — staging acceptance pending |
 
 ### Release gates
 

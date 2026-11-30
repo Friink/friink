@@ -911,16 +911,6 @@ export async function restoreRememberedAccountWithFallback(
   return null;
 }
 
-export async function hasSessionForEntry(): Promise<boolean> {
-  const slot = activeAccountSlot();
-  const response = await requestApi<{ session_available: boolean }>('/auth/entry-status', {
-    method: 'GET',
-    headers: slot ? { 'X-Friink-Account-Slot': slot } : undefined,
-    skipAuthRefresh: true,
-  });
-  return response.session_available;
-}
-
 type RefreshCoordinationState = {
   operationId: string;
   ownerId: string;

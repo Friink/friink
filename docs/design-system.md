@@ -6,7 +6,7 @@ product-level design language that should remain consistent across the public
 site, authentication flows, and signed-in application.
 
 **Status:** Active  
-**Last edited:** 2026-11-29T02:40:00Z
+**Last edited:** 2026-11-30T20:24:26Z
 **Implementation contract:** [`packages/design/design.md`](../packages/design/design.md)  
 **Token source:** [`web/theme.config.ts`](../web/theme.config.ts)  
 **Shared styling source:** [`web/app/globals.css`](../web/app/globals.css)
@@ -251,14 +251,22 @@ The exact widths, heights, breakpoints, and token names are defined in
 - Use the shared floating bar for persistent contextual actions such as post
   composition.
 
+Notification read state communicates whether an item has been seen, not
+whether its underlying request has been handled. The unread treatment clears
+when the item is selected from the bell preview or meets the full-list read
+rule; pending request actions remain available until the request succeeds.
+Read-only notifications do not need a dismiss control. The Notifications unit
+owns the detailed timing, failure, and acceptance contract.
+
 ## Interaction patterns
 
 ### Session recovery
 
 - Definitive authentication failures stop after the coordinated refresh
   attempt and return to the public site. Keep cookie and backend behavior
-  unchanged. A web-only failure marker prevents stale cookies from immediately
-  starting the failed app entry again and remains until site data is cleared; an active local session still routes normally.
+  unchanged. The explicit `?session_recovery=failed` route signal prevents
+  immediate re-entry on that navigation. The public root still validates a
+  Better Auth session even when a persisted failure marker exists.
 - Network, server, and other ambiguous failures keep private content hidden and
   retry at most eight times, ten seconds apart. During normal session
   restoration, keep the cached shell inert and show only the quiet content-area
@@ -324,6 +332,10 @@ contextual composer remains 1rem from the last message on every viewport.
 - Every action that starts asynchronous work communicates that work visibly.
 - Loading prevents duplicate activation until the operation settles.
 - Loading, transport failure, and policy-based disabled states are distinct.
+- Relationship controls must not guess from an unresolved or failed status
+  lookup. Keep the action disabled during loading and provide retry when status
+  is unavailable. The [Saved Items unit](units/saved-items.md) defines this
+  contract for Follow, Requested, and Following actions.
 - On a signed-in page reload, the app frame may appear from a safe cached
   identity while the server validates the session. Keep protected content and
   account actions behind successful API authorization; use a quiet, branded

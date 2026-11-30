@@ -5,7 +5,7 @@ requests, accepted requests, mentions, and other user-visible events.
 
 **Status:** Partial
 **Tier:** Standard  
-**Last edited:** 2026-09-22T12:33:44Z
+**Last edited:** 2026-11-30T19:49:34Z
 **Platforms:** Web and API
 
 ## Canonical ownership
@@ -31,7 +31,7 @@ meaning that causes a notification.
 - **NOTIFY-R-003:** The header dropdown shows unread items only, is empty at
   zero unread, and provides an All Notifications destination.
 - **NOTIFY-R-004:** The full surface supports All/Security views, unread-only
-  filtering, scroll-based read tracking, and inline request actions.
+  filtering, visibility-based read tracking, and inline request actions.
 - **NOTIFY-R-005:** Important events are duplicate-safe and delivery failure
   cannot roll back the operation that produced the event.
 - **NOTIFY-R-006:** Notification content must not expose secrets, internal IDs,
@@ -63,6 +63,34 @@ notifications in the in-app list and top-bar dropdown. They explain pending,
 approved, declined, and revoked outcomes; a declined request can be submitted
 again immediately.
 
+### Read-state behavior
+
+**Implementation status: Implemented locally; browser/staging acceptance
+pending.** Read state means “seen,” not “handled.” The shared visual and
+interaction contract is summarized in the [Design System](../design-system.md).
+
+- Opening the bell dropdown does not mark notifications read. It remains an
+  unread-only preview; selecting a notification marks that item read and
+  follows its destination when one exists.
+- In the full Notifications view, mark an unread item read after at least 50%
+  of its row remains visible for one second. This works without requiring a
+  scroll event, and the timer is cancelled if the row leaves the visibility
+  threshold before the interval ends.
+- Keyboard focus or deliberate activation of a notification marks that item
+  read immediately. Read-only items use the same visibility rule and do not
+  need a destination, action, or dismiss control.
+- Read state means “seen,” not “handled.” Accept/Decline actions remain
+  available on a read request notification until the request action succeeds;
+  a failed action keeps the controls available for retry.
+- **Mark all as read** remains available as an explicit way to clear the
+  remaining unread count. Read-state updates are optimistic; if persistence
+  fails, restore the unread presentation and refresh the server count.
+
+Unviewed rows stay unread, including rows below the fold. A failed read request
+restores the unread presentation and server count; the item can be marked read
+again after it leaves and re-enters the visibility threshold or receives
+deliberate focus/activation.
+
 ### External notification setup (planned)
 
 The platform-neutral setup UX is owned here even though external delivery is
@@ -85,8 +113,10 @@ language or data model.
 ## Technical contract
 
 API endpoints are in `api/app/routers/notifications.py`; records and outbox
-behavior are represented by notification models and services. The web surface
-uses `notifications-screen.tsx` and the TopBar dropdown.
+behavior are represented by notification models and services. The web read
+state is managed by `web/hooks/use-notification-read-actions.ts`; the full
+surface uses `notifications-screen.tsx` and the TopBar dropdown in
+`web/components/top-bar.tsx`.
 
 The push-subscription API foundation is implemented: authenticated clients can
 list their active subscriptions, create or replace an account-scoped
@@ -175,6 +205,25 @@ subject to the worker-runtime decision below.
   Friink destination and reconciles read state through the API.
 - [ ] **NOTIFY-AC-010** Permission denial, unsupported browsers, expired
   subscriptions, and delivery failures preserve the in-app notification path.
+- [ ] **NOTIFY-AC-011** Full-list read tracking works without scrolling and
+  marks a row only after at least 50% visibility for one second; leaving the
+  threshold cancels the timer.
+- [ ] **NOTIFY-AC-012** Keyboard focus and deliberate activation mark an item
+  read, read-only items need no dismiss control, and read request notifications
+  keep their actions until the request succeeds.
+
+## Verification matrix
+
+| Criterion | Manual acceptance check | Status |
+|---|---|---|
+| NOTIFY-AC-001 | Compare notification list and unread count with server records. | Existing coverage; this change not rechecked |
+| NOTIFY-AC-002 | Repeat individual and mark-all requests; confirm one stable read state. | Existing coverage; this change not rechecked |
+| NOTIFY-AC-003 | Hide the document during polling and restore focus/visibility. | Existing coverage; this change not rechecked |
+| NOTIFY-AC-004 | Check All and Security content and unread filtering. | Existing coverage; this change not rechecked |
+| NOTIFY-AC-005 | Fail notification delivery and confirm source operation remains committed. | Existing coverage; this change not rechecked |
+| NOTIFY-AC-006–010 | Verify push settings, subscription state, delivery, click-through, and failure states. | Planned; external delivery not implemented |
+| NOTIFY-AC-011 | With no scroll, hold a row at least 50% visible for one second; move it below threshold before one second in a second run. | Implemented locally; browser/staging pending |
+| NOTIFY-AC-012 | Tab to a notification, activate a read-only row, and verify a seen request retains actions until accepted/declined. | Implemented locally; browser/staging pending |
 
 ## Known limitations
 

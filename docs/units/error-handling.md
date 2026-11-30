@@ -7,7 +7,7 @@ requirements to refine.
 
 **Status:** Partial  
 **Tier:** Full  
-**Last edited:** 2026-09-29T23:48:44Z
+**Last edited:** 2026-11-30T19:12:01Z
 **Platforms:** Web, API, and future clients  
 **Canonical sources:** This draft; active subsystem behavior remains owned by the relevant unit documents.
 
@@ -212,10 +212,11 @@ Agreed copy and behavior by error:
    attempt.
 3. **Confirmed terminal session — public site.** Clear the selected in-memory
    session and return to the public site after a definitive restore failure.
-   Keep cookie and API behavior unchanged. A web-only failure marker prevents
-   stale slot cookies from immediately redirecting back into the app; clear it
-   after successful sign-in. Lifecycle reactivation and deletion cancellation
-   remain governed by Account Lifecycle.
+   Keep cookie and API behavior unchanged. The explicit
+   `?session_recovery=failed` route signal prevents immediate re-entry on that
+   navigation; public-root Better Auth validation is not suppressed by the
+   persisted marker. Lifecycle reactivation and deletion cancellation remain
+   governed by Account Lifecycle.
 
 **Fallback flow depends on why the session ended:**
 
@@ -242,12 +243,14 @@ The cached safe identity may remain visible in the inert app frame during
 network recovery; cached rendering does not prove a session is valid or
 authorize API actions. Network failure is ambiguous, never a terminal session
 result. The listed web session-recovery behavior is implemented
-locally; browser acceptance is pending. `PublicRouteGuard` now clears the hint
-and hands a confirmed terminal restore failure to shared app-shell recovery.
-Account choices are validated there; a valid alternate keeps the user in the
-app, and recovery returns public only after no candidate restores. This
-implementation is tracked by EH-AC-014 and MIG-003; public-entry and multi-tab
-acceptance remains pending.
+locally; browser acceptance is pending. Protected-route recovery hands a
+confirmed terminal restore failure to shared app-shell recovery. Account
+choices are validated there; a valid alternate keeps the user in the app, and
+recovery returns public only after no candidate restores. The public root now
+validates the Better Auth-backed product session through `/auth/better-me`
+before redirecting; its behavior is tracked by BUG-AUTH-017 and ACCESS-AC-041.
+The older public-entry loop and multi-tab recovery acceptance remains tracked
+by EH-AC-014 and MIG-003.
 
 #### User flows
 
@@ -798,9 +801,11 @@ locally across the public guard, app shell, profile/post/chat route clients,
 login route, and lifecycle actions. App entry shows an immediate safe frame;
 ambiguous failures preserve that inert frame when a cached identity exists, or
 show the standalone recovery state otherwise, and retry at most eight times.
-Definitive auth failure returns to public and a web-only marker suppresses
-stale-cookie re-entry until site data is cleared; an active local session still routes normally. Cookie and backend behavior are
-unchanged. Browser and staging acceptance remain pending. Shared error templates
+Definitive auth failure returns to public. The explicit
+`?session_recovery=failed` route signal suppresses immediate re-entry on that
+navigation; a persisted failure marker does not suppress the public root's
+Better Auth validation. Cookie and backend behavior are unchanged. Browser and
+staging acceptance remain pending. Shared error templates
 and non-session error categories remain unimplemented. AUTH-R-008 records the
 active web session and refresh contract; the recovery UX does not change its
 token or server-validation rules.

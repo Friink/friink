@@ -6355,11 +6355,35 @@ body:has(.lifecycle-screen[data-theme='dark']) .account-auth-modal {
 .saved-profile-actions {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.saved-profile-follow {
+.saved-profile-relationship-button {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-xs);
+}
+
+.saved-profile-relationship-error {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  max-width: 15rem;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.saved-profile-relationship-retry {
+  border: 0;
+  padding: 0;
   color: var(--color-accent);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .saved-profile-remove-icon {
